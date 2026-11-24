@@ -2,11 +2,19 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { AGENT_DIR, TESTS_DIR } from './lib/paths.js';
+import { PLAYWRIGHT_CLI } from './lib/playwright-cli.js';
 
 const scopePath = path.join(AGENT_DIR, 'scope.json');
+const extra = process.argv.slice(2);
+
+// An explicit --project on the command line wins. Adding the default as well
+// would run two projects.
+const hasProjectArg = extra.some(
+  (a) => a === '-p' || a === '--project' || a.startsWith('--project=')
+);
 const project = process.env.PLAYWRIGHT_PROJECT ?? 'chromium';
 
-let args = ['playwright', 'test', `--project=${project}`];
+let args = ['test', ...(hasProjectArg ? [] : [`--project=${project}`])];
 
 if (fs.existsSync(scopePath)) {
   const scope = JSON.parse(fs.readFileSync(scopePath, 'utf8')) as {
@@ -35,21 +43,20 @@ if (fs.existsSync(scopePath)) {
     }
   } else if (!scope.fallbackAll && missing.length > 0) {
     console.log(
-      `No runnable suite. No test folder: ${missing.join(', ')}. Full @master suite.`
+      `No runnable suite. No test folder: ${missing.join(', ')}. Full suite.`
     );
   } else {
-    console.log('Full @master suite (no component-scoped diff).');
+    console.log('Full suite (no component-scoped diff).');
   }
 } else {
-  console.log('No scope file — full @master suite.');
+  console.log('No scope file — full suite.');
 }
 
-const extra = process.argv.slice(2);
 args = args.concat(extra);
 
-const result = spawnSync('npx', args, {
+// No shell: arguments are passed as an array, so nothing is re-parsed.
+const result = spawnSync(process.execPath, [PLAYWRIGHT_CLI, ...args], {
   stdio: 'inherit',
-  shell: true,
   cwd: path.dirname(AGENT_DIR),
 });
 

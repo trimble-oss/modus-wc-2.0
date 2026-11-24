@@ -1,10 +1,10 @@
-import { test } from '@playwright/test';
 import {
   assertStoryShowCode,
   expectDocsMatchCanvas,
   readFirstVisual,
 } from '../../../fixtures/showCodeFixture.js';
-import { SWITCH_STORY_IDS, SwitchPage } from '../../../pages/switch.page.js';
+import { test } from '../../../fixtures/test.js';
+import { SWITCH_STORY_IDS } from '../../../pages/switch.page.js';
 
 const switchVisual = {
   hostSelector: 'modus-wc-switch',
@@ -14,11 +14,11 @@ const switchVisual = {
   properties: ['checked'],
 } as const;
 
-test.describe('Switch show code @master', () => {
-  test('should render story snippet with modus-wc-switch in docs @master', async ({
+test.describe('Switch show code', () => {
+  test('should render story snippet with modus-wc-switch in docs', async ({
     page,
+    switchPage,
   }) => {
-    const switchPage = new SwitchPage(page);
     await switchPage.gotoDefault();
     const canvas = await readFirstVisual(page, switchVisual);
 

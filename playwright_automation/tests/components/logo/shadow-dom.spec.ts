@@ -1,38 +1,22 @@
-import { expect, test } from '@playwright/test';
-import { LogoPage } from '../../../pages/logo.page.js';
+import { expect, test } from '../../../fixtures/test.js';
 
-test.describe('Logo shadow DOM @master', () => {
-  test('should render modus-wc-logo inside logo-shadow-host @master', async ({
-    page,
+test.describe('Logo shadow DOM', () => {
+  test('should render modus-wc-logo inside logo-shadow-host', async ({
+    logoPage,
   }) => {
-    const logoPage = new LogoPage(page);
-    await logoPage.gotoShadowDomParent({ name: 'trimble', emblem: true });
+    await logoPage.gotoShadowDomParent({ emblem: true });
     const nested = logoPage.shadowHost.locator('modus-wc-logo');
     await expect(nested).toBeAttached();
-    await expect(nested.locator('.modus-wc-logo')).toHaveAttribute(
-      'role',
-      'img'
-    );
+    await expect(nested.getByRole('img', { name: /\S/ })).toBeVisible();
   });
 
-  test('should propagate data-theme into shadow wrapper @master', async ({
-    page,
+  test('should propagate data-theme into shadow wrapper', async ({
+    logoPage,
   }) => {
-    const logoPage = new LogoPage(page);
-    await logoPage.gotoStory({
-      storyId: 'components-logo--shadow-dom-parent',
-      args: { name: 'trimble', emblem: false },
-      theme: 'connect-dark',
-    });
-    await page.waitForFunction(
-      (tag) => customElements.get(tag) !== undefined,
-      'logo-shadow-host'
+    await logoPage.gotoShadowDomParent({ emblem: false }, 'connect-dark');
+    await expect(logoPage.shadowHost.locator('div[data-theme]')).toHaveAttribute(
+      'data-theme',
+      'connect-dark'
     );
-    const themeInShadow = await page.evaluate(() => {
-      const host = document.querySelector('logo-shadow-host');
-      const wrapper = host?.shadowRoot?.querySelector('div[data-theme]');
-      return wrapper?.getAttribute('data-theme') ?? null;
-    });
-    expect(themeInShadow).toBe('connect-dark');
   });
 });

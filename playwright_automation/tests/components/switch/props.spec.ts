@@ -1,90 +1,85 @@
-import { expect, test } from '@playwright/test';
-import { expectHostEventOnAction } from '../../../assertions/events.js';
-import { SwitchPage } from '../../../pages/switch.page.js';
+import { expectHostEvent } from '../../../assertions/events.js';
+import { expect, test } from '../../../fixtures/test.js';
 
-test.describe('Switch props and events @master', () => {
-  test('should reflect size prop on host after sync fallback @master', async ({
-    page,
-  }) => {
-    const switchPage = new SwitchPage(page);
-    await switchPage.gotoDefault({ size: 'lg', value: true });
-    const size = await switchPage.syncSize('lg');
-    expect(size).toBe('lg');
+test.describe('Switch props and events', () => {
+  test('should reflect size prop on the toggle', async ({ switchPage }) => {
+    await switchPage.gotoDefault({ value: true });
+    await switchPage.setSize('lg');
     await expect(switchPage.switchInput).toHaveClass(/modus-wc-toggle-lg/);
   });
 
-  test('should associate label for attribute with input id @master', async ({
-    page,
+  test('should associate label for attribute with input id', async ({
+    switchPage,
   }) => {
-    const switchPage = new SwitchPage(page);
-    await switchPage.gotoDefault({
-      label: 'Power',
-      value: true,
-      'input-id': 'switch-power',
-    });
-    await switchPage.syncProp('inputId', 'switch-power');
-    const inputId = await switchPage.getInputId();
-    const labelFor = await switchPage.getLabelFor();
-    expect(inputId).toBe('switch-power');
-    expect(labelFor).toBe(inputId);
+    await switchPage.gotoDefault({ label: 'Power', value: true });
+    await switchPage.setInputId('switch-power');
+    await expect(switchPage.switchInput).toHaveAttribute('id', 'switch-power');
+    await expect(switchPage.label).toHaveAttribute('for', 'switch-power');
     await expect(switchPage.label).toHaveText('Power');
+    await expect(switchPage.switchInput).toHaveAccessibleName('Power');
   });
 
-  test('should expose aria-checked true false and mixed @master', async ({
-    page,
+  test('should reflect checked, unchecked and indeterminate state', async ({
+    switchPage,
   }) => {
-    const switchPage = new SwitchPage(page);
     await switchPage.gotoDefault({ value: true });
-    await switchPage.syncValue(true);
+    await switchPage.setValue(true);
     await expect(switchPage.switchInput).toBeChecked();
-    // Boolean true is rendered as an empty attribute, not the string "true".
-    expect(await switchPage.getAriaChecked()).toBe('');
 
-    await switchPage.syncValue(false);
+    await switchPage.setValue(false);
     await expect(switchPage.switchInput).not.toBeChecked();
-    expect(await switchPage.getAriaChecked()).toBeNull();
 
-    await switchPage.syncIndeterminate(true);
-    await expect
-      .poll(() => switchPage.getAriaChecked(), { timeout: 5_000 })
-      .toBe('mixed');
+    await switchPage.setIndeterminate(true);
+    await expect(switchPage.switchInput).toBeChecked({ indeterminate: true });
   });
 
-  test('should emit inputChange on click when enabled @master', async ({
-    page,
+  test('should emit inputChange with the new checked state on click', async ({
+    switchPage,
   }) => {
-    const switchPage = new SwitchPage(page);
     await switchPage.gotoDefault({ value: false, disabled: false });
-    await switchPage.syncDisabled(false);
-    await expectHostEventOnAction(
-      page,
-      switchPage.hostSelector,
-      'inputChange',
-      async () => {
-        await switchPage.switchInput.click();
-      }
+    await switchPage.setDisabled(false);
+
+    const evt = await expectHostEvent(switchPage.host, 'inputChange', () =>
+      switchPage.switchInput.click()
     );
+
+    expect(evt.checked).toBe(true);
+    await expect(switchPage.switchInput).toBeChecked();
   });
 
-  test('should emit inputFocus and inputBlur on keyboard focus cycle @master', async ({
-    page,
-  }) => {
-    const switchPage = new SwitchPage(page);
-    await switchPage.gotoDefault({ value: true, disabled: false });
-    await switchPage.syncDisabled(false);
+  test('should not emit inputChange when disabled', async ({ switchPage }) => {
+    await switchPage.gotoDefault({ value: false, disabled: true });
+    await switchPage.setDisabled(true);
+    await expect(switchPage.switchInput).toBeDisabled();
 
-    await switchPage.switchInput.evaluate((el: HTMLElement) => el.blur());
-    await expectHostEventOnAction(
-      page,
-      switchPage.hostSelector,
-      'inputFocus',
-      () => switchPage.switchInput.focus()
+    await expect(
+      expectHostEvent(
+        switchPage.host,
+        'inputChange',
+        () => switchPage.switchInput.click({ force: true }),
+        500
+      )
+    ).rejects.toThrow(/No "inputChange" event/);
+    await expect(switchPage.switchInput).not.toBeChecked();
+  });
+
+  test('should emit inputFocus and inputBlur on keyboard focus cycle', async ({
+    page,
+    switchPage,
+  }) => {
+    await switchPage.gotoDefault({ value: true, disabled: false });
+    await switchPage.setDisabled(false);
+
+    const focus = await expectHostEvent(switchPage.host, 'inputFocus', () =>
+      page.keyboard.press('Tab')
     );
-    await expectHostEventOnAction(
-      page,
-      switchPage.hostSelector,
-      'inputBlur',
-      () => switchPage.switchInput.evaluate((el: HTMLElement) => el.blur())
+    expect(focus.type).toBe('inputFocus');
+    await expect(switchPage.switchInput).toBeFocused();
+
+    const blur = await expectHostEvent(switchPage.host, 'inputBlur', () =>
+      page.keyboard.press('Shift+Tab')
     );
+    expect(blur.type).toBe('inputBlur');
+    await expect(switchPage.switchInput).not.toBeFocused();
   });
 });

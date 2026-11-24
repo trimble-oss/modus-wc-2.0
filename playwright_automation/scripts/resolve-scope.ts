@@ -56,7 +56,7 @@ if (process.argv.includes('--json')) {
     `Compose children: ${scope.composeChildTags.join(', ') || '(none)'}`
   );
   console.log(
-    `Runnable suites: ${runnableSlugs.map((e) => e.slug).join(', ') || '(none — run full @master or add specs)'}`
+    `Runnable suites: ${runnableSlugs.map((e) => e.slug).join(', ') || '(none — run full suite or add specs)'}`
   );
   if (missingTestFolders.length > 0) {
     console.log('No test folder (omitted from the scoped run):');
@@ -65,6 +65,6 @@ if (process.argv.includes('--json')) {
     }
   }
   if (payload.fallbackAll) {
-    console.log('No component src changes detected — default is full @master suite.');
+    console.log('No component src changes detected — default is the full suite.');
   }
 }

@@ -1,25 +1,43 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { Page } from '@playwright/test';
+import type { Page, TestInfo } from '@playwright/test';
 import { expect } from '@playwright/test';
+
+/** WCAG 2.0, 2.1 and 2.2 level A and AA rules. */
+export const WCAG = [
+  'wcag2a',
+  'wcag2aa',
+  'wcag21a',
+  'wcag21aa',
+  'wcag22aa',
+];
 
 export interface RunAxeOptions {
   /** CSS selector scoped as axe context (defaults to document). */
   context?: string;
-  /** axe tags to include (e.g. wcag2a, wcag2aa). */
+  /** axe tags to include. Defaults to `WCAG`. */
   tags?: string[];
 }
 
+/**
+ * Runs axe, attaches the raw report to the test, and asserts there are no
+ * violations. The attachment makes a failure debuggable from the HTML report.
+ */
 export async function runAxeOnStory(
   page: Page,
+  testInfo: TestInfo,
   options: RunAxeOptions = {}
 ): Promise<void> {
-  const { context, tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } =
-    options;
+  const { context, tags = WCAG } = options;
   let builder = new AxeBuilder({ page }).withTags(tags);
   if (context) {
     builder = builder.include(context);
   }
   const results = await builder.analyze();
+
+  await testInfo.attach('axe.json', {
+    body: JSON.stringify(results, null, 2),
+    contentType: 'application/json',
+  });
   expect(results.violations, formatViolations(results.violations)).toEqual([]);
 }
 

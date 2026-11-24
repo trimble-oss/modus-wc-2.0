@@ -2,9 +2,9 @@
 
 **Verdict: Go with limits.**
 
-Local Playwright against Storybook is the V1 path for component UI tests. Switch and Logo are green on Chromium. PRs can **scope** runs and **plan** create/update/delete via graph + issue + master sheet, with QA `READY` before mechanical apply.
+Local Playwright against Storybook is the V1 path for component UI tests. Switch, Logo, Navbar, and Table are green on Chromium. PRs can **scope** runs and **plan** create/update/delete via graph + issue + master sheet, with QA `READY` before mechanical apply.
 
-Fresh local run, 10 Nov 2026, Chromium, one worker, Storybook started by Playwright: **48 passed, 0 failed, 2.1 minutes.**
+Local run, 20 Nov 2026, Chromium, one worker, against a static Storybook build: **68 passed, 0 failed, 1.3 minutes.** One of the 68 is an intentional `test.fail` that records a known rendering issue (see below). Switch and Logo are the full suites. Navbar and Table are starter coverage.
 
 ## What the reviewer asked, and what the spikes showed
 
@@ -59,12 +59,12 @@ specs/<slug>.md  (DRAFT → QA → READY)
 | --- | --- |
 | `npm run agent:scope` | Writes `.agent/scope.json`; lists runnable slugs and every changed component that has no test folder |
 | `npm run agent:plan` | Writes `specs/<slug>.md` per changed component. Existing tests become `keep` rows when the master sheet is absent |
-| `npm run agent:audit -- modus-wc-switch` | Plan vs existing `@master` tests |
-| `npm run agent:apply -- --write modus-wc-switch` | Deletes `remove` ids; adds `test.skip` stubs for `add` |
+| `npm run agent:audit -- modus-wc-switch` | Plan vs existing tests. A test matches a plan row by its `tc` annotation or its exact title. A skipped stub does not count as implemented |
+| `npm run agent:apply -- --write modus-wc-switch` | Deletes `remove` ids (matched in the test title or options, never the body, using the TypeScript parser); adds `test.fixme` stubs for `add` |
 | `npm run agent:qa` | scope → plan → scoped run (local CI-equivalent) |
 | `npm run test:playwright:scoped` | Playwright only for slugs in scope |
 
-Export the master sheet to `playwright_automation/.agent/master-sheet.csv` or set `MASTER_SHEET_CSV`. See [`.cursor/GOOGLE-MCP-SETUP.md`](../.cursor/GOOGLE-MCP-SETUP.md).
+Export the master sheet to `playwright_automation/.agent/master-sheet.csv` or set `MASTER_SHEET_CSV`. The Google MCP steps are in the QA Master Sheet section below.
 
 Set `PLAYWRIGHT_SCOPE_PARENTS=1` to include up to three `reverseImpact` parent folders in the scoped run (when specs exist).
 
@@ -76,13 +76,28 @@ From the repo root, with Node 20+:
 npm run test:playwright
 ```
 
-That runs Chromium, one worker, tests tagged `@master`. If port 6006 is free, Playwright starts `npm run storybook:start` (Stencil watch plus Storybook). First start can take several minutes.
+That runs every test on Chromium with one worker. Playwright starts `npm run storybook:start` (Stencil watch plus Storybook) unless something already answers on port 6006, and reuses it when it does. First start can take several minutes.
 
-Storybook already running:
+Before the run, `global-setup.ts` reads Storybook's `index.json` and fails with the list of missing story IDs if a page object points at a story that no longer exists. That error is clearer than a timeout in the first test.
+
+Check types without running anything (CI runs this too):
+
+```powershell
+npm --prefix playwright_automation run typecheck
+```
+
+Storybook already running on 6006:
 
 ```powershell
 $env:PLAYWRIGHT_SKIP_WEBSERVER = '1'
 npm run test:playwright -- tests/components/switch
+```
+
+Storybook running on another port. Setting `STORYBOOK_URL` also skips the web server:
+
+```powershell
+$env:STORYBOOK_URL = 'http://127.0.0.1:6007'
+npm run test:playwright
 ```
 
 Chromium, Firefox, and WebKit:
@@ -102,7 +117,7 @@ HTML report: `npm run report:html`.
 
 ## CI
 
-`.github/workflows/playwright.yml` checks out the branch, runs `npm ci` and `npm run build:ci`, then Playwright starts `storybook dev` on port 6006. It does not deploy, and it does not write tests.
+`.github/workflows/playwright.yml` checks out the branch, runs `npm ci`, type-checks this package, runs `npm run build:ci`, and builds Storybook (`npx storybook build`). With `CI` set, Playwright serves that `storybook-static` folder with a pinned `http-server`. A static build is faster per page and does not compile on demand like the dev server. Local runs still use the dev server. It does not deploy, and it does not write tests.
 
 `.github/workflows/qa-playwright-cursor.yml` is the run that writes tests. It starts when an allowlisted user comments `ready for QA` and required CI is already green on that commit. Cursor CLI (`CURSOR_API_KEY` from the QA account, `--model composer-2.5`) reads the component graph, the pull request, the linked issue, and the master sheet CSV, then creates, updates, or deletes cases. The workflow pushes those test files, runs the graph-scoped Chromium suite (changed component plus up to three `reverseImpact` parents), and comments `## QA Playwright PASSED` or `## QA Playwright FAILED` with the suite, test name, assertion error, and a link to the HTML report. The Playwright comment is not an approval. [QA Approval](../.github/workflows/qa-approval.yml) is one check on the pull request. `jewel-shajan` or `Kavin-Trimble` approves it, and a new commit asks for that approval again. Older waiting approvals are cancelled so only one is pending.
 
@@ -117,28 +132,45 @@ Each browser is its own job. The HTML report and failure traces upload as `playw
 
 Install browsers once: `npx --prefix playwright_automation playwright install chromium` (add `firefox webkit` for the matrix).
 
-A new component copies `pages/<name>.page.ts` and the spec files under `tests/components/<name>/`: stories, props, a11y, css, shadow-dom, show-code, performance. Tag cases `@master`. Run Chromium. Fix the product or delete the case. Do not leave a red test in the suite.
+A new component copies `pages/<name>.page.ts` and the spec files under `tests/components/<name>/`: stories, props, a11y, css, shadow-dom, show-code, performance. Every test runs; there is no tag to add. Run Chromium. Fix the product or delete the case. Do not leave a red test in the suite.
 
-`name` on Logo is a Storybook select. The iframe often ignores that URL arg. The page object sets the property after navigation. That is why `syncName` exists.
+`name` on Logo is a Storybook select. The iframe ignores enum and select URL args. The page object's `setName` sends the new value through the Storybook Controls channel, the same path the Controls panel uses, and falls back to writing the DOM property (with a console warning) if the channel does not apply it within a second.
+
+## Conventions
+
+- Import `test` and `expect` from `fixtures/test.js`, not from `@playwright/test`. That file adds the page object fixtures (`switchPage`, `logoPage`, `navbarPage`, `tablePage`), an automatic guard that fails a test on any uncaught page error or console error, and a stand-in for images hosted outside Storybook. The navbar story loads its avatar from a remote host. Without the stand-in, layout depended on network speed and an axe `target-size` check failed about one run in six.
+- The one console error the guard ignores is the dev server's 404 for `/public/output.css`. It is matched by URL, so a different broken resource still fails.
+- Prefer role locators (`getByRole`) and web-first assertions (`toBeChecked`, `toHaveAccessibleName`, `toMatchAriaSnapshot`) over CSS selectors and `evaluate`. A CSS selector is fine when the class is the thing under test.
+- Record a scenario id in test metadata, not the title: `{ annotation: { type: 'tc', description: 'LOGO-PROPS-8' } }`. `agent:plan` and `agent:audit` read it.
+- Axe runs with the WCAG 2.0, 2.1, and 2.2 A and AA tags (`WCAG` in `fixtures/a11y.ts`) on `modus-modern-light` and `modus-modern-dark`.
+- A test that has to fail until a product fix lands uses `test.fail(true, reason)`. The suite stays green and turns red when the fix arrives, which is the cue to delete the line. See the Switch shadow-DOM test.
 
 ## What the suite checks
 
-Switch: default and shadow-host stories, docs page, label/`input-id` association, checked / unchecked / mixed, `inputChange` on click, `inputFocus` and `inputBlur`, Space, axe on enabled and disabled, focus outline, disabled opacity, `--rounded-badge` read from the host (not the document root) on six themes, shadow-host theme and click. Performance: default story ready within 8s, and a `value` change rendered within 1s.
+Switch: default and shadow-host stories, docs page, label/`input-id` association, checked / unchecked / mixed, `inputChange` on click, `inputFocus` and `inputBlur`, Space, axe on enabled and disabled, focus outline, disabled opacity, `--rounded-badge` read from the host (not the document root) on six themes, shadow-host theme and keyboard toggle. Performance: default story ready within 8s, and a `value` change rendered within 1s.
+
+Known issue: in the `ShadowDomParent` story the toggle input renders at 0 by 0 pixels, so a pointer click cannot reach it. The old test used `el.click()` through `evaluate`, which skips that check. The new shadow-DOM test toggles by keyboard, and a separate `test.fail` test asserts the toggle is visible.
 
 Logo: default, custom size classes, shadow host, docs page, `name` / `emblem` / `alt`, Trimble emblem `0 0 32 32` versus wordmark `0 0 106 32`, Connect emblem `0 0 32 32` versus wordmark `0 0 67 30` (the check that failed when the emblem SVG was swapped), accent fill equals `--modus-wc-color-primary` on six themes (the check that failed when dark themes used the error color), axe, shadow theme. Performance: default story ready within 8s, and a `name` or `emblem` change rendered within 1s.
+
+Navbar and Table: one stories test, one props test, and an axe test on each Modern theme. These are starter coverage generated by the plan flow, not full suites. Navbar covers the embedded logo and the `main-menu` slot, and Table covers density and hover classes plus header and body rows.
+
+Known issue: the Navbar default story renders the user avatar at 500 by 500 pixels on both the dev server and the static build, because `modus-wc-w-12` computes to `500px`. Axe passes in that state, so no test fails. It is a visual defect that these tests do not look for.
 
 ## Layout
 
 ```text
 playwright_automation/
   playwright.config.ts
+  global-setup.ts      fails fast when a story ID is not in Storybook's index
   assertions/          css tokens, host events, svg viewBox, performance budgets
-  fixtures/            iframe URL, themes, axe, show-code
+  fixtures/            test.ts (page objects, guards), iframe URL, themes, axe, show-code
   pages/               one page object per component
+  scripts/             scope, plan, audit, apply, scoped run, CI report
   tests/components/    stories, props, a11y, css, shadow-dom, show-code, performance
 ```
 
-Shared navigation and event listeners stay in fixtures and assertions. A listener is armed before the click or key. Starting both together drops the event and the test hangs until timeout.
+Shared navigation and event listeners stay in fixtures and assertions. `expectHostEvent` arms its listener before the action runs, then rejects with a clear message if the event does not arrive in time. Starting the action first drops the event.
 
 Slotted nodes on light-DOM hosts (`shadow: false`) are not direct children of the custom element. Page objects use `BaseStorybookPage.slot(name)`, which looks for `[slot="name"]` anywhere under the host. A `>` combinator (`modus-wc-navbar > [slot="main-menu"]`) misses content that Stencil moves under an internal wrapper such as the navbar toolbar.
 
@@ -146,7 +178,7 @@ Slotted nodes on light-DOM hosts (`shadow: false`) are not direct children of th
 
 Manual cases live in the [QA Master Sheet](https://docs.google.com/spreadsheets/d/1MrnDnYSQWsIj45IMZK_1R0caCjHyu4PyO-P-3m06xjI/edit?gid=935899082). The QA workflow reads a CSV export from the `MASTER_SHEET_CSV` secret. Locally, put the same export at `playwright_automation/.agent/master-sheet.csv` before `npm run agent:plan`.
 
-To pull rows from Cursor, set up Google MCP: [`.cursor/GOOGLE-MCP-SETUP.md`](../.cursor/GOOGLE-MCP-SETUP.md). After OAuth, use **google-drive** → `sheets_read_range` on spreadsheet `1MrnDnYSQWsIj45IMZK_1R0caCjHyu4PyO-P-3m06xjI`.
+To pull rows from Cursor, add a Google Drive MCP server in Cursor settings and complete its OAuth sign-in. Then use **google-drive** → `sheets_read_range` on spreadsheet `1MrnDnYSQWsIj45IMZK_1R0caCjHyu4PyO-P-3m06xjI`.
 
 ## Out of this package
 

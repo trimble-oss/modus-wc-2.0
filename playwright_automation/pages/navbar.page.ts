@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { BaseStorybookPage } from './base.page.js';
 
 export const NAVBAR_STORY_IDS = {
@@ -9,30 +9,21 @@ export const NAVBAR_STORY_IDS = {
 export class NavbarPage extends BaseStorybookPage {
   readonly componentTag = 'modus-wc-navbar';
   readonly hostSelector = 'modus-wc-navbar';
-
-  constructor(page: Page) {
-    super(page);
-  }
+  readonly storyIds = NAVBAR_STORY_IDS;
 
   get embeddedLogo(): Locator {
-    return this.host.locator('modus-wc-logo').first();
+    return this.host.locator('modus-wc-logo');
   }
 
   get mainMenuSlot(): Locator {
     return this.slot('main-menu');
   }
 
-  async gotoDefault(
-    args: Record<string, string | number | boolean | undefined> = {}
-  ): Promise<void> {
-    await this.gotoStory({ storyId: NAVBAR_STORY_IDS.default, args });
+  async setLogoName(name: string): Promise<void> {
+    await this.setProp('logoName', name);
   }
 
-  async syncLogoName(name: string): Promise<string> {
-    return this.ensureProp('logoName', name);
-  }
-
-  async syncCondensed(condensed: boolean): Promise<boolean> {
-    return this.ensureProp('condensed', condensed);
+  async setCondensed(condensed: boolean): Promise<void> {
+    await this.setProp('condensed', condensed);
   }
 }

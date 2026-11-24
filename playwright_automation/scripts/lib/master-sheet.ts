@@ -127,10 +127,7 @@ export function sheetRowsForTag(rows: SheetRow[], tag: string): SheetRow[] {
     slug.replace(/-/g, ' ').toLowerCase(),
   ];
 
-  return rows.filter((row) => {
-    const c = row.component.toLowerCase();
-    return patterns.some(
-      (pattern) => c === pattern || c.includes(pattern) || pattern.includes(c)
-    );
-  });
+  // Exact match only. A substring match let "nav" match navbar and
+  // side-navigation, and "table" match "table-of-contents".
+  return rows.filter((row) => patterns.includes(row.component.toLowerCase()));
 }

@@ -16,6 +16,7 @@ import {
 } from './lib/master-sheet.js';
 import {
   indexTestsForTag,
+  testMatchesScenario,
   type IndexedTest,
 } from './lib/spec-index.js';
 import { AGENT_DIR, REPO_ROOT, SPECS_DIR, slugFromTag } from './lib/paths.js';
@@ -23,8 +24,8 @@ import { AGENT_DIR, REPO_ROOT, SPECS_DIR, slugFromTag } from './lib/paths.js';
 const graph = loadGraph();
 const pr = loadPrContext();
 const issueNo =
-  parseLinkedIssueNumber(pr.body ?? '') ??
-  parseLinkedIssueNumber(pr.comments.join('\n'));
+  parseLinkedIssueNumber(pr.body ?? '', pr.number) ??
+  parseLinkedIssueNumber(pr.comments.join('\n'), pr.number);
 
 const issueBody = issueNo ? loadIssueBody(issueNo) : '';
 const sheetPath =
@@ -60,21 +61,21 @@ function defaultArchetypeScenarios(tag: string): PlanScenario[] {
       id: `${slug.toUpperCase()}-STORIES`,
       action: 'add',
       automate: true,
-      title: `should cover default stories for ${slug} [${slug}-stories] @master`,
+      title: `should cover default stories for ${slug}`,
       source: 'archetype',
     },
     {
       id: `${slug.toUpperCase()}-PROPS`,
       action: 'add',
       automate: true,
-      title: `should cover public props for ${slug} [${slug}-props] @master`,
+      title: `should cover public props for ${slug}`,
       source: 'archetype',
     },
     {
       id: `${slug.toUpperCase()}-A11Y`,
       action: 'add',
       automate: true,
-      title: `should pass axe on interactive state for ${slug} [${slug}-a11y] @master`,
+      title: `should pass axe on interactive state for ${slug}`,
       source: 'archetype',
     },
   ];
@@ -85,11 +86,8 @@ function sheetToScenarios(rows: SheetRow[]): PlanScenario[] {
     id: row.scenarioId,
     action: row.automate ? 'add' : 'manual',
     automate: row.automate,
-    title: row.automate
-      ? row.title.includes('@master')
-        ? row.title
-        : `${row.title} [sheet:${row.scenarioId}] @master`
-      : row.title,
+    // The id travels in the `tc` annotation, not in the title.
+    title: row.title,
     source: 'master-sheet',
   }));
 }
@@ -99,13 +97,13 @@ function existingToScenarios(tag: string, tests: IndexedTest[]): PlanScenario[] 
   const slug = slugFromTag(tag).toUpperCase();
   const seen = new Map<string, number>();
   return tests.map((test) => {
-    const fromTitle = /\[(?:sheet:|tc:)?([A-Za-z0-9._-]+)\]/.exec(test.title);
     const stem = test.file.replace(/\.spec\.ts$/, '').toUpperCase();
     const n = (seen.get(stem) ?? 0) + 1;
     seen.set(stem, n);
     return {
-      id: fromTitle?.[1] ?? `${slug}-${stem}-${n}`,
-      action: 'keep' as const,
+      id: test.scenarioIds[0] ?? `${slug}-${stem}-${n}`,
+      // A skipped test (a plan stub) is still work to do.
+      action: test.skipped ? ('add' as const) : ('keep' as const),
       automate: true,
       title: test.title,
       source: `existing:${test.file}`,
@@ -117,18 +115,17 @@ function reconcileWithExisting(
   tag: string,
   scenarios: PlanScenario[]
 ): PlanScenario[] {
-  const existing = indexTestsForTag(tag);
-  const existingTitles = new Set(existing.map((t) => t.title));
+  // Skipped tests are stubs, so they do not count as existing coverage.
+  const existing = indexTestsForTag(tag).filter((t) => !t.skipped);
 
   return scenarios.map((scenario) => {
     if (scenario.action === 'manual') {
       return scenario;
     }
-    const match = existing.find((t) => t.title.includes(scenario.id));
-    if (match || existingTitles.has(scenario.title)) {
-      return { ...scenario, action: 'keep' };
-    }
-    return scenario;
+    const match = existing.some((t) =>
+      testMatchesScenario(t, scenario.id, scenario.title)
+    );
+    return match ? { ...scenario, action: 'keep' } : scenario;
   });
 }
 
@@ -137,10 +134,6 @@ function buildPlanMarkdown(tag: string, scenarios: PlanScenario[]): string {
   const parents = parentDependents(graph, tag);
   const children = composeChildren(graph, tag);
   const conflicts: string[] = [];
-
-  if (!fs.existsSync(`${SPECS_DIR}/${slug}.md`)) {
-    // no conflict
-  }
 
   const addCount = scenarios.filter((s) => s.action === 'add' && s.automate).length;
   const removeCount = scenarios.filter((s) => s.action === 'remove').length;
@@ -196,7 +189,7 @@ function buildPlanMarkdown(tag: string, scenarios: PlanScenario[]): string {
     '## Agent gates',
     '- Set `Status: **READY**` after QA edits scenarios.',
     '- Run `npm run agent:apply` to add stubs / apply removals from `remove` rows.',
-    '- Use Cursor **playwright-pr-orchestrator** skill to implement `add` rows as real tests.',
+    '- Implement `add` rows as real tests. `.github/prompts/qa-playwright-sync.md` describes the conventions.',
     ''
   );
 

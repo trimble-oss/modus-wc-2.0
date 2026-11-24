@@ -1,29 +1,29 @@
-import { expect, test } from '@playwright/test';
 import {
   expectBorderRadiusMatchesHostToken,
   expectCssToken,
 } from '../../../assertions/css-token.js';
+import { expect, test } from '../../../fixtures/test.js';
 import { MODUS_THEMES } from '../../../fixtures/themes.js';
-import { SwitchPage } from '../../../pages/switch.page.js';
 
-test.describe.configure({ mode: 'serial' });
+/**
+ * `--rounded-badge` is the full pill radius. All six themes in `MODUS_THEMES`
+ * define it as 32px, so a different value on the host means a theme or the
+ * token lookup changed.
+ */
+const ROUNDED_BADGE_RADIUS = '32px';
 
-test.describe('Switch CSS tokens across themes @master', () => {
+test.describe('Switch CSS tokens across themes', () => {
   for (const theme of MODUS_THEMES) {
-    test(`should resolve --rounded-badge on host and apply to toggle for ${theme} @master`, async ({
+    test(`should resolve --rounded-badge on host and apply to toggle for ${theme}`, async ({
       page,
+      switchPage,
     }) => {
-      const switchPage = new SwitchPage(page);
-      await switchPage.gotoStory({
-        storyId: 'components-forms-switch--default',
-        args: { value: true },
-        theme,
-      });
+      await switchPage.gotoDefault({ value: true }, theme);
       await expectCssToken(
         page,
         switchPage.hostSelector,
         '--rounded-badge',
-        '32px'
+        ROUNDED_BADGE_RADIUS
       );
       await expectBorderRadiusMatchesHostToken(
         page,
@@ -31,38 +31,26 @@ test.describe('Switch CSS tokens across themes @master', () => {
         switchPage.hostSelector,
         '--rounded-badge'
       );
-      const documentTheme = await page.evaluate(() =>
-        document.documentElement.getAttribute('data-theme')
-      );
-      expect(documentTheme).toBe(theme);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     });
   }
 
-  test('should not read --rounded-badge from document root @master', async ({
+  test('should not read --rounded-badge from document root', async ({
     page,
+    switchPage,
   }) => {
-    const switchPage = new SwitchPage(page);
     await switchPage.gotoDefault({ value: true });
     const rootValue = await page.evaluate(() =>
       getComputedStyle(document.documentElement)
         .getPropertyValue('--rounded-badge')
         .trim()
     );
-    await expect
-      .poll(
-        () =>
-          page.evaluate((selector) => {
-            const host = document.querySelector(selector);
-            return host
-              ? getComputedStyle(host)
-                  .getPropertyValue('--rounded-badge')
-                  .trim()
-              : '';
-          }, switchPage.hostSelector),
-        { timeout: 10_000 }
-      )
-      .toBe('32px');
-    const hostValue = '32px';
-    expect(rootValue).not.toBe(hostValue);
+    await expectCssToken(
+      page,
+      switchPage.hostSelector,
+      '--rounded-badge',
+      ROUNDED_BADGE_RADIUS
+    );
+    expect(rootValue).not.toBe(ROUNDED_BADGE_RADIUS);
   });
 });

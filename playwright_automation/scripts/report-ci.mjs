@@ -167,7 +167,7 @@ function buildComment(options) {
     lines.push(
       `- Suites executed: ${
         scope.fallbackAll
-          ? 'full @master suite (no component files in the diff)'
+          ? 'full suite (no component files in the diff)'
           : list(scope.runnableSlugs)
       }`
     );

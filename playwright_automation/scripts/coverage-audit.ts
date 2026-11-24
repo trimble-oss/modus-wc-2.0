@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { indexTestsForTag } from './lib/spec-index.js';
+import { indexTestsForTag, testMatchesScenario } from './lib/spec-index.js';
 import { SPECS_DIR, slugFromTag } from './lib/paths.js';
 
 function parsePlanScenarios(planPath: string): Array<{
@@ -66,18 +66,17 @@ const planAutomate = planRows.filter(
   (r) =>
     (r.action === 'add' || r.action === 'keep') && r.automate !== 'no'
 );
+// A skipped test (plan stub) is not an implementation.
 const missing = planAutomate.filter(
   (row) =>
     !tests.some(
-      (t) => t.title.includes(row.id) || t.title === row.title
+      (t) => !t.skipped && testMatchesScenario(t, row.id, row.title)
     )
 );
 
 const orphans = tests.filter(
   (test) =>
-    !planAutomate.some(
-      (row) => test.title.includes(row.id) || test.title === row.title
-    )
+    !planAutomate.some((row) => testMatchesScenario(test, row.id, row.title))
 );
 
 console.log(`Audit: ${tagArg}`);

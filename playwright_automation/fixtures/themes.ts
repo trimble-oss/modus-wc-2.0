@@ -8,6 +8,9 @@ export const MODUS_THEMES = [
   'connect-dark',
 ] as const;
 
+/** Themes the accessibility specs run axe in. */
+export const MODERN_THEMES = ['modus-modern-light', 'modus-modern-dark'] as const;
+
 export type ModusThemeId = (typeof MODUS_THEMES)[number];
 
 export function themeGlobalsQuery(theme: ModusThemeId): string {

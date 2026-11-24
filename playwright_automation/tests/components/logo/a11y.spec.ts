@@ -1,30 +1,34 @@
-import { expect, test } from '@playwright/test';
 import { runAxeOnStory } from '../../../fixtures/a11y.js';
-import { LogoPage } from '../../../pages/logo.page.js';
+import { expect, test } from '../../../fixtures/test.js';
+import { MODERN_THEMES } from '../../../fixtures/themes.js';
 
-test.describe('Logo accessibility @master', () => {
-  test('should pass axe on full wordmark @master', async ({ page }) => {
-    const logoPage = new LogoPage(page);
-    await logoPage.gotoDefault({ name: 'trimble', emblem: false });
-    await logoPage.syncEmblem(false);
-    await runAxeOnStory(page, { context: logoPage.hostSelector });
-  });
-
-  test('should pass axe on emblem variant @master', async ({ page }) => {
-    const logoPage = new LogoPage(page);
-    await logoPage.gotoDefault({ name: 'trimble', emblem: true });
-    await logoPage.syncEmblem(true);
-    await runAxeOnStory(page, { context: logoPage.hostSelector });
-  });
-
-  test('should match ARIA snapshot for img role @master', async ({ page }) => {
-    const logoPage = new LogoPage(page);
-    await logoPage.gotoDefault({
-      name: 'trimble',
-      emblem: true,
-      alt: 'Trimble',
+test.describe('Logo accessibility', () => {
+  for (const theme of MODERN_THEMES) {
+    test(`should pass axe on full wordmark in ${theme}`, async ({
+      logoPage,
+      page,
+    }, testInfo) => {
+      await logoPage.gotoDefault({ emblem: false }, theme);
+      await logoPage.setName('trimble');
+      await logoPage.setEmblem(false);
+      await runAxeOnStory(page, testInfo, { context: logoPage.hostSelector });
     });
-    await logoPage.syncProp('alt', 'Trimble');
+
+    test(`should pass axe on emblem variant in ${theme}`, async ({
+      logoPage,
+      page,
+    }, testInfo) => {
+      await logoPage.gotoDefault({ emblem: true }, theme);
+      await logoPage.setName('trimble');
+      await logoPage.setEmblem(true);
+      await runAxeOnStory(page, testInfo, { context: logoPage.hostSelector });
+    });
+  }
+
+  test('should match ARIA snapshot for img role', async ({ logoPage }) => {
+    await logoPage.gotoDefault({ emblem: true });
+    await logoPage.setName('trimble');
+    await logoPage.setAlt('Trimble');
     await expect(logoPage.logoRoot).toBeVisible();
     await expect(logoPage.logoRoot).toMatchAriaSnapshot(`
       - img "Trimble"

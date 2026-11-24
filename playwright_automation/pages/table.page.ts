@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { BaseStorybookPage } from './base.page.js';
 
 export const TABLE_STORY_IDS = {
@@ -9,34 +9,28 @@ export const TABLE_STORY_IDS = {
 export class TablePage extends BaseStorybookPage {
   readonly componentTag = 'modus-wc-table';
   readonly hostSelector = 'modus-wc-table';
-
-  constructor(page: Page) {
-    super(page);
-  }
+  readonly storyIds = TABLE_STORY_IDS;
 
   get tableRoot(): Locator {
-    return this.host.locator('.modus-wc-table').first();
+    return this.host.getByRole('table');
   }
 
   get headerCells(): Locator {
-    return this.host.locator('thead th');
+    return this.host.getByRole('columnheader');
   }
 
+  /** Rows that hold data cells, which excludes the header row. */
   get bodyRows(): Locator {
-    return this.host.locator('tbody tr');
+    return this.host
+      .getByRole('row')
+      .filter({ has: this.page.getByRole('cell') });
   }
 
-  async gotoDefault(
-    args: Record<string, string | number | boolean | undefined> = {}
-  ): Promise<void> {
-    await this.gotoStory({ storyId: TABLE_STORY_IDS.default, args });
+  async setHover(hover: boolean): Promise<void> {
+    await this.setProp('hover', hover);
   }
 
-  async syncHover(hover: boolean): Promise<boolean> {
-    return this.ensureProp('hover', hover);
-  }
-
-  async syncDensity(density: string): Promise<string> {
-    return this.ensureProp('density', density);
+  async setDensity(density: string): Promise<void> {
+    await this.setProp('density', density);
   }
 }

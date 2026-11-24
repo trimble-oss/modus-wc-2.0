@@ -1,75 +1,80 @@
-import { expect, test } from '@playwright/test';
-import { expectHostEventOnAction } from '../../../assertions/events.js';
+import { expectHostEvent } from '../../../assertions/events.js';
 import { runAxeOnStory } from '../../../fixtures/a11y.js';
 import { resetInteractionState } from '../../../fixtures/storybook.js';
-import { SwitchPage } from '../../../pages/switch.page.js';
+import { expect, test } from '../../../fixtures/test.js';
+import { MODERN_THEMES } from '../../../fixtures/themes.js';
 
-test.describe('Switch accessibility @master', () => {
-  test('should pass axe on default enabled state @master', async ({ page }) => {
-    const switchPage = new SwitchPage(page);
-    await switchPage.gotoDefault({ value: true, label: 'Notifications' });
-    await runAxeOnStory(page, { context: switchPage.hostSelector });
-  });
+test.describe('Switch accessibility', () => {
+  for (const theme of MODERN_THEMES) {
+    test(`should pass axe on default enabled state in ${theme}`, async ({
+      page,
+      switchPage,
+    }, testInfo) => {
+      await switchPage.gotoDefault(
+        { value: true, label: 'Notifications' },
+        theme
+      );
+      await runAxeOnStory(page, testInfo, { context: switchPage.hostSelector });
+    });
 
-  test('should pass axe when disabled @master', async ({ page }) => {
-    const switchPage = new SwitchPage(page);
-    await switchPage.gotoDefault({ disabled: true, value: false });
-    await switchPage.syncDisabled(true);
-    await runAxeOnStory(page, { context: switchPage.hostSelector });
-  });
+    test(`should pass axe when disabled in ${theme}`, async ({
+      page,
+      switchPage,
+    }, testInfo) => {
+      await switchPage.gotoDefault({ disabled: true, value: false }, theme);
+      await switchPage.setDisabled(true);
+      await runAxeOnStory(page, testInfo, { context: switchPage.hostSelector });
+    });
+  }
 
-  test('should match ARIA snapshot for switch role @master', async ({
-    page,
+  test('should match ARIA snapshot for switch role', async ({
+    switchPage,
   }) => {
-    const switchPage = new SwitchPage(page);
     await switchPage.gotoDefault({ value: true, label: 'Alerts' });
     await expect(switchPage.switchInput).toMatchAriaSnapshot(`
       - switch "Alerts" [checked]
     `);
   });
 
-  test('should toggle via Space without brittle timeout and emit inputChange @master', async ({
+  test('should toggle via Space and emit inputChange with the new checked state', async ({
     page,
+    switchPage,
   }) => {
-    const switchPage = new SwitchPage(page);
     await switchPage.gotoDefault({ value: false, disabled: false });
-    await switchPage.syncDisabled(false);
+    await switchPage.setDisabled(false);
     await resetInteractionState(page);
 
     await switchPage.switchInput.focus();
-    await expectHostEventOnAction(
-      page,
-      switchPage.hostSelector,
-      'inputChange',
-      () => page.keyboard.press('Space')
+    const evt = await expectHostEvent(switchPage.host, 'inputChange', () =>
+      page.keyboard.press('Space')
     );
+
+    expect(evt.checked).toBe(true);
+    await expect(switchPage.switchInput).toBeChecked();
   });
 
-  test('should show focus-visible outline after Tab @master', async ({
+  test('should show focus-visible outline after Tab', async ({
     page,
+    switchPage,
   }) => {
-    const switchPage = new SwitchPage(page);
     await switchPage.gotoDefault({ value: true, disabled: false });
-    await switchPage.syncDisabled(false);
+    await switchPage.setDisabled(false);
     await resetInteractionState(page);
     await switchPage.focusSwitchViaTab();
+    await expect(switchPage.switchInput).toBeFocused();
     const outlineWidth = await switchPage.readToggleOutlineWidth();
     expect(parseFloat(outlineWidth)).toBeGreaterThan(0);
   });
 
-  test('should expose aria-disabled and reduced opacity when disabled @master', async ({
-    page,
+  test('should disable the switch and reduce opacity when disabled', async ({
+    switchPage,
   }) => {
-    const switchPage = new SwitchPage(page);
-    await switchPage.gotoStory({
-      storyId: 'components-forms-switch--default',
-      args: { disabled: true, value: false },
-      theme: 'modus-classic-light',
-    });
-    await switchPage.syncDisabled(true);
+    await switchPage.gotoDefault(
+      { disabled: true, value: false },
+      'modus-classic-light'
+    );
+    await switchPage.setDisabled(true);
     await expect(switchPage.switchInput).toBeDisabled();
-    // Boolean true is rendered as an empty attribute, not the string "true".
-    await expect(switchPage.switchInput).toHaveAttribute('aria-disabled', '');
     const opacity = parseFloat(await switchPage.readToggleOpacity());
     expect(opacity).toBeLessThanOrEqual(0.5);
   });

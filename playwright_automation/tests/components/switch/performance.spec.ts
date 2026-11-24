@@ -1,20 +1,17 @@
-import { expect, test } from '@playwright/test';
 import {
   expectWithinBudget,
+  measureAndReportUpdate,
   notePerformance,
   setHostProperty,
   STORY_READY_BUDGET_MS,
   timeStoryReady,
-  timeUntil,
-  UPDATE_BUDGET_MS,
 } from '../../../assertions/performance.js';
-import { SwitchPage } from '../../../pages/switch.page.js';
+import { expect, test } from '../../../fixtures/test.js';
 
-test.describe('Switch performance @master', () => {
-  test('should show the default story within the ready budget @master', async ({
-    page,
+test.describe('Switch performance', () => {
+  test('should show the default story within the ready budget', async ({
+    switchPage,
   }, testInfo) => {
-    const switchPage = new SwitchPage(page);
     const ms = await timeStoryReady(() =>
       switchPage.gotoDefault({ value: true, disabled: false })
     );
@@ -23,21 +20,20 @@ test.describe('Switch performance @master', () => {
     expectWithinBudget(ms, STORY_READY_BUDGET_MS, 'switch story ready');
   });
 
-  test('should apply a value change within the update budget @master', async ({
+  test('should apply a value change within the update budget', async ({
     page,
+    switchPage,
   }, testInfo) => {
-    const switchPage = new SwitchPage(page);
     await switchPage.gotoDefault({ value: true, disabled: false });
-    await switchPage.syncValue(true);
+    await switchPage.setValue(true);
 
-    const ms = await timeUntil(async () => {
-      await setHostProperty(page, switchPage.hostSelector, 'value', false);
-      // A false boolean removes aria-checked. The rendered signal is unchecked.
-      await expect(switchPage.switchInput).not.toBeChecked({
-        timeout: UPDATE_BUDGET_MS,
-      });
-    });
-    notePerformance(testInfo, 'switch value update', ms);
-    expectWithinBudget(ms, UPDATE_BUDGET_MS, 'switch value update');
+    await measureAndReportUpdate(
+      switchPage.host,
+      () => setHostProperty(page, switchPage.hostSelector, 'value', false),
+      'switch value update',
+      testInfo
+    );
+
+    await expect(switchPage.switchInput).not.toBeChecked();
   });
 });
