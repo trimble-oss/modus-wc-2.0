@@ -52,6 +52,8 @@ coverage/
 # Playwright automation artifacts
 playwright_automation/node_modules/
 playwright_automation/test-results/
+# Playwright run from the repo root writes here instead
+/test-results/
 playwright_automation/reports/
 playwright_automation/allure-results/
 playwright_automation/allure-report/

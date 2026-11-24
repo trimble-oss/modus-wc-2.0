@@ -32,28 +32,6 @@ export async function expectCssToken(
     .toBe(expectedValue);
 }
 
-export async function expectComputedMatchesHostToken(
-  page: Page,
-  targetLocator: Locator,
-  hostSelector: string,
-  tokenName: string,
-  cssProperty: keyof CSSStyleDeclaration
-): Promise<void> {
-  const tokenValue = await readCssCustomProperty(page, hostSelector, tokenName);
-  const computed = await targetLocator.evaluate((el, prop) => {
-    const value = getComputedStyle(el)[prop as string];
-    return typeof value === 'string' ? value : String(value);
-  }, cssProperty as string);
-
-  const normalizedComputed = normalizeColor(computed);
-  const normalizedToken = normalizeColor(tokenValue);
-  expect(
-    normalizedComputed === normalizedToken ||
-      computed.includes('var(') === false,
-    `Computed ${String(cssProperty)} (${computed}) should match host token ${tokenName} (${tokenValue})`
-  ).toBeTruthy();
-}
-
 export async function expectBorderRadiusMatchesHostToken(
   page: Page,
   targetLocator: Locator,

@@ -14,10 +14,25 @@ Playwright against the Storybook iframe passes for the two pilot components. Sco
 | --- | --- | --- |
 | Scope | `npm run agent:scope` | Wrote `.agent/scope.json` from the local diff. Changed tags: badge, content-tree, logo, table. Runnable suite: `logo`. Printed no-test-folder lines for badge, content-tree, and table. This command does not run tests. |
 | Plan | `npm run agent:plan` | Wrote the same four specs. Logo is `Status: **READY**` with 18 `keep` rows taken from the test titles. Badge, content-tree, and table stay `DRAFT` with the three archetype rows, because those components have no tests. |
-| Suite | `npm run test:playwright` | **48 passed, 0 failed, 0 skipped, 124 s.** Chromium, 1 worker. Source: `reports/results.xml`, 10 Nov 2026. This is the full `@master` suite (Switch 25 + Logo 23), not the scoped run. |
+| Suite | `npm run test:playwright` | **48 passed, 0 failed, 0 skipped, 124 s.** Chromium, 1 worker. Source: `reports/results.xml`, 10 Nov 2026. This is the full suite as it was then (Switch 25 + Logo 23), not the scoped run. This is the pre-remediation baseline. See the update below for the current run. |
 | Audit | `npm run agent:audit -- modus-wc-logo` | **Exit 0.** 18 source titles, 0 missing, 0 orphans. Re-run after the plan change below. |
 
 `PR_NUMBER` was unset, so scope used `git diff` and every plan says `PR: n/a` and `Issue: n/a`. No `master-sheet.csv` was present, so every plan says `Master sheet: not loaded`. `npm run agent:qa` runs scope, then plan, then the scoped Playwright command. It does not write tests. Test writing is the Cursor CLI step in `.github/workflows/qa-playwright-cursor.yml`.
+
+**Update, 20 Nov 2026 (after the remediation in `ARCHITECTURE-REVIEW.md`).** Storybook on the local dev server and again on a static build served by the pinned `http-server`. Chromium, one worker.
+
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` | Clean. It had 6 errors before. |
+| `npx playwright test --list` | 68 tests per browser, 204 across the three projects. It finishes in about 3 s and starts no server. |
+| `npx playwright test --project=chromium` | **68 passed, 0 failed, 1.3 min, exit 0.** One of the 68 is the intentional `test.fail` (Switch toggle is 0 by 0 pixels inside the shadow root). It is reported as passed because it fails as expected. |
+| Static Storybook build | Same suite, same result. This is the path CI now uses. |
+| Flake check | The Navbar axe test failed about 1 run in 6 with `target-size`. The cause was a remote avatar image still downloading, which left the button at 12 by 19 pixels. After the fix, 120 of 120 passed over 30 repeats with zero retries. |
+| `npm run agent:audit` | Exit 0 for switch, logo, navbar, and table. Zero missing, zero orphans. |
+
+Two things were found while doing this and are not fixed here, because they are in the component or story and not in the test package: the Switch toggle renders at 0 by 0 pixels in the `ShadowDomParent` story, and the Navbar default story renders its user avatar at 500 by 500 pixels. Axe passes in both states. The old `el.click()` through `evaluate` is why the first one went unnoticed.
+
+The repo-root `npm run lint` does not cover this package, because the root eslint and prettier configs ignore `playwright_automation`. The package has no lint script. Types are the gate here.
 
 ## 3. Folder and file structure
 
@@ -35,8 +50,6 @@ modus-wc-2.0/
 │   │   └── qa-playwright-cursor.yml     "ready for QA" → Cursor CLI writes tests → scoped run → comment + status
 │   └── prompts/
 │       └── qa-playwright-sync.md        Prompt the CLI follows. CI reads it from the default branch
-├── .cursor/skills/playwright-pr-orchestrator/
-│   └── SKILL.md                         Same flow for a session inside Cursor
 └── playwright_automation/
     ├── package.json                     Scripts. Dev deps: @playwright/test, @axe-core/playwright, tsx, typescript
     ├── playwright.config.ts             See section 4
@@ -58,27 +71,35 @@ modus-wc-2.0/
     │       ├── component-graph.ts       Load graph. Diff path → tag. Resolve run set
     │       ├── git-context.ts           Changed files, gh pr view, linked issue body
     │       ├── master-sheet.ts          CSV parse. Match rows to a component
-    │       └── spec-index.ts            Read test() titles from a component folder
+    │       ├── spec-index.ts            Ask `playwright test --list` for titles, tags, annotations, skips
+    │       ├── remove-tests.ts          Remove tests by scenario id using the TypeScript parser
+    │       └── playwright-cli.ts        Path to the Playwright CLI, run without a shell
     ├── specs/
     │   ├── README.md                    DRAFT, READY, NEED CLARIFICATION
-    │   └── badge.md, content-tree.md, logo.md, table.md
+    │   └── switch.md, logo.md, navbar.md, table.md
+    ├── global-setup.ts                  Fail fast when a story id is not in Storybook's index
     ├── fixtures/
-    │   ├── storybook.ts                 iframe URL, custom-element wait, set/read host props
+    │   ├── test.ts                      Page object fixtures, error guard, image stand-in
+    │   ├── storybook.ts                 iframe URL, story-ready wait, Controls-channel prop setter
     │   ├── themes.ts                    6 theme ids and the globals query
-    │   ├── a11y.ts                      Axe on WCAG 2.0/2.1 A and AA
+    │   ├── a11y.ts                      Axe on WCAG 2.0, 2.1, and 2.2 A and AA
     │   └── showCodeFixture.ts           Docs view, "Show code", snippet text
     ├── assertions/
     │   ├── css-token.ts                 Read a CSS variable. Compare computed style to the host token
-    │   ├── events.ts                    Listen, then act. Assert a host or shadow-host event
+    │   ├── events.ts                    Arm a listener, act, then return the event or time out
     │   ├── performance.ts               Story-ready budget (8s) and prop-update budget (1s)
     │   └── svg-geometry.ts              viewBox checks. Trimble and Connect constants
     ├── pages/
-    │   ├── base.page.ts                 gotoStory, syncProp, host locator
+    │   ├── base.page.ts                 gotoStory, setProp, host and slot locators
     │   ├── switch.page.ts               Story ids. size, value, disabled, indeterminate, label/id, focus
-    │   └── logo.page.ts                 Story ids. name, emblem, aria-label, role
+    │   ├── logo.page.ts                 Story ids. name, emblem, alt, role
+    │   ├── navbar.page.ts               Story ids. logo name, condensed, embedded logo, main-menu slot
+    │   └── table.page.ts                Story ids. hover, density, header cells, body rows
     └── tests/components/
-        ├── switch/                      7 spec files. 25 behavior tests, plus performance.spec.ts
-        └── logo/                        7 spec files. 23 behavior tests, plus performance.spec.ts
+        ├── switch/                      7 spec files
+        ├── logo/                        7 spec files
+        ├── navbar/                      3 spec files (stories, props, a11y)
+        └── table/                       3 spec files (stories, props, a11y)
 ```
 
 ## 4. What each file does
@@ -86,11 +107,11 @@ modus-wc-2.0/
 ### `playwright.config.ts`
 
 - `baseURL`: `STORYBOOK_URL`, otherwise `http://127.0.0.1:6006`.
-- `grep`: `/@master/`. `workers: 1`. `fullyParallel: false`.
+- `globalSetup`: `global-setup.ts` checks every page object story id against Storybook's `index.json`. There is no `grep`, so every test runs. `workers: 1`. `fullyParallel: false`.
 - `retries`: 1 when `CI` is set, otherwise 0. `forbidOnly` in CI.
 - Reporters: list, HTML in `reports/`, JUnit at `reports/results.xml`.
 - Trace and video on failure. Screenshot on failure. Viewport 1280×720.
-- Web server: in CI, `npx storybook dev -p 6006 --ci` from the repo root. Locally, `npm run storybook:start`. Skipped when `PLAYWRIGHT_SKIP_WEBSERVER=1` or the URL is not localhost. Timeout 480s. Reuses a running server outside CI.
+- Web server: in CI, `npx --yes http-server@14.1.1 storybook-static -p <port> -s` from the repo root, which serves the static build that the workflow made with `npx storybook build`. Locally, `npm run storybook:start`. Skipped when `PLAYWRIGHT_SKIP_WEBSERVER=1` or `STORYBOOK_URL` is set. Timeout 480s. Reuses a running server outside CI.
 - Projects: chromium, firefox, webkit.
 
 ### Scripts
@@ -98,20 +119,22 @@ modus-wc-2.0/
 | File | Reads | Does |
 | --- | --- | --- |
 | `resolve-scope.ts` | With `PR_NUMBER`: `gh pr diff --name-only`. Otherwise `git diff` against `BASE_SHA` (default `origin/main`), plus unstaged and staged files. Plus the graph | Writes `.agent/scope.json`. A path under `src/components/modus-wc-*/` becomes a tag. `compose` / `slot` / `hosts` children are stored in `composeChildTags` and are not added to the run. Parents are added only when `PLAYWRIGHT_SCOPE_PARENTS=1`, capped by `PLAYWRIGHT_PARENT_CAP` (default 3). `runnableSlugs` keeps tags that already have `tests/components/<slug>/`. Tags in the run set with no folder are printed and stored as `missingTestFolders`. `fallbackAll` is true when no component path changed |
-| `build-plan.ts` | `scope.json`. With `PR_NUMBER`: `gh pr view` and the first `Closes` / `Fixes` / `Resolves` / `#n` issue. CSV at `MASTER_SHEET_CSV` or `.agent/master-sheet.csv` | One `specs/<slug>.md` per **changed** tag. Sheet rows win. With no sheet, existing `test()` titles become `keep` rows. The three archetype rows (`STORIES`, `PROPS`, `A11Y`) are written only when the component has no tests and no sheet. A sheet cell of no/manual/skip is action `manual`. Status is `DRAFT` while any row is `add` or `remove`, otherwise `READY`. The script still never writes a `remove` row, and `NEED CLARIFICATION` stays unused (`conflicts` is empty) |
-| `coverage-audit.ts` | `specs/<slug>.md` and `test()` titles | Prints plan rows with no matching test, and tests with no matching plan row. Exits 1 when an automated `add` or `keep` row is missing. Rows with action `manual` or automate `no` are not required. Orphans alone do not change the exit code |
-| `apply-plan.ts` | A plan whose status is `READY` | Dry run unless `--write`. Deletes each `test()` block whose source contains a `remove` id. Writes `test.skip` stubs in `plan-stubs.spec.ts` for every automated `add` row, including when that folder already has tests |
-| `run-scoped.ts` | `.agent/scope.json` | `playwright test --project=$PLAYWRIGHT_PROJECT` (default chromium). With runnable slugs and `fallbackAll` false, it passes those folders. Otherwise it runs the full `@master` suite |
+| `build-plan.ts` | `scope.json`. With `PR_NUMBER` (digits only): `gh pr view` and the first `Closes` / `Fixes` / `Resolves` issue. A bare `#n` no longer counts, and the PR's own number is skipped. CSV at `MASTER_SHEET_CSV` or `.agent/master-sheet.csv` | One `specs/<slug>.md` per **changed** tag. Sheet rows win, and a sheet row matches a component by exact name only. With no sheet, existing tests become `keep` rows, keyed by their `tc` annotation. A skipped stub becomes an `add` row. The three archetype rows (`STORIES`, `PROPS`, `A11Y`) are written only when the component has no tests and no sheet. A sheet cell of no/manual/skip is action `manual`. Status is `DRAFT` while any row is `add` or `remove`, otherwise `READY`. The script still never writes a `remove` row, and `NEED CLARIFICATION` stays unused (`conflicts` is empty) |
+| `coverage-audit.ts` | `specs/<slug>.md` and the tests Playwright lists | Prints plan rows with no matching test, and tests with no matching plan row. A test matches by `tc` annotation (case-insensitive) or exact title. A skipped test does not count as implemented. Exits 1 when an automated `add` or `keep` row is missing. Rows with action `manual` or automate `no` are not required. Orphans alone do not change the exit code |
+| `apply-plan.ts` | A plan whose status is `READY` | Dry run unless `--write`. Parses each spec with the TypeScript compiler and removes a test when the `remove` id appears in its title or options, never in its body. A `test.describe` left empty is removed too. Writes `test.fixme` stubs, each with a `tc` annotation, in `plan-stubs.spec.ts` for every automated `add` row |
+| `run-scoped.ts` | `.agent/scope.json` | `playwright test --project=$PLAYWRIGHT_PROJECT` (default chromium), unless the command line already has `--project`. With runnable slugs and `fallbackAll` false, it passes those folders. Otherwise it runs the full suite. It runs the Playwright CLI directly, with no shell |
 | `agent-qa.ts` | — | `resolve-scope.ts`, then `build-plan.ts`, then `run-scoped.ts`. Stops at the first non-zero exit |
 | `report-ci.mjs` | JUnit XML, scope, notes, skip list, block text, changed files, agent log | Markdown for the `## QA Playwright PASSED` or `## QA Playwright FAILED` comment. CI runs the copy on the default branch |
 
-`spec-index.ts` reads the source text of `test('...')`. A template such as `` test(`... ${theme} ...`) `` is one title. Playwright still runs it once per theme. Logo's audit count is 18 titles; the suite executed 23 tests.
+`spec-index.ts` runs `playwright test --list --reporter=json` once and reads the result, so a template title such as `` test(`... ${theme} ...`) `` is listed once per theme, the same as at run time. It reads real titles, tags, annotations, and skip state. `--list` does not start the web server or run `global-setup.ts`. The old version scraped `test('...')` with a regular expression and counted a template as one title.
 
 ### Tests
 
-Behavior specs, six files per component, plus `performance.spec.ts`. Every title includes `@master`. Performance is described in the next section.
+Behavior specs, six files per component, plus `performance.spec.ts`. Titles carry no tag or id. Scenario ids live in `{ annotation: { type: 'tc', description } }`. Performance is described in the next section.
 
-**Switch — 25 executed**
+The two tables below list the Switch and Logo tests as of the 10 Nov 2026 run. Since then, the specs were rewritten with role locators and web-first assertions, `syncX` became `setX`, and Switch gained a keyboard test and a `test.fail` test in `shadow-dom.spec.ts`. The current counts are in the update at the end of section 2. Navbar and Table have one stories test, one props test, and an axe test on each Modern theme.
+
+**Switch — 25 executed on 10 Nov**
 
 | File | Tests |
 | --- | --- |
@@ -122,7 +145,7 @@ Behavior specs, six files per component, plus `performance.spec.ts`. Every title
 | `shadow-dom.spec.ts` (3) | Mounts in an open shadow root. `data-theme` on the wrapper. Click inside the shadow boundary |
 | `show-code.spec.ts` (1) | Docs snippet contains `modus-wc-switch`. The first docs preview matches the canvas story on role, class, checked state, and size (2px) |
 
-**Logo — 23 executed (18 source titles; CSS is 1 template × 6 themes)**
+**Logo — 23 executed on 10 Nov (CSS is 1 template × 6 themes)**
 
 | File | Tests |
 | --- | --- |
@@ -147,12 +170,14 @@ Both clocks use `performance.now()` in the Playwright process.
 
 | Check | Start | Stop | Pass condition |
 | --- | --- | --- | --- |
-| Story ready | Before `gotoStory` | After the custom element is defined and the host is attached | Rounded milliseconds ≤ story budget |
-| Property update | Before the property is written on the host | After the rendered value is visible (Playwright locator poll) | Rounded milliseconds ≤ update budget |
+| Story ready | Before `gotoStory` | After `waitForStoryReady`: the story is mounted, the element is defined, and the host and every nested Stencil component have rendered, light-DOM images have loaded, and fonts are settled | Rounded milliseconds ≤ story budget |
+| Property update | Before the property is written on the host | After two animation frames, so the browser has had a chance to apply the update | Rounded milliseconds ≤ update budget |
 
-The update number includes the property write and the locator poll. It is not a browser-only paint time.
+`measureAndReportUpdate` takes the update measurement. It is not a browser-only paint time: it includes the property write and the two-frame wait. It records the number as a `Performance` annotation and a `performance.json` attachment, and then checks the budget. The test then asserts the rendered value with a web-first assertion, so the proof of the render is a separate step and does not add to the number.
 
-The property is set with `page.evaluate` on the first matching host. The locator then proves the render:
+The story-ready number now includes the nested-component and image waits, so it reads higher than the 10 Nov values below, which stopped at the host.
+
+The property is set with `page.evaluate` on the host. The assertion after the measurement proves the render:
 
 | Component | Write | Rendered proof |
 | --- | --- | --- |
@@ -185,7 +210,7 @@ A later run that is slower than these values still passes until it crosses the b
 
 ### Where the numbers go
 
-`notePerformance` adds a Playwright annotation `{ type: 'performance', description: '<label>: <ms>ms' }`.
+`notePerformance` adds a Playwright annotation `{ type: 'Performance', description: '<label>: <ms>ms' }`.
 
 | Output | What it holds |
 | --- | --- |
@@ -196,7 +221,7 @@ The next Playwright run replaces both files. The repo does not keep a baseline. 
 
 ### How it is run
 
-The tests are tagged `@master`, so they run with the rest of the suite.
+The config has no tag filter, so these tests run with the rest of the suite.
 
 - `npm run test:playwright` runs Logo and Switch performance tests.
 - `npm run agent:qa` runs only the components in scope that have a test folder. On the current diff that is Logo, so the Switch performance tests stay out of that command.
@@ -233,14 +258,14 @@ npm run test:playwright:scoped     Storybook on :6006, then the runnable folders
 reports/  and  test-results/
 ```
 
-`npm run agent:qa` is the first, second, and fourth commands in one process. `npm run test:playwright` ignores scope and runs every `@master` test on Chromium. That is the command behind the 48-pass result.
+`npm run agent:qa` is the first, second, and fourth commands in one process. `npm run test:playwright` ignores scope and runs every test on Chromium. That is the command behind the full-suite results.
 
 On a normal pull request, `playwright.yml` calls `agent:scope` **without** `PLAYWRIGHT_SCOPE_PARENTS`. Parent folders stay out of that run. The QA workflow sets `PLAYWRIGHT_SCOPE_PARENTS=1`.
 
 ### `.github/workflows/playwright.yml` — runs tests, writes none
 
 1. Pull request to `main`: Chromium. Nightly `30 2 * * *` and a manual run: Chromium, Firefox, WebKit. Each browser is its own job. `fail-fast` is false. Timeout 30 minutes.
-2. `npm ci`, `npm ci --prefix playwright_automation`, `npm run build:ci`, `playwright install --with-deps <browser>`.
+2. `npm ci`, `npm ci --prefix playwright_automation`, `npm run typecheck` in the Playwright package, `npm run build:ci`, `npx storybook build`, `playwright install --with-deps <browser>`.
 3. On a pull request: `agent:scope`, then `test:scoped` for that browser. Otherwise the full project suite.
 4. Uploads `playwright-report-<browser>` (reports and test-results). Kept 7 days.
 
@@ -257,11 +282,11 @@ On a normal pull request, `playwright.yml` calls `agent:scope` **without** `PLAY
    - `npm ci --prefix playwright_automation`. If secret `MASTER_SHEET_CSV` is set, writes it to `.agent/master-sheet.csv`.
    - Installs Cursor CLI. Its permission file allows writes under `playwright_automation/tests`, `pages`, `specs`, `assertions`, `fixtures`, and `.agent`. It denies push, commit, `gh pr` merge/comment/review/close, `rm`, and writes to `.github/`, `src/`, and the root package files.
    - Loads `.github/prompts/qa-playwright-sync.md` from the **default branch**. Runs `agent -p --force --trust --sandbox disabled --model composer-2.5`. The prompt tells the agent to run `agent:scope` and `agent:plan`, implement `add` / `keep` / `remove` / `manual`, set the plan to `READY`, and write `.agent/qa-sync-notes.md`. It tells the agent not to run Playwright, not to commit, and not to run `agent:apply`.
-   - Stages only those five test-package directories. Any other modified or untracked file blocks the run. New `test.skip` lines in `*.spec.ts` are saved for the report. `scope.json`, the CSV, and the notes file are removed from the tree before the patch is taken (the notes are copied into the artifact first).
+   - Stages only those five test-package directories. Any other modified or untracked file blocks the run. New `test.skip` and `test.fixme` lines in `*.spec.ts` are saved for the report. `scope.json`, the CSV, and the notes file are removed from the tree before the patch is taken (the notes are copied into the artifact first).
 4. **Verify job** (timeout 45 minutes).
-   - `npm ci`, `npm ci --prefix playwright_automation`, `npm run build:ci`, Chromium with OS deps.
+   - `npm ci`, `npm ci --prefix playwright_automation`, `npm run build:ci`, `npx storybook build`, Chromium with OS deps.
    - `git apply` the patch, commit `test: sync Playwright cases for QA verification` as `modus-qa-playwright`, push to the PR branch.
-   - `agent:scope` with `PLAYWRIGHT_SCOPE_PARENTS=1`, then `npm run test:playwright:scoped` with `CI=true` (one retry, Storybook via `storybook dev`).
+   - `agent:scope` with `PLAYWRIGHT_SCOPE_PARENTS=1`, then the Playwright package typecheck (it runs after the patch is applied, so it checks the tests the agent wrote), then `npm run test:playwright:scoped` with `CI=true` (one retry, static Storybook served by `http-server`).
    - Uploads `qa-playwright-report`. Kept 7 days.
 5. **Report.** `report-ci.mjs` from the default branch. Posts one comment and sets status `qa-playwright`. A non-empty skip list, a sync block, a build failure, an apply failure, or a test failure all post FAILED. When a patch was pushed, the status is on the new commit. The workflow does not merge. A later push has no `qa-playwright` status until QA comments again.
 
@@ -276,7 +301,7 @@ Plans are written for changed tags only. A parent is listed inside that plan and
 | 3 | Badge, content-tree, and table are in the diff and have no Playwright folder. Scope now prints them. A scoped run still executes Logo only. | `agent:scope` log, 10 Nov 2026 |
 | 4 | Two components have tests: Switch and Logo. | `tests/components/` |
 | 5 | Pull requests in `playwright.yml` run Chromium and do not include `reverseImpact` parents. Firefox and WebKit run on the nightly schedule and on a manual run. Workers stay at 1. The README records that the Logo accent-fill check flaked at 2 workers. | `playwright.yml`, `playwright.config.ts`, README |
-| 6 | `agent:apply --write` emits `test.skip`. The QA workflow treats a new `test.skip` as a failed run. The CI prompt tells the agent not to call `agent:apply`. | `apply-plan.ts`, `qa-playwright-cursor.yml`, `qa-playwright-sync.md` |
+| 6 | `agent:apply --write` emits `test.fixme` stubs. The QA workflow treats a new `test.skip` or `test.fixme` as a failed run. The CI prompt tells the agent not to call `agent:apply`. | `apply-plan.ts`, `qa-playwright-cursor.yml`, `qa-playwright-sync.md` |
 | 7 | Screenshot baselines and Figma comparison are outside this package. | README, "Out of this package" |
 
 Closed on this pass: Logo's plan is built from the 18 source titles (`keep`), and `npm run agent:audit -- modus-wc-logo` exits 0. `agent:scope` prints each run-set tag that has no test folder. The audit skips `manual` rows and rows with automate `no`.

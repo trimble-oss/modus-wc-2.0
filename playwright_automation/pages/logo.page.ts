@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { BaseStorybookPage } from './base.page.js';
 
 export const LOGO_STORY_IDS = {
@@ -12,55 +12,30 @@ export class LogoPage extends BaseStorybookPage {
   readonly componentTag = 'modus-wc-logo';
   readonly hostSelector = 'modus-wc-logo';
   readonly shadowHostSelector = 'logo-shadow-host';
+  readonly storyIds = LOGO_STORY_IDS;
 
-  constructor(page: Page) {
-    super(page);
-  }
-
+  /**
+   * The labelled `img` element. The inner `<svg>` also exposes the `img` role
+   * but has no accessible name, so requiring a name selects the root only.
+   */
   get logoRoot(): Locator {
-    return this.host.locator('.modus-wc-logo');
+    return this.host.getByRole('img', { name: /\S/ });
   }
 
+  /** The single SVG a logo renders. Strict mode fails if a variant adds more. */
   get primarySvg(): Locator {
-    return this.host.locator('svg').first();
+    return this.host.locator('svg');
   }
 
-  get shadowHost(): Locator {
-    return this.page.locator(this.shadowHostSelector).first();
+  async setName(name: string): Promise<void> {
+    await this.setProp('name', name);
   }
 
-  async gotoDefault(
-    args: Record<string, string | number | boolean | undefined> = {}
-  ): Promise<void> {
-    await this.gotoStory({ storyId: LOGO_STORY_IDS.default, args });
+  async setEmblem(emblem: boolean): Promise<void> {
+    await this.setProp('emblem', emblem);
   }
 
-  async gotoShadowDomParent(
-    args: Record<string, string | number | boolean | undefined> = {}
-  ): Promise<void> {
-    await this.gotoStory({
-      storyId: LOGO_STORY_IDS.shadowDomParent,
-      args,
-    });
-    await this.page.waitForFunction(
-      (tag) => customElements.get(tag) !== undefined,
-      this.shadowHostSelector
-    );
-  }
-
-  async syncName(name: string): Promise<string> {
-    return this.ensureProp('name', name);
-  }
-
-  async syncEmblem(emblem: boolean): Promise<boolean> {
-    return this.ensureProp('emblem', emblem);
-  }
-
-  async getAriaLabel(): Promise<string | null> {
-    return this.logoRoot.getAttribute('aria-label');
-  }
-
-  async getLogoRole(): Promise<string | null> {
-    return this.logoRoot.getAttribute('role');
+  async setAlt(alt: string): Promise<void> {
+    await this.setProp('alt', alt);
   }
 }

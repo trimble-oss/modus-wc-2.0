@@ -1,68 +1,64 @@
-import { expect, test } from '@playwright/test';
-import { expectShadowHostEventOnAction } from '../../../assertions/events.js';
-import { SwitchPage } from '../../../pages/switch.page.js';
+import { expectHostEvent } from '../../../assertions/events.js';
+import { expect, test } from '../../../fixtures/test.js';
 
-test.describe('Switch shadow DOM @master', () => {
-  test('should mount modus-wc-switch inside open shadow root @master', async ({
+test.describe('Switch shadow DOM', () => {
+  test('should mount modus-wc-switch inside open shadow root', async ({
     page,
+    switchPage,
   }) => {
-    const switchPage = new SwitchPage(page);
     await switchPage.gotoShadowDomParent({ value: true, label: 'Nested' });
-    const shadowRootHandle = await switchPage.shadowHost.evaluateHandle((el) =>
-      el.shadowRoot ? el.shadowRoot : null
-    );
-    const shadowRoot = shadowRootHandle.asElement();
-    expect(shadowRoot).toBeTruthy();
 
-    const hasComponent = await page.evaluate(() => {
-      const host = document.querySelector('switch-shadow-host');
-      if (!host?.shadowRoot) {
-        return false;
-      }
-      return !!host.shadowRoot.querySelector('modus-wc-switch');
-    });
-    expect(hasComponent).toBe(true);
+    // Locators pierce open shadow roots, so a match proves the root is open.
+    await expect(switchPage.shadowHost.locator('modus-wc-switch')).toBeAttached();
+    // A child combinator does not cross a shadow boundary. No match here means
+    // the switch lives in the shadow tree and not in the host's light DOM.
+    await expect(page.locator('switch-shadow-host > modus-wc-switch')).toHaveCount(
+      0
+    );
   });
 
-  test('should sync data-theme onto shadow wrapper @master', async ({
-    page,
-  }) => {
-    const switchPage = new SwitchPage(page);
-    await switchPage.gotoStory({
-      storyId: 'components-forms-switch--shadow-dom-parent',
-      args: { value: true },
-      theme: 'modus-modern-dark',
-    });
-    await page.waitForFunction(
-      (tag) => customElements.get(tag) !== undefined,
-      'switch-shadow-host'
+  test('should sync data-theme onto shadow wrapper', async ({ switchPage }) => {
+    await switchPage.gotoShadowDomParent({ value: true }, 'modus-modern-dark');
+    await expect(switchPage.shadowHost.locator('div[data-theme]')).toHaveAttribute(
+      'data-theme',
+      'modus-modern-dark'
     );
-    const wrapperTheme = await page.evaluate(() => {
-      const host = document.querySelector('switch-shadow-host');
-      if (!host?.shadowRoot) {
-        return null;
-      }
-      const wrapper = host.shadowRoot.querySelector('div[data-theme]');
-      return wrapper?.getAttribute('data-theme') ?? null;
-    });
-    expect(wrapperTheme).toBe('modus-modern-dark');
   });
 
-  test('should operate switch input inside shadow boundary @master', async ({
+  test('should toggle the switch by keyboard inside shadow boundary', async ({
     page,
+    switchPage,
   }) => {
-    const switchPage = new SwitchPage(page);
     await switchPage.gotoShadowDomParent({ value: false, disabled: false });
-    const innerInput = switchPage.shadowHost.locator(
-      'modus-wc-switch input.modus-wc-toggle'
+    const innerSwitch = switchPage.shadowHost.locator('modus-wc-switch');
+    const innerInput = innerSwitch.getByRole('switch');
+    // Keyboard, not click(): the input is 0x0 in this story (see the next
+    // test), which a real pointer click cannot hit.
+    await innerInput.focus();
+
+    const evt = await expectHostEvent(innerSwitch, 'inputChange', () =>
+      page.keyboard.press('Space')
     );
-    await expect(innerInput).toHaveAttribute('role', 'switch');
-    await expectShadowHostEventOnAction(
-      page,
-      'switch-shadow-host',
-      'modus-wc-switch',
-      'inputChange',
-      () => innerInput.evaluate((el: HTMLInputElement) => el.click())
+
+    expect(evt.checked).toBe(true);
+    await expect(innerInput).toBeChecked();
+  });
+
+  // Known issue, found while replacing the old `el.evaluate(el => el.click())`
+  // (which skips visibility checks). In the ShadowDomParent story the toggle
+  // input computes to 0x0, while the light-DOM story renders it at full size.
+  // `test.fail` keeps the suite green and turns red once this is fixed, which
+  // is the cue to delete the `test.fail` line.
+  test('should render a visible toggle inside the shadow root', async ({
+    switchPage,
+  }) => {
+    test.fail(
+      true,
+      'ShadowDomParent story renders the toggle input at 0x0 (not visible)'
     );
+    await switchPage.gotoShadowDomParent({ value: false });
+    await expect(
+      switchPage.shadowHost.locator('modus-wc-switch').getByRole('switch')
+    ).toBeVisible({ timeout: 2000 });
   });
 });

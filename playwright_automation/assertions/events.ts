@@ -1,101 +1,92 @@
-import type { Page } from '@playwright/test';
-import { expect } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 
-export type DomEventName = string;
+/**
+ * What the helper reads from a Modus event. Modus form controls emit an
+ * `InputEvent` as `detail`, so the value is on `detail.target`.
+ */
+export interface CapturedEvent {
+  type: string;
+  checked?: boolean;
+  value?: string;
+}
 
-type EventHost =
-  | { selector: string }
-  | { shadowHost: string; innerSelector: string };
-
-function hostLabel(host: EventHost): string {
-  return 'selector' in host
-    ? host.selector
-    : `${host.shadowHost} >> ${host.innerSelector}`;
+interface ArmedListener {
+  controller: AbortController;
+  captured: Promise<CapturedEvent>;
 }
 
 /**
- * Attach the listener before the action. Starting both together drops the
- * event when the click or key lands before evaluate() registers the listener,
- * and the pending evaluate then runs until the test timeout.
+ * Arms a one-shot listener on `host`, runs `action`, and returns the event
+ * payload. Rejects with `No "<name>" event within <timeout> ms` if the event
+ * does not fire, which is how a negative test asserts that nothing is emitted.
+ *
+ * The listener is attached before the action so the event cannot be missed,
+ * and it is removed afterwards. Playwright locators pierce open shadow roots,
+ * so the same helper works for hosts inside a shadow boundary.
  */
-async function armHostEvent(
-  page: Page,
-  host: EventHost,
-  eventName: DomEventName
-): Promise<void> {
-  await page.evaluate(
-    ({ host, name }) => {
-      const target =
-        'selector' in host
-          ? document.querySelector(host.selector)
-          : (document
-              .querySelector(host.shadowHost)
-              ?.shadowRoot?.querySelector(host.innerSelector) ?? null);
-      if (!target) {
-        throw new Error('Event host not found');
-      }
-      const record = window as Window & { __modusEventHits?: string[] };
-      record.__modusEventHits = [];
-      target.addEventListener(name, () => {
-        record.__modusEventHits?.push(name);
+export async function expectHostEvent(
+  host: Locator,
+  name: string,
+  action: () => Promise<void>,
+  timeout = 5_000
+): Promise<CapturedEvent> {
+  const key = `__armed_${name}`;
+
+  // Arm the listener. evaluate (not evaluateHandle) returns as soon as the
+  // listener is attached; the pending promise is stored on the element.
+  await host.evaluate(
+    (el, { key, name }) => {
+      const controller = new AbortController();
+      const captured = new Promise<CapturedEvent>((resolve) => {
+        el.addEventListener(
+          name,
+          (event) => {
+            const detail = (
+              event as CustomEvent<
+                { target?: { checked?: boolean; value?: string } } | undefined
+              >
+            ).detail;
+            resolve({
+              type: event.type,
+              checked: detail?.target?.checked,
+              value: detail?.target?.value,
+            });
+          },
+          { once: true, signal: controller.signal }
+        );
       });
+      (el as unknown as Record<string, ArmedListener>)[key] = {
+        controller,
+        captured,
+      };
     },
-    { host, name: eventName }
+    { key, name }
   );
-}
 
-async function expectEventOnAction(
-  page: Page,
-  host: EventHost,
-  eventName: DomEventName,
-  action: () => Promise<void>
-): Promise<void> {
-  await armHostEvent(page, host, eventName);
   await action();
-  await expect
-    .poll(
-      () =>
-        page.evaluate(
-          (name) =>
-            (
-              (window as Window & { __modusEventHits?: string[] })
-                .__modusEventHits ?? []
-            ).includes(name),
-          eventName
-        ),
-      {
-        timeout: 5_000,
-        message: `Expected ${eventName} on ${hostLabel(host)}`,
+
+  // Wait for the event or the timeout, then clean up either way.
+  return host.evaluate(
+    async (el, { key, name, ms }) => {
+      const store = el as unknown as Record<string, ArmedListener>;
+      const armed = store[key];
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        return await Promise.race([
+          armed.captured,
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(
+              () => reject(new Error(`No "${name}" event within ${ms} ms`)),
+              ms
+            );
+          }),
+        ]);
+      } finally {
+        clearTimeout(timer);
+        armed.controller.abort();
+        delete store[key];
       }
-    )
-    .toBe(true);
-}
-
-export async function expectHostEventOnAction(
-  page: Page,
-  hostSelector: string,
-  eventName: DomEventName,
-  action: () => Promise<void>
-): Promise<void> {
-  await expectEventOnAction(
-    page,
-    { selector: hostSelector },
-    eventName,
-    action
-  );
-}
-
-export async function expectShadowHostEventOnAction(
-  page: Page,
-  shadowHost: string,
-  innerSelector: string,
-  eventName: DomEventName,
-  action: () => Promise<void>
-): Promise<void> {
-  await expectEventOnAction(
-    page,
-    { shadowHost, innerSelector },
-    eventName,
-    action
+    },
+    { key, name, ms: timeout }
   );
 }

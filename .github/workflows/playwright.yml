@@ -43,8 +43,18 @@ jobs:
       - name: Install Playwright package
         run: npm ci --prefix playwright_automation
 
+      - name: Typecheck Playwright package
+        working-directory: playwright_automation
+        run: npm run typecheck
+
       - name: Build components
         run: npm run build:ci
+
+      # The suite serves this static build in CI (see playwright.config.ts).
+      # Calling storybook directly skips the lint step that storybook:build
+      # adds, because lint already has its own check.
+      - name: Build Storybook
+        run: npx storybook build
 
       - name: Install browser
         working-directory: playwright_automation

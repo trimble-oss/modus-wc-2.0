@@ -392,7 +392,8 @@ jobs:
             exit 1
           fi
 
-          git diff --cached -U0 -- '*.spec.ts' | grep '^\+.*test\.skip' > "$dest/skips.txt" || true
+          # fixme is a skip too, and plan stubs use it, so it must not slip past this gate.
+          git diff --cached -U0 -- '*.spec.ts' | grep -E '^\+.*test\.(skip|fixme)' > "$dest/skips.txt" || true
           git diff --cached --name-only > "$dest/changed-files.txt"
           git diff --cached --binary > "$dest/patch.diff"
           git reset -q
@@ -516,6 +517,7 @@ jobs:
           npm ci
           npm ci --prefix playwright_automation
           npm run build:ci
+          npx storybook build
           npm --prefix playwright_automation exec playwright install --with-deps chromium
 
       - name: Apply the test sync and push it
@@ -565,6 +567,9 @@ jobs:
           CI: 'true'
         run: |
           unset GH_TOKEN GITHUB_TOKEN NODE_AUTH_TOKEN || true
+          # Runs after the sync patch is applied, so it checks the tests the
+          # agent wrote and not only the PR head.
+          npm --prefix playwright_automation run typecheck
           npm run test:playwright:scoped
 
       - name: Upload Playwright report

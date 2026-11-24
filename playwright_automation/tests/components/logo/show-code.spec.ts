@@ -1,10 +1,10 @@
-import { test } from '@playwright/test';
 import {
   assertStoryShowCode,
   expectDocsMatchCanvas,
   readFirstVisual,
 } from '../../../fixtures/showCodeFixture.js';
-import { LOGO_STORY_IDS, LogoPage } from '../../../pages/logo.page.js';
+import { test } from '../../../fixtures/test.js';
+import { LOGO_STORY_IDS } from '../../../pages/logo.page.js';
 
 const logoVisual = {
   hostSelector: 'modus-wc-logo',
@@ -13,14 +13,14 @@ const logoVisual = {
   svgViewBox: true,
 } as const;
 
-test.describe('Logo show code @master', () => {
-  test('should render docs snippet containing modus-wc-logo @master', async ({
+test.describe('Logo show code', () => {
+  test('should render docs snippet containing modus-wc-logo', async ({
+    logoPage,
     page,
   }) => {
-    const logoPage = new LogoPage(page);
-    await logoPage.gotoDefault({ name: 'trimble', emblem: false });
-    await logoPage.syncName('trimble');
-    await logoPage.syncEmblem(false);
+    await logoPage.gotoDefault({ emblem: false });
+    await logoPage.setName('trimble');
+    await logoPage.setEmblem(false);
     const canvas = await readFirstVisual(page, logoVisual);
 
     await assertStoryShowCode(page, {

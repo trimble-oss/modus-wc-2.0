@@ -1,8 +1,11 @@
-import type { Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import type { ModusThemeId } from './themes.js';
 import { themeGlobalsQuery } from './themes.js';
 
 export type StoryArgValue = string | number | boolean | undefined;
+
+/** Property values the helpers can write to a component host. */
+export type HostPropValue = string | number | boolean;
 
 export interface StoryUrlOptions {
   storyId: string;
@@ -34,6 +37,10 @@ function buildArgsSegment(args: Record<string, StoryArgValue>): string {
 /**
  * Builds Storybook iframe URLs with unencoded semicolon arg separators.
  * URLSearchParams encodes ";" as %3B and can hang the iframe spinner.
+ *
+ * Only string and boolean args reach the component through the URL. Enum
+ * (select) args are ignored by the stories, so use `setPropWithFallback` for
+ * those.
  */
 export function storyUrl(options: StoryUrlOptions): string {
   const { storyId, args = {}, theme, viewMode = 'story' } = options;
@@ -58,56 +65,158 @@ export async function resetInteractionState(page: Page): Promise<void> {
   await page.mouse.move(0, 0);
 }
 
-export async function waitForCustomElement(
+type ElementWithStencil = HTMLElement & {
+  componentOnReady?: () => Promise<unknown>;
+};
+
+/**
+ * Waits until the story has rendered and the component has finished its first
+ * render.
+ *
+ * 1. Storybook adds `sb-show-main` once the story is mounted and
+ *    `sb-show-errordisplay` when it failed to render.
+ * 2. The custom element is registered.
+ * 3. Stencil's `componentOnReady()` resolves after the first render, for the
+ *    host and for every Stencil component nested inside it. A composite such
+ *    as the navbar renders buttons, an avatar and icons of its own. Measuring
+ *    it before they finish gives wrong sizes, and axe `target-size` then
+ *    fails about one run in six.
+ * 4. Images in the light DOM have loaded. An image that is still downloading
+ *    has no size, so anything sized by it (a navbar avatar button) measures
+ *    wrong. Fonts that are already loading are awaited as a precaution.
+ *    Images inside shadow roots are not covered.
+ *
+ * `componentOnReady()` does not resolve again for later re-renders. After the
+ * initial load, rely on web-first assertions.
+ */
+export async function waitForStoryReady(
   page: Page,
-  tagName: string
+  tag: string
 ): Promise<void> {
-  await page.waitForFunction(
-    (tag) => customElements.get(tag) !== undefined,
-    tagName,
-    { timeout: 30_000 }
-  );
-  await page.evaluate((tag) => customElements.whenDefined(tag), tagName);
+  await page.locator('body.sb-show-main').waitFor({ state: 'attached' });
+  await expect(page.locator('body.sb-show-errordisplay')).toHaveCount(0);
+  await page.evaluate((t) => customElements.whenDefined(t), tag);
+  // waitForSelector does not enforce strict mode, so stories with several
+  // instances (for example CustomSizeWithClass) are fine. It also pierces open
+  // shadow roots, which covers the ShadowDomParent stories.
+  const element = await page.waitForSelector(tag, { state: 'attached' });
+  await element.evaluate(async (el) => {
+    const ready = (node: Element) =>
+      (node as ElementWithStencil).componentOnReady?.();
+    // A component that finishes rendering can add children that are also
+    // Stencil components, so repeat until a pass finds nothing new. Five
+    // passes is far more nesting than any Modus component has.
+    const seen = new Set<Element>();
+    for (let pass = 0; pass < 5; pass++) {
+      const pending = [el, ...el.querySelectorAll('*')].filter(
+        (node) => !seen.has(node)
+      );
+      if (pending.length === 0) {
+        break;
+      }
+      pending.forEach((node) => seen.add(node));
+      await Promise.all(pending.map(ready));
+    }
+    // decode() resolves once the image is ready to paint, and rejects when it
+    // fails to load. A broken image is a content problem, not a readiness one,
+    // so a rejection does not fail the wait.
+    await Promise.all(
+      [...document.images].map((img) => img.decode().catch(() => undefined))
+    );
+    await document.fonts.ready;
+  });
 }
 
-export async function syncHostProperty<T>(
-  page: Page,
-  hostSelector: string,
+/** Writes a DOM property straight onto the host. Fallback only. */
+async function writeHostProperty(
+  host: Locator,
   propName: string,
-  expected: T
-): Promise<T> {
-  return page.evaluate(
-    ({ selector, name, value }) => {
-      const host = document.querySelector(selector) as Record<string, unknown> &
-        HTMLElement;
-      if (!host) {
-        throw new Error(`Host not found: ${selector}`);
-      }
-      const current = host[name];
-      if (current !== value) {
-        host[name] = value;
-      }
-      return host[name] as T;
+  value: HostPropValue
+): Promise<void> {
+  await host.evaluate(
+    (el, { name, next }) => {
+      (el as unknown as Record<string, unknown>)[name] = next;
     },
-    { selector: hostSelector, name: propName, value: expected }
+    { name: propName, next: value }
   );
 }
 
-export async function readHostProperty<T>(
-  page: Page,
-  hostSelector: string,
+async function readHostProperty(
+  host: Locator,
   propName: string
-): Promise<T> {
-  return page.evaluate(
-    ({ selector, name }) => {
-      const host = document.querySelector(selector) as Record<string, unknown>;
-      if (!host) {
-        throw new Error(`Host not found: ${selector}`);
-      }
-      return host[name] as T;
-    },
-    { selector: hostSelector, name: propName }
+): Promise<unknown> {
+  return host.evaluate(
+    (el, name) => (el as unknown as Record<string, unknown>)[name],
+    propName
   );
+}
+
+/** `logoName` becomes `logo-name`, the arg name these stories use. */
+function toKebabCase(propName: string): string {
+  return propName.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`);
+}
+
+/** How long Storybook gets to push a Controls update into the component. */
+const CONTROLS_SETTLE_MS = 1_000;
+
+/**
+ * Sets a component property through the Storybook Controls pipeline.
+ *
+ * Emits `updateStoryArgs` on Storybook's channel, which is what the Controls
+ * panel does, and waits for the host property to change. If it does not change
+ * (the Controls wiring is broken for this story, or the channel is missing),
+ * it logs a warning and writes the DOM property directly so the test can still
+ * proceed.
+ *
+ * @returns `'controls'` when Storybook applied the change, `'fallback'` when
+ * the DOM property had to be written directly.
+ */
+export async function setPropWithFallback(
+  page: Page,
+  host: Locator,
+  storyId: string,
+  propName: string,
+  propValue: HostPropValue
+): Promise<'controls' | 'fallback'> {
+  const argName = toKebabCase(propName);
+
+  try {
+    await page.evaluate(
+      ({ storyId: id, argName: arg, value }) => {
+        const channel = (
+          window as unknown as {
+            __STORYBOOK_ADDONS_CHANNEL__?: {
+              emit: (event: string, payload: unknown) => void;
+            };
+          }
+        ).__STORYBOOK_ADDONS_CHANNEL__;
+        if (!channel) {
+          throw new Error('Storybook channel is not available in this frame');
+        }
+        channel.emit('updateStoryArgs', {
+          storyId: id,
+          updatedArgs: { [arg]: value },
+        });
+      },
+      { storyId, argName, value: propValue }
+    );
+
+    await expect
+      .poll(() => readHostProperty(host, propName), {
+        timeout: CONTROLS_SETTLE_MS,
+        message: `Storybook Controls should set ${propName}`,
+      })
+      .toBe(propValue);
+    return 'controls';
+  } catch (error) {
+    console.warn(
+      `[setPropWithFallback] Controls did not set "${propName}" on ${storyId} ` +
+        `(arg "${argName}"): ${error instanceof Error ? error.message.split('\n')[0] : String(error)}. ` +
+        'Writing the DOM property directly.'
+    );
+    await writeHostProperty(host, propName, propValue);
+    return 'fallback';
+  }
 }
 
 export async function getDocumentTheme(page: Page): Promise<string | null> {

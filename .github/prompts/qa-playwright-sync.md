@@ -36,18 +36,18 @@ Allowed paths only:
 
 For each changed component:
 
-| Plan action | What you do                                                                                                                                                                        |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `keep`      | Leave the test. Extend it when the sheet or acceptance criteria need another assertion.                                                                                            |
-| `add`       | Add a real Playwright test in the six-file layout (stories, props, a11y, css, shadow-dom, show-code). Tag `@master`. Put `[sheet:ID]` or `[tc:ID]` in the title when an id exists. |
-| `remove`    | Delete the test that references that id.                                                                                                                                           |
-| `manual`    | Do not automate. Record it in the notes.                                                                                                                                           |
+| Plan action | What you do                                                                                                                                                                                                                                                                             |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `keep`      | Leave the test. Extend it when the sheet or acceptance criteria need another assertion.                                                                                                                                                                                                 |
+| `add`       | Add a real Playwright test in the six-file layout (stories, props, a11y, css, shadow-dom, show-code). Import `test` and `expect` from `fixtures/test.js`. Record the scenario id in metadata: `{ annotation: { type: 'tc', description: 'ID' } }`. Do not put ids or tags in the title. |
+| `remove`    | Delete the test that references that id.                                                                                                                                                                                                                                                |
+| `manual`    | Do not automate. Record it in the notes.                                                                                                                                                                                                                                                |
 
-Edit the spec until the scenario list matches the sheet, issue, and graph, then set `Status: **READY**`. Implement `add` rows as real tests. Do not add `test.skip`. Do not run `agent:apply` (it writes skip stubs).
+Edit the spec until the scenario list matches the sheet, issue, and graph, then set `Status: **READY**`. Implement `add` rows as real tests. Do not add `test.skip` or `test.fixme`. Do not run `agent:apply` (it writes `test.fixme` stubs).
 
 Parent suites are in scope because `PLAYWRIGHT_SCOPE_PARENTS=1` (cap 3). Do not delete a parent test unless that parent's plan lists the id as `remove`.
 
-Page objects stay in `playwright_automation/pages/<slug>.page.ts` and extend `BaseStorybookPage`.
+Page objects stay in `playwright_automation/pages/<slug>.page.ts` and extend `BaseStorybookPage`. Use the page object fixtures (`switchPage`, `logoPage`, and so on) from `fixtures/test.js`. Prefer role locators (`getByRole`) and web-first assertions (`toBeChecked`, `toHaveAccessibleName`) over CSS selectors and `evaluate`. Set props with the page object's `setX` methods, and capture events with `expectHostEvent`.
 
 Slotted content is not a direct child of the host when the component uses light DOM (`shadow: false`). Stencil moves those nodes under internal wrappers (for example `modus-wc-navbar` puts `slot="main-menu"` under the toolbar). Use `this.slot('name')` from the base page. Do not write `host > [slot="..."]`.
 

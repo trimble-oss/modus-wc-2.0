@@ -1,13 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SPECS_DIR, componentDirFromTag, slugFromTag } from './lib/paths.js';
+import { removeTestsById } from './lib/remove-tests.js';
+import { SCENARIO_ANNOTATION } from './lib/spec-index.js';
 
 const dryRun = !process.argv.includes('--write');
 
+interface PlanRow {
+  id: string;
+  title: string;
+}
+
 function parsePlan(planPath: string): {
   status: string;
-  removes: Array<{ id: string; title: string }>;
-  adds: Array<{ id: string; title: string; automate: boolean }>;
+  removes: PlanRow[];
+  adds: PlanRow[];
 } {
   const text = fs.readFileSync(planPath, 'utf8');
   const statusMatch = /Status:\s*\*\*(READY|DRAFT|NEED CLARIFICATION)\*\*/.exec(
@@ -15,8 +22,8 @@ function parsePlan(planPath: string): {
   );
   const status = statusMatch?.[1] ?? 'DRAFT';
 
-  const removes: Array<{ id: string; title: string }> = [];
-  const adds: Array<{ id: string; title: string; automate: boolean }> = [];
+  const removes: PlanRow[] = [];
+  const adds: PlanRow[] = [];
 
   for (const line of text.split(/\r?\n/)) {
     if (!line.startsWith('|') || line.startsWith('| ---') || line.startsWith('| id')) {
@@ -34,14 +41,15 @@ function parsePlan(planPath: string): {
       removes.push({ id, title });
     }
     if (action === 'add' && automate.toLowerCase() !== 'no') {
-      adds.push({ id, title, automate: true });
+      adds.push({ id, title });
     }
   }
 
   return { status, removes, adds };
 }
 
-function removeTestsById(dir: string, scenarioId: string): string[] {
+/** Removes matching tests from every spec in `dir`. Returns files that changed. */
+function removeTests(dir: string, scenarioId: string): string[] {
   const changed: string[] = [];
   for (const file of fs.readdirSync(dir)) {
     if (!file.endsWith('.spec.ts')) {
@@ -49,48 +57,63 @@ function removeTestsById(dir: string, scenarioId: string): string[] {
     }
     const filePath = path.join(dir, file);
     const original = fs.readFileSync(filePath, 'utf8');
-    const blocks = original.split(/(?=test\()/);
-    const kept = blocks.filter((block) => {
-      if (!block.startsWith('test(')) {
-        return true;
-      }
-      return !block.includes(scenarioId);
-    });
-  const next = kept.join('');
-    if (next !== original) {
+    const { text, removed } = removeTestsById(original, scenarioId);
+    if (removed > 0) {
       changed.push(filePath);
       if (!dryRun) {
-        fs.writeFileSync(filePath, next);
+        fs.writeFileSync(filePath, text);
       }
     }
   }
   return changed;
 }
 
-function addStub(dir: string, title: string): void {
-  fs.mkdirSync(dir, { recursive: true });
-  const stubFile = path.join(dir, 'plan-stubs.spec.ts');
-  const block = `import { test } from '@playwright/test';
+function quote(text: string): string {
+  return `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+}
 
-test.describe('Plan stubs @master', () => {
-  test.skip('${title.replace(/'/g, "\\'")}', async () => {
-    // Implement from specs plan then remove .skip
-  });
-});
-`;
-  if (fs.existsSync(stubFile)) {
-    const current = fs.readFileSync(stubFile, 'utf8');
-    if (current.includes(title)) {
-      return;
+/**
+ * Adds a `test.fixme` stub. `fixme` shows up as skipped in reports and the
+ * audit does not count it as implemented, so a stub cannot pass for coverage.
+ * The scenario id goes in an annotation, which `agent:audit` reads.
+ */
+function stubFor(row: PlanRow): string {
+  return `test.fixme(
+    ${quote(row.title)},
+    { annotation: { type: ${quote(SCENARIO_ANNOTATION)}, description: ${quote(row.id)} } },
+    async () => {
+      // Implement from the specs plan, then change test.fixme to test.
     }
+  );`;
+}
+
+function addStub(dir: string, row: PlanRow): void {
+  const stubFile = path.join(dir, 'plan-stubs.spec.ts');
+
+  if (!fs.existsSync(stubFile)) {
     if (!dryRun) {
-      fs.appendFileSync(
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(
         stubFile,
-        `\ntest.skip('${title.replace(/'/g, "\\'")}', async () => {});\n`
+        `import { test } from '../../../fixtures/test.js';\n\ntest.describe('Plan stubs', () => {\n  ${stubFor(row)}\n});\n`
       );
     }
-  } else if (!dryRun) {
-    fs.writeFileSync(stubFile, block);
+    return;
+  }
+
+  const current = fs.readFileSync(stubFile, 'utf8');
+  if (current.includes(quote(row.id))) {
+    return;
+  }
+  if (!dryRun) {
+    // Insert before the closing `});` of the describe so the new stub
+    // stays inside it.
+    const close = current.lastIndexOf('});');
+    const next =
+      close === -1
+        ? `${current}\n${stubFor(row)}\n`
+        : `${current.slice(0, close)}  ${stubFor(row)}\n${current.slice(close)}`;
+    fs.writeFileSync(stubFile, next);
   }
 }
 
@@ -118,16 +141,19 @@ if (plan.status !== 'READY') {
 
 const dir = componentDirFromTag(tag);
 const removedFiles: string[] = [];
-for (const row of plan.removes) {
-  removedFiles.push(...removeTestsById(dir, row.id));
+if (fs.existsSync(dir)) {
+  for (const row of plan.removes) {
+    removedFiles.push(...removeTests(dir, row.id));
+  }
+} else if (plan.removes.length > 0) {
+  console.log(`No test dir for ${tag}; nothing to remove.`);
 }
 
+if (plan.adds.length > 0 && !fs.existsSync(dir)) {
+  console.log(`No test dir for ${tag}; creating it for stubs.`);
+}
 for (const row of plan.adds) {
-  const alreadyInSpecs = fs.existsSync(dir);
-  if (!alreadyInSpecs) {
-    console.log(`No test dir for ${tag}; stub only.`);
-  }
-  addStub(dir, row.title);
+  addStub(dir, row);
 }
 
 console.log(
@@ -135,8 +161,8 @@ console.log(
     ? 'Dry run (pass --write to change files)'
     : 'Applied plan changes'
 );
-console.log(`Removed blocks touching ids: ${plan.removes.length}`);
+console.log(`Remove rows: ${plan.removes.length}`);
 console.log(`Stub adds: ${plan.adds.length}`);
 if (removedFiles.length > 0) {
-  console.log(removedFiles.join('\n'));
+  console.log(`Files with removed tests:\n${[...new Set(removedFiles)].join('\n')}`);
 }

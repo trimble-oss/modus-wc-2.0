@@ -10,6 +10,7 @@
     "agent:apply": "tsx scripts/apply-plan.ts",
     "agent:qa": "tsx scripts/agent-qa.ts",
     "report:ci": "node scripts/report-ci.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "test:chromium": "playwright test --project=chromium",
     "test:scoped": "tsx scripts/run-scoped.ts",
     "test:browsers": "playwright test",

@@ -20,11 +20,24 @@ export async function openDocsStory(
   });
 }
 
+/**
+ * Opens the first story's code panel. Does nothing when it is already open,
+ * so calling it twice cannot close the panel.
+ */
 async function expandShowCodeIfCollapsed(page: Page): Promise<void> {
-  // Docs pages render several "Show code" buttons. A multi-match locator
-  // throws in strict mode; catch used to skip the click entirely.
+  // Docs pages render one "Show code" button per story on the page, so these
+  // locators match several elements by design. The first story is the one
+  // under test. Storybook relabels an open panel's button "Hide code".
   const showCode = page.getByRole('button', { name: /show code/i }).first();
-  await showCode.click();
+  const hideCode = page.getByRole('button', { name: /hide code/i }).first();
+
+  // isVisible() does not wait, so first wait until the docs page has rendered
+  // the button in either state. Only then is it safe to branch on it.
+  await expect(showCode.or(hideCode)).toBeVisible();
+  if (await showCode.isVisible()) {
+    await showCode.click();
+  }
+  await expect(hideCode).toBeVisible();
   await expect(page.locator('pre.prismjs').first()).toBeVisible();
 }
 
@@ -48,8 +61,9 @@ export async function readFirstVisual(
     hostSelector: string;
     visualSelector: string;
     sizeSelector?: string;
-    attributes?: string[];
-    properties?: string[];
+    /** `readonly` so `as const` option objects in specs are accepted. */
+    attributes?: readonly string[];
+    properties?: readonly string[];
     svgViewBox?: boolean;
   }
 ): Promise<VisualSnapshot> {

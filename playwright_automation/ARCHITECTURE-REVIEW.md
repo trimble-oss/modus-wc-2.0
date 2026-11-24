@@ -60,6 +60,37 @@ Nothing here needs a rewrite. Most fixes are small and local.
 | L3 | Low | `expandShowCodeIfCollapsed` always clicks |
 | L4 | Low | Documentation drift |
 
+### Remediation status (20 Nov 2026)
+
+The code changes below were applied and verified: `npm run typecheck` is clean, `npx playwright test --list` shows 68 tests per browser, and the full Chromium suite passes (68 of 68, one of them an intentional `test.fail`) on both the dev server and a static Storybook build. A Navbar flake that this work exposed (about 1 run in 6) was traced to a remote image and fixed; 120 of 120 passed over 30 repeats.
+
+| ID | Status | What changed, or what remains |
+| --- | --- | --- |
+| H1 | Mitigated | `setProp` uses the Storybook Controls channel and falls back to the DOM property with a warning. The stories still ignore enum and select URL args, so that stays a story limitation. |
+| H2 | Partly | Timing uses Node `performance.now()` with a two-frame wait, a `Performance` annotation, and a `performance.json` attachment. The performance tests still gate merges and `workers` is still 1. |
+| H3 | Done | Specs use `toBeChecked`, `toBeDisabled`, and `toHaveAccessibleName`. `expectHostEvent` returns the event and tests read `checked`. |
+| H4 | Not addressed | Components with changes and no tests still go unrun, and shared files are not mapped to components. |
+| H5 | Done | Zero `tsc` errors. `npm run typecheck` runs in both workflows. |
+| H6 | Mostly | AST-based removal, strict issue linking, exact sheet matching. `build-plan` still never writes `remove` rows, and `NEED CLARIFICATION` is still unreachable. |
+| M1 | Done | `waitForStoryReady` waits for Storybook, the host, nested Stencil components, images, and fonts. |
+| M2 | Done | `fixtures/test.ts` adds page object fixtures and an error guard. |
+| M3 | Done | `expectHostEvent` cleans up its listener, keeps no global, and returns the payload. |
+| M4 | Mostly | Tags include `wcag22aa`, axe runs on both Modern themes, and results are attached. The other four themes are not axe-tested. |
+| M5 | Mostly | Role locators, no `.last()`, and no manual `shadowRoot` code. Seven `.first()` calls remain: five in `showCodeFixture.ts` (docs pages show several stories and the first is the one under test), one for the first Logo accent path in `css.spec.ts`, and one in `svg-geometry.ts`. |
+| M6 | Done | CI builds and serves a static Storybook. `webServer.url` comes from the base URL. |
+| M7 | Partly | The serial mode is gone. The `32px` radius is a named constant with a comment, but still a literal. |
+| M8 | Done | `global-setup.ts` checks every story ID against `index.json`. |
+| M9 | Done | The tag and the `grep` are gone. Ids use `tc` annotations. |
+| M10 | Done | `run-scoped` skips its default `--project` when one is passed. |
+| M11 | Partly | Tab and Shift+Tab assert focus, and Navbar and Table titles say what they check. Their depth is still starter coverage. |
+| M12 | Not addressed | The job that runs LLM-authored code still holds write tokens. |
+| L1 | Done | Dead and duplicate helpers removed. |
+| L2 | Done | `execFileSync` with argument arrays. |
+| L3 | Done | `expandShowCodeIfCollapsed` only clicks when the panel is closed, then checks it is open. |
+| L4 | Mostly | README, spike report, architecture, and plans updated, and dead links removed. Spike report §7 limits 1, 2 and 4 still describe the 10 Nov state. |
+
+New findings from the verification (not fixed here, because they are in the stories or components): the Switch toggle is 0 by 0 pixels in the `ShadowDomParent` story, and the Navbar default story renders its avatar at 500 by 500 pixels. See `ARCHITECTURE.md` §10, items 20 and 21.
+
 ---
 
 ## 3. High-severity findings and refinements
@@ -491,7 +522,7 @@ const args = ['playwright', 'test', ...(hasProject ? [] : [`--project=${project}
 ### L4. Documentation drift
 
 - README reports **48 passed** and Switch and Logo only; the suite is now 60 tests across four components.
-- README references `.cursor/GOOGLE-MCP-SETUP.md` and the skill `playwright-pr-orchestrator`. Neither exists in the repository. Generated plans (`specs/*.md`) and `build-plan.ts` also point at that skill.
+- README references `.cursor/GOOGLE-MCP-SETUP.md` and the skill `playwright-pr-orchestrator`. Neither exists in the repository. Generated plans (`specs/*.md`) and `build-plan.ts` also point at that skill. *(Fixed 20 Nov 2026: the references were removed from the README, the spike report, and `build-plan.ts`, and the plans were regenerated.)*
 - README describes a "six-file" layout; the Switch and Logo folders have seven spec files.
 - `SPIKE-REPORT-1449.md` limits 1, 2 and 4 are out of date: the QA workflow has run and committed Navbar and Table tests.
 

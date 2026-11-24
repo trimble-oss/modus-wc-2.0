@@ -1,22 +1,18 @@
-import { expect, test } from '@playwright/test';
 import { expectColorMatchesTokenOrRgbOklch } from '../../../assertions/css-token.js';
+import { expect, test } from '../../../fixtures/test.js';
 import { MODUS_THEMES } from '../../../fixtures/themes.js';
-import { LogoPage } from '../../../pages/logo.page.js';
 
-test.describe.configure({ mode: 'serial' });
-
-test.describe('Logo CSS tokens across themes @master', () => {
+test.describe('Logo CSS tokens across themes', () => {
   for (const theme of MODUS_THEMES) {
-    test(`should resolve logo fill tokens on host for ${theme} @master`, async ({
+    test(`should resolve logo fill tokens on host for ${theme}`, async ({
+      logoPage,
       page,
     }) => {
-      const logoPage = new LogoPage(page);
-      await logoPage.gotoStory({
-        storyId: 'components-logo--default',
-        args: { name: 'trimble', emblem: true },
-        theme,
-      });
-      await logoPage.syncEmblem(true);
+      await logoPage.gotoDefault({ emblem: true }, theme);
+      await logoPage.setName('trimble');
+      await logoPage.setEmblem(true);
+      // Every accent path takes the same fill token, so the first one stands
+      // for all of them. This is a token check, so a class locator is right.
       const accent = logoPage.host.locator('svg .logo-accent').first();
       await expect(accent).toBeAttached();
       await expectColorMatchesTokenOrRgbOklch(
@@ -25,10 +21,7 @@ test.describe('Logo CSS tokens across themes @master', () => {
         logoPage.hostSelector,
         '--modus-wc-color-primary'
       );
-      const documentTheme = await page.evaluate(() =>
-        document.documentElement.getAttribute('data-theme')
-      );
-      expect(documentTheme).toBe(theme);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     });
   }
 });
