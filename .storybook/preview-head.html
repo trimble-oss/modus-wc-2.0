@@ -1,5 +1,7 @@
 <script>
-  // Determine if we're running locally or deployed
+  // Storybook loads the same CSS consumers get as dist/modus-wc-styles.css
+  // (Stencil copies src/styles/output.css). Local dev reads the source file;
+  // deployed Storybook uses public/output.css (CI copies it after storybook:build).
   const isLocal = window.location.hostname.includes('localhost');
   const cssPath = isLocal ? '../src/styles/output.css' : 'public/output.css';
   const link = document.createElement('link');

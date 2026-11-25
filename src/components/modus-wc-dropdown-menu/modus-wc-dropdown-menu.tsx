@@ -116,8 +116,10 @@ export class ModusWcDropdownMenu {
       return;
     }
 
-    const helpMenu = this.el.querySelector('modus-wc-help-menu');
-    await helpMenu?.reset();
+    const helpMenu = this.el.querySelector('modus-wc-help-menu') as
+      | (HTMLElement & { reset?: () => Promise<void> })
+      | null;
+    await helpMenu?.reset?.();
   }
 
   componentDidLoad() {

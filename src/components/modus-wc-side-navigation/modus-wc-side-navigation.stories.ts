@@ -652,7 +652,9 @@ export const WithTreeMenu: Story = {
       const treeItem = (e.target as HTMLElement).closest('modus-wc-tree-item');
       if (!treeItem) return;
 
-      const sideNav = treeItem.closest('modus-wc-side-navigation');
+      const sideNav = treeItem.closest(
+        'modus-wc-side-navigation'
+      ) as HTMLElement | null;
       if (!sideNav) return;
 
       const value = treeItem.getAttribute('value');

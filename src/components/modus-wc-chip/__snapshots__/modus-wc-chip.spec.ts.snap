@@ -3,7 +3,7 @@
 exports[`modus-wc-chip should render label when provided 1`] = `
 <modus-wc-chip label="Test Label">
   <!---->
-  <button aria-label="Labeled chip" class="modus-wc-btn modus-wc-btn-md modus-wc-chip" tabindex="0" type="button">
+  <button aria-label="Labeled chip" class="modus-wc-btn modus-wc-btn-md modus-wc-chip moduswc:btn moduswc:btn-md" tabindex="0" type="button">
     <span class="modus-wc-chip-label">
       Test Label
     </span>
@@ -14,7 +14,7 @@ exports[`modus-wc-chip should render label when provided 1`] = `
 exports[`modus-wc-chip should render multiline chip with slotted content 1`] = `
 <modus-wc-chip multiline="true">
   <!---->
-  <button aria-label="Multiline slotted chip" class="modus-wc-btn modus-wc-btn-md modus-wc-chip modus-wc-chip-multiline" tabindex="0" type="button">
+  <button aria-label="Multiline slotted chip" class="modus-wc-btn modus-wc-btn-md modus-wc-chip modus-wc-chip-multiline moduswc:btn moduswc:btn-md" tabindex="0" type="button">
     <span>
       Slot content
     </span>
@@ -25,7 +25,7 @@ exports[`modus-wc-chip should render multiline chip with slotted content 1`] = `
 exports[`modus-wc-chip should render remove icon when showRemove is true 1`] = `
 <modus-wc-chip show-remove="true">
   <!---->
-  <button aria-label="Close chip" class="modus-wc-btn modus-wc-btn-md modus-wc-chip" tabindex="0" type="button">
+  <button aria-label="Close chip" class="modus-wc-btn modus-wc-btn-md modus-wc-chip moduswc:btn moduswc:btn-md" tabindex="0" type="button">
     <modus-wc-icon custom-class="modus-wc-chip-remove-icon" name="close"></modus-wc-icon>
     <modus-wc-icon custom-class="modus-wc-chip-remove-icon modus-wc-chip-remove-icon--connect" name="cancel_circle" variant="solid"></modus-wc-icon>
   </button>
@@ -35,7 +35,7 @@ exports[`modus-wc-chip should render remove icon when showRemove is true 1`] = `
 exports[`modus-wc-chip should render with circle shape 1`] = `
 <modus-wc-chip shape="circle">
   <!---->
-  <button aria-label="Circle chip" class="modus-wc-btn modus-wc-btn-md modus-wc-chip modus-wc-chip--circle" tabindex="0" type="button">
+  <button aria-label="Circle chip" class="modus-wc-btn modus-wc-btn-md modus-wc-chip modus-wc-chip--circle moduswc:btn moduswc:btn-md" tabindex="0" type="button">
   </button>
 </modus-wc-chip>
 `;
@@ -43,7 +43,7 @@ exports[`modus-wc-chip should render with circle shape 1`] = `
 exports[`modus-wc-chip should render with content in the primary slot 1`] = `
 <modus-wc-chip>
   <!---->
-  <button aria-label="Slotted chip" class="modus-wc-btn modus-wc-btn-md modus-wc-chip" tabindex="0" type="button">
+  <button aria-label="Slotted chip" class="modus-wc-btn modus-wc-btn-md modus-wc-chip moduswc:btn moduswc:btn-md" tabindex="0" type="button">
     <span>
       Slot content
     </span>
@@ -54,7 +54,7 @@ exports[`modus-wc-chip should render with content in the primary slot 1`] = `
 exports[`modus-wc-chip should render with custom props 1`] = `
 <modus-wc-chip active="true" custom-class="test-class" size="lg" variant="outline">
   <!---->
-  <button aria-label="Custom chip" class="modus-wc-btn modus-wc-btn-lg modus-wc-chip modus-wc-chip--active modus-wc-chip--outline test-class" tabindex="0" type="button">
+  <button aria-label="Custom chip" class="modus-wc-btn modus-wc-btn-lg modus-wc-chip modus-wc-chip--active modus-wc-chip--outline moduswc:btn moduswc:btn-lg test-class" tabindex="0" type="button">
   </button>
 </modus-wc-chip>
 `;
@@ -62,7 +62,7 @@ exports[`modus-wc-chip should render with custom props 1`] = `
 exports[`modus-wc-chip should render with default props 1`] = `
 <modus-wc-chip>
   <!---->
-  <button aria-label="Default chip" class="modus-wc-btn modus-wc-btn-md modus-wc-chip" tabindex="0" type="button">
+  <button aria-label="Default chip" class="modus-wc-btn modus-wc-btn-md modus-wc-chip moduswc:btn moduswc:btn-md" tabindex="0" type="button">
   </button>
 </modus-wc-chip>
 `;
@@ -70,7 +70,7 @@ exports[`modus-wc-chip should render with default props 1`] = `
 exports[`modus-wc-chip should render with disabled attribute 1`] = `
 <modus-wc-chip disabled="true">
   <!---->
-  <button aria-disabled="" aria-label="Disabled chip" class="modus-wc-btn modus-wc-btn-md modus-wc-chip modus-wc-chip--disabled" disabled="" tabindex="0" type="button">
+  <button aria-disabled="" aria-label="Disabled chip" class="modus-wc-btn modus-wc-btn-md modus-wc-chip modus-wc-chip--disabled moduswc:btn moduswc:btn-md" disabled="" tabindex="0" type="button">
   </button>
 </modus-wc-chip>
 `;
@@ -78,7 +78,7 @@ exports[`modus-wc-chip should render with disabled attribute 1`] = `
 exports[`modus-wc-chip should render with hasError prop 1`] = `
 <modus-wc-chip has-error="true">
   <!---->
-  <button aria-label="Error chip" class="modus-wc-btn modus-wc-btn-md modus-wc-chip modus-wc-chip--error" tabindex="0" type="button">
+  <button aria-label="Error chip" class="modus-wc-btn modus-wc-btn-md modus-wc-chip modus-wc-chip--error moduswc:btn moduswc:btn-md" tabindex="0" type="button">
   </button>
 </modus-wc-chip>
 `;
@@ -86,7 +86,7 @@ exports[`modus-wc-chip should render with hasError prop 1`] = `
 exports[`modus-wc-chip should render with label and remove icon together 1`] = `
 <modus-wc-chip label="Removable" show-remove="true">
   <!---->
-  <button aria-label="Label with remove" class="modus-wc-btn modus-wc-btn-md modus-wc-chip" tabindex="0" type="button">
+  <button aria-label="Label with remove" class="modus-wc-btn modus-wc-btn-md modus-wc-chip moduswc:btn moduswc:btn-md" tabindex="0" type="button">
     <span class="modus-wc-chip-label">
       Removable
     </span>
@@ -99,7 +99,7 @@ exports[`modus-wc-chip should render with label and remove icon together 1`] = `
 exports[`modus-wc-chip should render with small size 1`] = `
 <modus-wc-chip size="sm">
   <!---->
-  <button aria-label="Small chip" class="modus-wc-btn modus-wc-btn-sm modus-wc-chip" tabindex="0" type="button">
+  <button aria-label="Small chip" class="modus-wc-btn modus-wc-btn-sm modus-wc-chip moduswc:btn moduswc:btn-sm" tabindex="0" type="button">
   </button>
 </modus-wc-chip>
 `;

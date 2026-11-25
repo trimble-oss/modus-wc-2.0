@@ -17,6 +17,18 @@ import {
   syncMenuItemSelection,
 } from './modus-wc-autocomplete-core';
 
+/** Autocomplete menus use `popupRole="listbox"` (option div), not a `<button>`. */
+const clickMenuItemHost = (host: Element) => {
+  const listboxOption = host.querySelector<HTMLElement>(
+    '.modus-wc-menu-item-option'
+  );
+  if (listboxOption) {
+    listboxOption.click();
+    return;
+  }
+  host.querySelector<HTMLButtonElement>('button')?.click();
+};
+
 describe('modus-wc-autocomplete', () => {
   const items: IAutocompleteItem[] = [
     { label: 'Item 1', value: '1', visibleInMenu: true },
@@ -5567,10 +5579,10 @@ describe('modus-wc-autocomplete', () => {
     const bananaItem = menuItems[1] as HTMLElement & { selected?: boolean };
     const cherryItem = menuItems[2] as HTMLElement & { selected?: boolean };
 
-    menuItems[0].querySelector('button')?.click();
+    clickMenuItemHost(menuItems[0]);
     await page.waitForChanges();
 
-    menuItems[1].querySelector('button')?.click();
+    clickMenuItemHost(menuItems[1]);
     await page.waitForChanges();
 
     expect(appleItem.selected).toBe(true);
@@ -5735,7 +5747,9 @@ describe('modus-wc-autocomplete', () => {
         (element) =>
           (element as HTMLElement & { value?: string }).value === value
       );
-      menuItem?.querySelector('button')?.click();
+      if (menuItem) {
+        clickMenuItemHost(menuItem);
+      }
       await page.waitForChanges();
     };
 

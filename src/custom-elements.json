@@ -441,6 +441,30 @@
         },
         {
           "kind": "function",
+          "name": "getAutocompleteOptionId",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "listboxId",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Stable, collision-free id for an autocomplete option inside its listbox."
+        },
+        {
+          "kind": "function",
           "name": "getClasses",
           "return": {
             "type": {
@@ -644,11 +668,6 @@
         {
           "kind": "function",
           "name": "renderChips",
-          "return": {
-            "type": {
-              "text": "JSX.Element"
-            }
-          },
           "parameters": [
             {
               "name": "params",
@@ -661,11 +680,6 @@
         {
           "kind": "function",
           "name": "renderClearButton",
-          "return": {
-            "type": {
-              "text": "JSX.Element | null"
-            }
-          },
           "parameters": [
             {
               "name": "params",
@@ -678,11 +692,6 @@
         {
           "kind": "function",
           "name": "renderExpandCollapseButton",
-          "return": {
-            "type": {
-              "text": "JSX.Element | null"
-            }
-          },
           "parameters": [
             {
               "name": "params",
@@ -695,11 +704,6 @@
         {
           "kind": "function",
           "name": "renderInput",
-          "return": {
-            "type": {
-              "text": "JSX.Element"
-            }
-          },
           "parameters": [
             {
               "name": "params",
@@ -712,11 +716,6 @@
         {
           "kind": "function",
           "name": "renderMenuItems",
-          "return": {
-            "type": {
-              "text": "JSX.Element"
-            }
-          },
           "parameters": [
             {
               "name": "params",
@@ -729,11 +728,6 @@
         {
           "kind": "function",
           "name": "renderMoreChipsIndicator",
-          "return": {
-            "type": {
-              "text": "JSX.Element | null"
-            }
-          },
           "parameters": [
             {
               "name": "params",
@@ -746,11 +740,6 @@
         {
           "kind": "function",
           "name": "renderNoResults",
-          "return": {
-            "type": {
-              "text": "JSX.Element"
-            }
-          },
           "parameters": [
             {
               "name": "params",
@@ -876,6 +865,14 @@
           "name": "syncMenuItemSelection",
           "declaration": {
             "name": "syncMenuItemSelection",
+            "module": "src/components/modus-wc-autocomplete/modus-wc-autocomplete-core.tsx"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "getAutocompleteOptionId",
+          "declaration": {
+            "name": "getAutocompleteOptionId",
             "module": "src/components/modus-wc-autocomplete/modus-wc-autocomplete-core.tsx"
           }
         },
@@ -1254,6 +1251,15 @@
               "description": "Whether the menu should remain open after an item is selected.",
               "type": {
                 "text": "boolean"
+              }
+            },
+            {
+              "name": "listbox-label",
+              "fieldName": "listboxLabel",
+              "default": "'Suggestions'",
+              "description": "Accessible name of the suggestion listbox. Host `aria-label` names the combobox, not this popup.",
+              "type": {
+                "text": "string"
               }
             },
             {
@@ -2053,9 +2059,25 @@
           ],
           "attributes": [
             {
+              "name": "aria-controls",
+              "fieldName": "buttonAriaControls",
+              "description": "Maps to the inner button's aria-controls attribute.",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
               "name": "aria-current",
               "fieldName": "currentAria",
               "description": "Maps to the inner button's aria-current attribute.",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "aria-expanded",
+              "fieldName": "buttonAriaExpanded",
+              "description": "Maps to the inner button's aria-expanded attribute.",
               "type": {
                 "text": "string"
               }
@@ -2281,7 +2303,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A customizable checkbox component",
+          "description": "A customizable checkbox component.\n\nGroup related checkboxes in a fieldset with a legend so the set has an accessible name.",
           "name": "ModusWcCheckbox",
           "members": [
             {
@@ -4044,7 +4066,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "File dropzone component that allows users to drag and drop files for upload.\n\nThe component supports a `<slot>` called 'dropzone' for adding custom content such as progress indicators or additional instructions within the dropzone area.",
+          "description": "File dropzone component that allows users to drag and drop files for upload.\n\nThe component supports a `<slot>` called 'dropzone' for adding custom content such as progress indicators or additional instructions within the dropzone area.\n\nThe dropzone is a focusable control. Give it an accessible name with `instructions`, visible `dropzone` slot text, or `aria-label`. If none of those are set, the control is unnamed.",
           "name": "ModusWcFileDropzone",
           "members": [
             {
@@ -4811,6 +4833,15 @@
               }
             },
             {
+              "name": "disable-icon",
+              "fieldName": "disableIcon",
+              "default": "false",
+              "description": "Whether to disable the icon",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
               "name": "icon",
               "fieldName": "icon",
               "default": "''",
@@ -4832,6 +4863,14 @@
               "fieldName": "message",
               "default": "''",
               "description": "The message.",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "message-id",
+              "fieldName": "messageId",
+              "description": "Id of the message element, referenced by aria-describedby on the related field.",
               "type": {
                 "text": "string"
               }
@@ -5186,7 +5225,7 @@
             {
               "name": "alt",
               "fieldName": "alt",
-              "description": "The alt text for accessibility. If not provided, defaults to the logo name.",
+              "description": "The alt text for accessibility. If not provided, defaults to the logo name followed by \"logo\".",
               "type": {
                 "text": "string"
               }
@@ -5198,6 +5237,15 @@
               "description": "Custom CSS class to apply to the logo container.",
               "type": {
                 "text": "string"
+              }
+            },
+            {
+              "name": "decorative",
+              "fieldName": "decorative",
+              "default": "false",
+              "description": "Indicates that the logo is decorative. When true, sets aria-hidden to hide the logo from screen readers.",
+              "type": {
+                "text": "boolean"
               }
             },
             {
@@ -5349,6 +5397,14 @@
               "fieldName": "label",
               "default": "''",
               "description": "The text rendered in the menu item.",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "option-id",
+              "fieldName": "optionId",
+              "description": "Id of the option element when this item is inside a listbox popup.",
               "type": {
                 "text": "string"
               }
@@ -5527,12 +5583,38 @@
               }
             },
             {
+              "name": "listbox-id",
+              "fieldName": "listboxId",
+              "description": "Id applied to the list element when `popupRole` is `listbox`.",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "multiselectable",
+              "fieldName": "multiselectable",
+              "default": "false",
+              "description": "Sets `aria-multiselectable` when `popupRole` is `listbox`.",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
               "name": "orientation",
               "fieldName": "orientation",
               "default": "'vertical'",
               "description": "The orientation of the menu.",
               "type": {
                 "text": "Orientation"
+              }
+            },
+            {
+              "name": "popup-role",
+              "fieldName": "popupRole",
+              "default": "'menu'",
+              "description": "`menu` keeps menubar/menu semantics. `listbox` is the autocomplete popup.\nHost `role` is inherited, but this prop also skips menu arrow-key focus\nmoves and `aria-orientation`, which a host role alone does not.",
+              "type": {
+                "text": "'menu' | 'listbox'"
               }
             },
             {
@@ -5601,7 +5683,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A customizable modal component used to display content in a dialog.\n\nThis component supports 'header', 'content', and 'footer' `<slot>` elements for inserting custom HTML.",
+          "description": "A customizable modal component used to display content in a dialog.\n\nThis component supports 'header', 'content', and 'footer' `<slot>` elements for inserting custom HTML.\n\nOpen the inner dialog with `showModal()` on the element identified by `modal-id`.\nThe browser traps focus inside the dialog and restores the element focused before\n`showModal()` when the dialog closes, including Escape (WCAG 2.4.3).\nThis component leaves that behavior to the browser. If your app needs a specific\nreturn target, or the previously focused element is hidden or removed, use a\n`close` listener on the inner dialog to focus a logical control, for example:\n`dialog.addEventListener('close', () => returnTarget.focus())`.\nIf the dialog itself is removed, restore focus as part of that removal.\n\nWhen `aria-label` and `aria-labelledby` are omitted, the dialog name is the header\nslot (WCAG 4.1.2). That reference stays on the header, so a title that appears\nlater is included without rendering the modal again. An `aria-label` or\n`aria-labelledby` set on the modal is kept. Put the title in that slot. When the\nslot also contains an icon or extra buttons, set `aria-label` or `aria-labelledby`\nso the dialog name stays the title.",
           "name": "ModusWcModal",
           "members": [
             {
@@ -6719,7 +6801,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A customizable radio button component.",
+          "description": "A customizable radio button component.\n\nGroup related radios in a fieldset with a legend so the set has an accessible name.",
           "name": "ModusWcRadio",
           "members": [
             {
@@ -8324,6 +8406,18 @@
             },
             {
               "kind": "method",
+              "name": "handleKeyDown",
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
               "name": "render"
             }
           ],
@@ -8433,6 +8527,22 @@
           ],
           "attributes": [
             {
+              "name": "aria-active-descendant",
+              "fieldName": "ariaActiveDescendant",
+              "description": "Sets `aria-activedescendant` on the native input when provided.\nThis, `ariaControls`, and `comboboxExpanded` change while the popup is open.\n`inheritAriaAttributes` copies host ARIA once in `componentWillLoad` and\nremoves it, so these stay props. Static combobox ARIA is inherited instead.",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "aria-controls",
+              "fieldName": "ariaControls",
+              "description": "Sets `aria-controls` on the native input when provided.",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
               "name": "auto-capitalize",
               "fieldName": "autoCapitalize",
               "description": "Controls automatic capitalization in inputted text.",
@@ -8475,10 +8585,26 @@
               }
             },
             {
+              "name": "combobox-expanded",
+              "fieldName": "comboboxExpanded",
+              "description": "Sets `aria-expanded` on the native input when provided (`\"true\"` or `\"false\"`).\nLeave unset so non-combobox inputs do not expose the attribute.\nNamed `comboboxExpanded` so the host does not shadow `HTMLElement.ariaExpanded`.",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
               "name": "custom-class",
               "fieldName": "customClass",
               "default": "''",
               "description": "Custom CSS class to apply to the input.",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "described-by",
+              "fieldName": "describedBy",
+              "description": "Ids appended to the input's aria-describedby. Use when feedback is rendered outside this component.",
               "type": {
                 "text": "string"
               }
@@ -8524,6 +8650,14 @@
               "description": "Show the search icon within the input field.",
               "type": {
                 "text": "boolean"
+              }
+            },
+            {
+              "name": "input-aria-invalid",
+              "fieldName": "inputAriaInvalid",
+              "description": "Sets aria-invalid on the input. Error feedback overrides this with \"true\".",
+              "type": {
+                "text": "string"
               }
             },
             {

@@ -2,8 +2,8 @@
 
 exports[`modus-wc-avatar should render with custom props 1`] = `
 <modus-wc-avatar alt="Custom avatar" custom-class="test-class" img-src="https://example.com/avatar.jpg" shape="square" size="sm">
-  <div aria-label="Custom avatar" class="modus-wc-avatar">
-    <div class="modus-wc-rounded-lg modus-wc-w-12 test-class">
+  <div aria-label="Custom avatar" class="modus-wc-avatar moduswc:avatar">
+    <div class="modus-wc-rounded-lg modus-wc-w-12 moduswc:rounded-lg moduswc:w-12 test-class">
       <img alt="Custom avatar" src="https://example.com/avatar.jpg">
     </div>
   </div>
@@ -12,9 +12,9 @@ exports[`modus-wc-avatar should render with custom props 1`] = `
 
 exports[`modus-wc-avatar should render with default props 1`] = `
 <modus-wc-avatar alt="Default avatar">
-  <div aria-label="Default avatar" class="modus-wc-avatar">
-    <div class="modus-wc-rounded-full modus-wc-w-16 no-image">
-      <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+  <div aria-label="Default avatar" class="modus-wc-avatar moduswc:avatar">
+    <div class="modus-wc-rounded-full modus-wc-w-16 moduswc:rounded-full moduswc:w-16 no-image">
+      <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
         <i aria-hidden="true" aria-label="Default avatar" class="modus-icons-solid modus-wc-icon modus-wc-icon--md" tabindex="-1">
           person
         </i>
@@ -26,8 +26,8 @@ exports[`modus-wc-avatar should render with default props 1`] = `
 
 exports[`modus-wc-avatar should render with initials limited to 3 characters 1`] = `
 <modus-wc-avatar initials="John Michael Doe">
-  <div class="modus-wc-avatar">
-    <div class="modus-wc-rounded-full modus-wc-w-16">
+  <div class="modus-wc-avatar moduswc:avatar">
+    <div class="modus-wc-rounded-full modus-wc-w-16 moduswc:rounded-full moduswc:w-16">
       <span aria-label="John Michael Doe" class="initials">
         JMD
       </span>
@@ -38,8 +38,8 @@ exports[`modus-wc-avatar should render with initials limited to 3 characters 1`]
 
 exports[`modus-wc-avatar should render with initials when imgSrc is not provided 1`] = `
 <modus-wc-avatar alt="User initials" initials="John Doe">
-  <div aria-label="User initials" class="modus-wc-avatar">
-    <div class="modus-wc-rounded-full modus-wc-w-16">
+  <div aria-label="User initials" class="modus-wc-avatar moduswc:avatar">
+    <div class="modus-wc-rounded-full modus-wc-w-16 moduswc:rounded-full moduswc:w-16">
       <span aria-label="User initials" class="initials">
         JD
       </span>
@@ -50,8 +50,8 @@ exports[`modus-wc-avatar should render with initials when imgSrc is not provided
 
 exports[`modus-wc-avatar should render with initials when size is xl 1`] = `
 <modus-wc-avatar alt="User initials" initials="Jane Doe" size="xl">
-  <div class="modus-wc-avatar">
-    <div class="modus-wc-rounded-full modus-wc-w-24">
+  <div class="modus-wc-avatar moduswc:avatar">
+    <div class="modus-wc-rounded-full modus-wc-w-24 moduswc:rounded-full moduswc:w-24">
       <span aria-label="User initials" class="initials">
         JD
       </span>
@@ -62,9 +62,9 @@ exports[`modus-wc-avatar should render with initials when size is xl 1`] = `
 
 exports[`modus-wc-avatar should render with no props 1`] = `
 <modus-wc-avatar>
-  <div class="modus-wc-avatar">
-    <div class="modus-wc-rounded-full modus-wc-w-16 no-image">
-      <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+  <div class="modus-wc-avatar moduswc:avatar">
+    <div class="modus-wc-rounded-full modus-wc-w-16 moduswc:rounded-full moduswc:w-16 no-image">
+      <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
         <i aria-hidden="true" aria-label="User avatar" class="modus-icons-solid modus-wc-icon modus-wc-icon--md" tabindex="-1">
           person
         </i>
@@ -76,9 +76,9 @@ exports[`modus-wc-avatar should render with no props 1`] = `
 
 exports[`modus-wc-avatar should render with size lg 1`] = `
 <modus-wc-avatar alt="Avatar" size="lg">
-  <div class="modus-wc-avatar">
-    <div class="modus-wc-rounded-full modus-wc-w-20 no-image">
-      <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+  <div class="modus-wc-avatar moduswc:avatar">
+    <div class="modus-wc-rounded-full modus-wc-w-20 moduswc:rounded-full moduswc:w-20 no-image">
+      <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
         <i aria-hidden="true" aria-label="Avatar" class="modus-icons-solid modus-wc-icon modus-wc-icon--md" tabindex="-1">
           person
         </i>
@@ -90,9 +90,9 @@ exports[`modus-wc-avatar should render with size lg 1`] = `
 
 exports[`modus-wc-avatar should render with size md 1`] = `
 <modus-wc-avatar alt="Avatar" size="md">
-  <div class="modus-wc-avatar">
-    <div class="modus-wc-rounded-full modus-wc-w-16 no-image">
-      <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+  <div class="modus-wc-avatar moduswc:avatar">
+    <div class="modus-wc-rounded-full modus-wc-w-16 moduswc:rounded-full moduswc:w-16 no-image">
+      <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
         <i aria-hidden="true" aria-label="Avatar" class="modus-icons-solid modus-wc-icon modus-wc-icon--md" tabindex="-1">
           person
         </i>
@@ -104,9 +104,9 @@ exports[`modus-wc-avatar should render with size md 1`] = `
 
 exports[`modus-wc-avatar should render with size sm 1`] = `
 <modus-wc-avatar alt="Avatar" size="sm">
-  <div class="modus-wc-avatar">
-    <div class="modus-wc-rounded-full modus-wc-w-12 no-image">
-      <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+  <div class="modus-wc-avatar moduswc:avatar">
+    <div class="modus-wc-rounded-full modus-wc-w-12 moduswc:rounded-full moduswc:w-12 no-image">
+      <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
         <i aria-hidden="true" aria-label="Avatar" class="modus-icons-solid modus-wc-icon modus-wc-icon--md" tabindex="-1">
           person
         </i>
@@ -118,9 +118,9 @@ exports[`modus-wc-avatar should render with size sm 1`] = `
 
 exports[`modus-wc-avatar should render with size xl 1`] = `
 <modus-wc-avatar alt="Avatar" size="xl">
-  <div class="modus-wc-avatar">
-    <div class="modus-wc-rounded-full modus-wc-w-24 no-image">
-      <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+  <div class="modus-wc-avatar moduswc:avatar">
+    <div class="modus-wc-rounded-full modus-wc-w-24 moduswc:rounded-full moduswc:w-24 no-image">
+      <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
         <i aria-hidden="true" aria-label="Avatar" class="modus-icons-solid modus-wc-icon modus-wc-icon--md" tabindex="-1">
           person
         </i>
@@ -132,9 +132,9 @@ exports[`modus-wc-avatar should render with size xl 1`] = `
 
 exports[`modus-wc-avatar should render with size xs 1`] = `
 <modus-wc-avatar alt="Avatar" size="xs">
-  <div class="modus-wc-avatar">
-    <div class="modus-wc-rounded-full modus-wc-w-8 no-image">
-      <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+  <div class="modus-wc-avatar moduswc:avatar">
+    <div class="modus-wc-rounded-full modus-wc-w-8 moduswc:rounded-full moduswc:w-8 no-image">
+      <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
         <i aria-hidden="true" aria-label="Avatar" class="modus-icons-solid modus-wc-icon modus-wc-icon--md" tabindex="-1">
           person
         </i>

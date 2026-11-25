@@ -9,10 +9,10 @@ modus-wc-toast .modus-wc-toast {
   gap: var(--modus-wc-spacing-sm);
   inset-inline-end: var(--modus-wc-spacing-md);
   inset-inline-start: auto;
+  bottom: var(--modus-wc-spacing-md);
   max-width: calc(100vw - 2rem);
   position: fixed;
   top: auto;
-  bottom: var(--modus-wc-spacing-md);
   width: max-content;
   z-index: 9999;
 
@@ -35,18 +35,21 @@ modus-wc-toast .modus-wc-toast {
   &.modus-wc-toast-start {
     inset-inline-end: auto;
     inset-inline-start: var(--modus-wc-spacing-md);
+
     --modus-wc-toast-x: 0;
   }
 
   &.modus-wc-toast-end {
     inset-inline-end: var(--modus-wc-spacing-md);
     inset-inline-start: auto;
+
     --modus-wc-toast-x: 0;
   }
 
   &.modus-wc-toast-center {
     inset-inline-end: 50%;
     inset-inline-start: 50%;
+
     --modus-wc-toast-x: -50%;
 
     &:dir(rtl) {

@@ -8,6 +8,36 @@ let sharedStyleSheet: CSSStyleSheet | null = null;
 const injectedContainerRoots = new WeakSet<ShadowRoot>();
 let sharedContainerStyleSheet: CSSStyleSheet | null = null;
 
+const FALLBACK_STYLE_ATTR = 'data-modus-wc-adopted-fallback';
+
+function supportsConstructableStylesheets(): boolean {
+  return (
+    typeof Document !== 'undefined' &&
+    'adoptedStyleSheets' in Document.prototype &&
+    typeof CSSStyleSheet !== 'undefined'
+  );
+}
+
+function appendAdoptedSheet(root: ShadowRoot, sheet: CSSStyleSheet): void {
+  const r = root as unknown as { adoptedStyleSheets?: CSSStyleSheet[] };
+  const existing = r.adoptedStyleSheets ?? [];
+  if (existing.includes(sheet)) {
+    return;
+  }
+  r.adoptedStyleSheets = [...existing, sheet];
+}
+
+function appendFallbackStyle(root: ShadowRoot, cssContent: string): void {
+  const prior = root.querySelector(`style[${FALLBACK_STYLE_ATTR}]`);
+  if (prior) {
+    return;
+  }
+  const styleEl = document.createElement('style');
+  styleEl.setAttribute(FALLBACK_STYLE_ATTR, '');
+  styleEl.textContent = cssContent;
+  root.appendChild(styleEl);
+}
+
 /**
  * Injects DaisyUI/Tailwind CSS into a shadow root.
  * Note: CSS variables defined at :root automatically inherit into shadow DOM,
@@ -45,33 +75,22 @@ export async function ensureDaisyUIInShadow(
       return;
     }
 
-    const supportsAdopted =
-      'adoptedStyleSheets' in Document.prototype && 'CSSStyleSheet' in window;
-
-    if (supportsAdopted) {
+    if (supportsConstructableStylesheets()) {
       try {
         if (!sharedContainerStyleSheet) {
           sharedContainerStyleSheet = new CSSStyleSheet();
           await sharedContainerStyleSheet.replace(cssContent);
         }
-        const r = root as unknown as { adoptedStyleSheets?: CSSStyleSheet[] };
-        r.adoptedStyleSheets = [
-          ...(r.adoptedStyleSheets || []),
-          sharedContainerStyleSheet,
-        ];
+        appendAdoptedSheet(root, sharedContainerStyleSheet);
       } catch (error) {
         console.warn(
           'adoptedStyleSheets failed, falling back to <style> element:',
           error
         );
-        const styleEl = document.createElement('style');
-        styleEl.textContent = cssContent;
-        root.appendChild(styleEl);
+        appendFallbackStyle(root, cssContent);
       }
     } else {
-      const styleEl = document.createElement('style');
-      styleEl.textContent = cssContent;
-      root.appendChild(styleEl);
+      appendFallbackStyle(root, cssContent);
     }
 
     // Also mark as base-injected so non-container components in the same shadow root
@@ -95,10 +114,7 @@ export async function ensureDaisyUIInShadow(
     }
 
     // Inject the CSS into the shadow root
-    const supportsAdopted =
-      'adoptedStyleSheets' in Document.prototype && 'CSSStyleSheet' in window;
-
-    if (supportsAdopted) {
+    if (supportsConstructableStylesheets()) {
       try {
         // Create the shared stylesheet once and reuse it across all shadow roots
         if (!sharedStyleSheet) {
@@ -107,26 +123,17 @@ export async function ensureDaisyUIInShadow(
         }
 
         // Adopt the shared stylesheet into this shadow root
-        const r = root as unknown as { adoptedStyleSheets?: CSSStyleSheet[] };
-        r.adoptedStyleSheets = [
-          ...(r.adoptedStyleSheets || []),
-          sharedStyleSheet,
-        ];
+        appendAdoptedSheet(root, sharedStyleSheet);
       } catch (error) {
         // Fallback if adoptedStyleSheets fails
         console.warn(
           'adoptedStyleSheets failed, falling back to <style> element:',
           error
         );
-        const styleEl = document.createElement('style');
-        styleEl.textContent = cssContent;
-        root.appendChild(styleEl);
+        appendFallbackStyle(root, cssContent);
       }
     } else {
-      // Legacy fallback for older browsers (still requires duplication)
-      const styleEl = document.createElement('style');
-      styleEl.textContent = cssContent;
-      root.appendChild(styleEl);
+      appendFallbackStyle(root, cssContent);
     }
 
     injectedRoots.add(root);

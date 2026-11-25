@@ -161,7 +161,9 @@ describe('modus-wc-dropdown-menu', () => {
              </test-host-component>`,
     });
 
-    const dropdownMenu = page.root!.querySelector('modus-wc-dropdown-menu')!;
+    const dropdownMenu = page.root!.querySelector(
+      'modus-wc-dropdown-menu'
+    )! as HTMLElement & { menuVisible: boolean };
     expect(dropdownMenu.menuVisible).toBe(false);
 
     const button = page.root!.querySelector('button')!;

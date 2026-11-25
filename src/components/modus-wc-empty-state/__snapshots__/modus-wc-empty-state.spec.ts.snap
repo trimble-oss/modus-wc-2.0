@@ -39,7 +39,7 @@ exports[`modus-wc-empty-state should render error variant with 404 illustration 
     <div class="modus-wc-empty-state-content">
       <modus-wc-typography>
         <!---->
-        <h2 class="modus-wc-empty-state-title modus-wc-text-3xl modus-wc-typography modus-wc-typography-override modus-wc-typography-weight-normal">
+        <h2 class="modus-wc-empty-state-title modus-wc-text-3xl modus-wc-typography modus-wc-typography-override modus-wc-typography-weight-normal moduswc:text-3xl">
           <slot-fb>
             404 Page Not Found
           </slot-fb>
@@ -47,7 +47,7 @@ exports[`modus-wc-empty-state should render error variant with 404 illustration 
       </modus-wc-typography>
       <modus-wc-typography>
         <!---->
-        <p class="modus-wc-empty-state-subtitle modus-wc-text-xl modus-wc-typography modus-wc-typography-weight-normal">
+        <p class="modus-wc-empty-state-subtitle modus-wc-text-xl modus-wc-typography modus-wc-typography-weight-normal moduswc:text-xl">
           <slot-fb>
             Helpful message.
           </slot-fb>
@@ -135,7 +135,7 @@ exports[`modus-wc-empty-state should render illustration variant with landscape 
     <div class="modus-wc-empty-state-content">
       <modus-wc-typography>
         <!---->
-        <h2 class="modus-wc-empty-state-title modus-wc-text-3xl modus-wc-typography modus-wc-typography-override modus-wc-typography-weight-normal">
+        <h2 class="modus-wc-empty-state-title modus-wc-text-3xl modus-wc-typography modus-wc-typography-override modus-wc-typography-weight-normal moduswc:text-3xl">
           <slot-fb>
             Title for Empty State
           </slot-fb>
@@ -143,7 +143,7 @@ exports[`modus-wc-empty-state should render illustration variant with landscape 
       </modus-wc-typography>
       <modus-wc-typography>
         <!---->
-        <p class="modus-wc-empty-state-subtitle modus-wc-text-xl modus-wc-typography modus-wc-typography-weight-normal">
+        <p class="modus-wc-empty-state-subtitle modus-wc-text-xl modus-wc-typography modus-wc-typography-weight-normal moduswc:text-xl">
           <slot-fb>
             Subtitle
           </slot-fb>
@@ -177,7 +177,7 @@ exports[`modus-wc-empty-state should render with default props 1`] = `
     <div class="modus-wc-empty-state-content">
       <modus-wc-typography>
         <!---->
-        <h2 class="modus-wc-empty-state-title modus-wc-text-3xl modus-wc-typography modus-wc-typography-override modus-wc-typography-weight-normal">
+        <h2 class="modus-wc-empty-state-title modus-wc-text-3xl modus-wc-typography modus-wc-typography-override modus-wc-typography-weight-normal moduswc:text-3xl">
           <slot-fb>
             Title for Empty State
           </slot-fb>
@@ -185,7 +185,7 @@ exports[`modus-wc-empty-state should render with default props 1`] = `
       </modus-wc-typography>
       <modus-wc-typography>
         <!---->
-        <p class="modus-wc-empty-state-subtitle modus-wc-text-xl modus-wc-typography modus-wc-typography-weight-normal">
+        <p class="modus-wc-empty-state-subtitle modus-wc-text-xl modus-wc-typography modus-wc-typography-weight-normal moduswc:text-xl">
           <slot-fb>
             Subtitle
           </slot-fb>

@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`modus-wc-button-group should render with custom color 1`] = `
-<modus-wc-button-group class="modus-wc-button-group" color="primary" role="group">
+<modus-wc-button-group class="modus-wc-button-group modus-wc-join moduswc:join" color="primary" role="group">
   <!---->
   <modus-wc-button color="primary" variant="outlined">
     Button 1
@@ -13,7 +13,7 @@ exports[`modus-wc-button-group should render with custom color 1`] = `
 `;
 
 exports[`modus-wc-button-group should render with custom variant 1`] = `
-<modus-wc-button-group class="modus-wc-button-group" role="group" variant="filled">
+<modus-wc-button-group class="modus-wc-button-group modus-wc-join moduswc:join" role="group" variant="filled">
   <!---->
   <modus-wc-button variant="filled">
     Button 1
@@ -25,7 +25,7 @@ exports[`modus-wc-button-group should render with custom variant 1`] = `
 `;
 
 exports[`modus-wc-button-group should render with default props 1`] = `
-<modus-wc-button-group class="modus-wc-button-group" role="group">
+<modus-wc-button-group class="modus-wc-button-group modus-wc-join moduswc:join" role="group">
   <!---->
   <modus-wc-button variant="outlined">
     Button 1
@@ -40,7 +40,7 @@ exports[`modus-wc-button-group should render with default props 1`] = `
 `;
 
 exports[`modus-wc-button-group should render with disabled prop 1`] = `
-<modus-wc-button-group class="modus-wc-button-group" disabled="" role="group">
+<modus-wc-button-group class="modus-wc-button-group modus-wc-join moduswc:join" disabled="" role="group">
   <!---->
   <modus-wc-button disabled="true" variant="outlined">
     Button 1
@@ -52,7 +52,7 @@ exports[`modus-wc-button-group should render with disabled prop 1`] = `
 `;
 
 exports[`modus-wc-button-group should render with multiple selection type 1`] = `
-<modus-wc-button-group class="modus-wc-button-group" role="group" selection-type="multiple">
+<modus-wc-button-group class="modus-wc-button-group modus-wc-join moduswc:join" role="group" selection-type="multiple">
   <!---->
   <modus-wc-button variant="outlined">
     Button 1
@@ -64,7 +64,7 @@ exports[`modus-wc-button-group should render with multiple selection type 1`] = 
 `;
 
 exports[`modus-wc-button-group should render with single selection type 1`] = `
-<modus-wc-button-group class="modus-wc-button-group" role="group" selection-type="single">
+<modus-wc-button-group class="modus-wc-button-group modus-wc-join moduswc:join" role="group" selection-type="single">
   <!---->
   <modus-wc-button variant="outlined">
     Button 1
@@ -76,7 +76,7 @@ exports[`modus-wc-button-group should render with single selection type 1`] = `
 `;
 
 exports[`modus-wc-button-group should render with success color 1`] = `
-<modus-wc-button-group class="modus-wc-button-group" color="success" role="group">
+<modus-wc-button-group class="modus-wc-button-group modus-wc-join moduswc:join" color="success" role="group">
   <!---->
   <modus-wc-button color="success" variant="outlined">
     <!---->
@@ -94,7 +94,7 @@ exports[`modus-wc-button-group should render with success color 1`] = `
 `;
 
 exports[`modus-wc-button-group should render with vertical orientation 1`] = `
-<modus-wc-button-group class="modus-wc-button-group modus-wc-join-vertical" orientation="vertical" role="group">
+<modus-wc-button-group class="modus-wc-button-group modus-wc-join modus-wc-join-vertical moduswc:join moduswc:join-vertical" orientation="vertical" role="group">
   <!---->
   <modus-wc-button variant="outlined">
     Button 1
@@ -106,7 +106,7 @@ exports[`modus-wc-button-group should render with vertical orientation 1`] = `
 `;
 
 exports[`modus-wc-button-group should update child buttons selection when selectionType prop changes 1`] = `
-<modus-wc-button-group class="modus-wc-button-group" role="group">
+<modus-wc-button-group class="modus-wc-button-group modus-wc-join moduswc:join" role="group">
   <!---->
   <modus-wc-button variant="outlined">
     <!---->
@@ -124,7 +124,7 @@ exports[`modus-wc-button-group should update child buttons selection when select
 `;
 
 exports[`modus-wc-button-group should update the color of child buttons when color prop changes 1`] = `
-<modus-wc-button-group class="modus-wc-button-group" role="group">
+<modus-wc-button-group class="modus-wc-button-group modus-wc-join moduswc:join" role="group">
   <!---->
   <modus-wc-button color="danger" variant="outlined">
     <!---->
@@ -142,7 +142,7 @@ exports[`modus-wc-button-group should update the color of child buttons when col
 `;
 
 exports[`modus-wc-button-group should update the disabled state of child buttons when disabled prop changes 1`] = `
-<modus-wc-button-group class="modus-wc-button-group" role="group">
+<modus-wc-button-group class="modus-wc-button-group modus-wc-join moduswc:join" role="group">
   <!---->
   <modus-wc-button disabled="true" variant="outlined">
     <!---->
@@ -160,7 +160,7 @@ exports[`modus-wc-button-group should update the disabled state of child buttons
 `;
 
 exports[`modus-wc-button-group should update the variant of child buttons when variant prop changes 1`] = `
-<modus-wc-button-group class="modus-wc-button-group" role="group">
+<modus-wc-button-group class="modus-wc-button-group modus-wc-join moduswc:join" role="group">
   <!---->
   <modus-wc-button variant="filled">
     <!---->
