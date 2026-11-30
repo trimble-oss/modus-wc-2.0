@@ -86,3 +86,32 @@ jobs:
             playwright_automation/test-results
           if-no-files-found: ignore
           retention-days: 7
+
+      # Timing assertions are sensitive to load, so they run on their own with
+      # one worker, after the parallel run, and never block the check. The
+      # scope step above runs without PLAYWRIGHT_REQUIRE_TESTS, so it only
+      # warns about components without tests.
+      - name: Run performance tests (non-blocking)
+        if: matrix.browser == 'chromium' && !cancelled()
+        continue-on-error: true
+        working-directory: playwright_automation
+        env:
+          PLAYWRIGHT_REPORT_DIR: reports-perf
+          PLAYWRIGHT_OUTPUT_DIR: test-results-perf
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            npm run test:scoped -- --project=chromium-perf --no-deps --workers=1 --pass-with-no-tests
+          else
+            npx playwright test --project=chromium-perf --no-deps --workers=1
+          fi
+
+      - name: Upload performance report
+        if: matrix.browser == 'chromium' && !cancelled()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: playwright-report-chromium-perf
+          path: |
+            playwright_automation/reports-perf
+            playwright_automation/test-results-perf
+          if-no-files-found: ignore
+          retention-days: 7

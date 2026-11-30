@@ -1,4 +1,7 @@
 import { expect, test } from '../../../fixtures/test.js';
+import { NAVBAR_BUTTONS, type NavbarButtonFlag } from '../../../pages/navbar.page.js';
+
+const FLAGS = Object.keys(NAVBAR_BUTTONS) as NavbarButtonFlag[];
 
 test.describe('Navbar props', () => {
   test(
@@ -14,6 +17,68 @@ test.describe('Navbar props', () => {
       await expect(logoRoot).toHaveClass(/logo-full/);
       await expect(logoRoot).not.toHaveClass(/logo-combined/);
       await expect(navbarPage.embeddedLogo.locator('svg')).toBeAttached();
+    }
+  );
+
+  test(
+    'should name the logo button after the logoName prop',
+    { annotation: { type: 'tc', description: 'navbar-props' } },
+    async ({ navbarPage }) => {
+      await navbarPage.gotoDefault();
+      await navbarPage.setLogoName('developer_console');
+
+      await expect(navbarPage.logoButton).toHaveAccessibleName(
+        'Developer Console logo'
+      );
+    }
+  );
+
+  for (const flag of FLAGS) {
+    test(
+      `should render only the ${NAVBAR_BUTTONS[flag]} button when only visibility.${flag} is set`,
+      { annotation: { type: 'tc', description: 'navbar-visibility' } },
+      async ({ navbarPage }) => {
+        await navbarPage.gotoDefault();
+        await navbarPage.setVisibility({ [flag]: true, logo: false });
+
+        await expect(navbarPage.buttonFor(flag)).toBeVisible();
+        for (const other of FLAGS.filter((name) => name !== flag)) {
+          await expect(navbarPage.buttonFor(other)).toHaveCount(0);
+        }
+        await expect(navbarPage.logoButton).toHaveCount(0);
+      }
+    );
+  }
+
+  test(
+    'should show the logo button unless visibility.logo is false',
+    { annotation: { type: 'tc', description: 'navbar-visibility' } },
+    async ({ navbarPage }) => {
+      await navbarPage.gotoDefault();
+
+      // `logo` is omitted, which means visible.
+      await navbarPage.setVisibility({ user: true });
+      await expect(navbarPage.logoButton).toBeVisible();
+
+      await navbarPage.setVisibility({ user: true, logo: false });
+      await expect(navbarPage.logoButton).toHaveCount(0);
+    }
+  );
+
+  test(
+    'should replace the search, notifications, help and apps buttons with a more-options button when condensed',
+    { annotation: { type: 'tc', description: 'navbar-condensed' } },
+    async ({ navbarPage }) => {
+      await navbarPage.gotoDefault();
+      await navbarPage.setCondensed(true);
+
+      await expect(navbarPage.button('More options')).toBeVisible();
+      for (const flag of ['search', 'notifications', 'help', 'apps'] as const) {
+        await expect(navbarPage.buttonFor(flag)).toHaveCount(0);
+      }
+      // Buttons that stay in the bar are unaffected.
+      await expect(navbarPage.buttonFor('user')).toBeVisible();
+      await expect(navbarPage.buttonFor('mainMenu')).toBeVisible();
     }
   );
 });

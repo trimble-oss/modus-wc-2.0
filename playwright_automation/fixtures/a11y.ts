@@ -16,6 +16,11 @@ export interface RunAxeOptions {
   context?: string;
   /** axe tags to include. Defaults to `WCAG`. */
   tags?: string[];
+  /**
+   * The theme the test asked for. When set, the run first checks that
+   * Storybook applied it, so a mistyped id cannot pass in the wrong theme.
+   */
+  theme?: string;
 }
 
 /**
@@ -27,7 +32,10 @@ export async function runAxeOnStory(
   testInfo: TestInfo,
   options: RunAxeOptions = {}
 ): Promise<void> {
-  const { context, tags = WCAG } = options;
+  const { context, tags = WCAG, theme } = options;
+  if (theme) {
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+  }
   let builder = new AxeBuilder({ page }).withTags(tags);
   if (context) {
     builder = builder.include(context);

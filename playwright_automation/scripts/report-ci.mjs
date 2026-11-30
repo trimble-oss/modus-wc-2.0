@@ -164,13 +164,28 @@ function buildComment(options) {
     lines.push(
       `- Compose children listed from the graph: ${list(scope.composeChildTags)}`
     );
+    const fullRunReasons = {
+      'shared-files': 'full suite (shared files changed)',
+      'no-component-changes': 'full suite (no component files in the diff)',
+    };
     lines.push(
       `- Suites executed: ${
         scope.fallbackAll
-          ? 'full suite (no component files in the diff)'
+          ? (fullRunReasons[scope.fullRunReason] ?? 'full suite')
           : list(scope.runnableSlugs)
       }`
     );
+    if (scope.fullRunReason === 'shared-files') {
+      lines.push(`- Shared files in the diff: ${list(scope.sharedPaths?.slice(0, 10))}`);
+    }
+    if (scope.blockingMissingTests?.length > 0) {
+      lines.push(
+        `- Missing tests, blocking (component or story changed): ${list(scope.blockingMissingTests)}`
+      );
+    }
+    if (scope.warningMissingTests?.length > 0) {
+      lines.push(`- Missing tests, warning: ${list(scope.warningMissingTests)}`);
+    }
     lines.push('');
   }
 

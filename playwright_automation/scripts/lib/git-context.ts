@@ -67,6 +67,54 @@ export function loadChangedFilePaths(): string[] {
   return [...paths];
 }
 
+/**
+ * Files that can change how any component renders or how any spec behaves. A
+ * diff that touches one of them cannot be scoped to the components under
+ * `src/components/modus-wc-*`, so the whole suite runs.
+ *
+ * - `src/components/*.ts` is the code every component imports (`utils`,
+ *   `types`, `constants`, `base-component`, `svg-id-prefix`). Unit specs next
+ *   to them (`*.spec.ts`) do not count.
+ * - `src/styles/` holds the theme variables and global CSS, and
+ *   `src/providers/` the theme and shadow-DOM providers.
+ * - `src/icons/` and `src/svg-assets/` feed the icon and logo components.
+ * - `.storybook/` and `stencil.config.ts` change how the stories are built.
+ * - The root and package manifests change the dependency versions.
+ * - The shared test code: fixtures, assertions, the base page object, the
+ *   config, and global setup.
+ *
+ * `src/components.d.ts` is left out on purpose. It is regenerated whenever any
+ * component prop changes, so it would force a full run on almost every PR.
+ */
+export const SHARED_PATH_PATTERNS: readonly RegExp[] = [
+  /^src\/components\/(base-component|constants|svg-id-prefix|types|utils)\.ts$/,
+  /^src\/styles\//,
+  /^src\/providers\//,
+  /^src\/icons\//,
+  /^src\/svg-assets\//,
+  /^\.storybook\//,
+  /^stencil\.config\.ts$/,
+  /^package(-lock)?\.json$/,
+  /^playwright_automation\/(fixtures|assertions)\//,
+  /^playwright_automation\/pages\/base\.page\.ts$/,
+  /^playwright_automation\/(playwright\.config|global-setup)\.ts$/,
+  /^playwright_automation\/package(-lock)?\.json$/,
+];
+
+/** The changed paths that match `SHARED_PATH_PATTERNS`, with `/` separators. */
+export function sharedPathsTouched(paths: string[]): string[] {
+  return paths
+    .map((filePath) => filePath.replace(/\\/g, '/'))
+    .filter((filePath) =>
+      SHARED_PATH_PATTERNS.some((pattern) => pattern.test(filePath))
+    );
+}
+
+/** True when the diff touches shared code, so the full suite must run. */
+export function needsFullRun(paths: string[]): boolean {
+  return sharedPathsTouched(paths).length > 0;
+}
+
 function errorText(error: unknown): string {
   if (error instanceof Error && 'stderr' in error && error.stderr) {
     return String(error.stderr).trim();

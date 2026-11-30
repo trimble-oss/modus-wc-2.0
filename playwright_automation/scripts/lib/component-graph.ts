@@ -31,6 +31,42 @@ export function tagsFromDiffPaths(paths: string[]): string[] {
   return [...tags].sort();
 }
 
+export interface MissingTestSplit {
+  /** Changed component source or stories, and no Playwright test folder. */
+  blocking: string[];
+  /** No test folder, but the component's own source was not changed. */
+  warning: string[];
+}
+
+/**
+ * Splits tags that have no test folder into those a PR must not leave that
+ * way and those that only deserve a warning.
+ *
+ * A tag blocks when the diff changes its component (`*.tsx`, not a unit
+ * `*.spec.tsx`) or its stories (`*.stories.ts`): behavior or documented usage
+ * changed and nothing in Playwright covers it. A tag listed only because the
+ * graph pulled it in as a parent or a child has no such change, so it warns.
+ */
+export function splitMissingTests(
+  changedPaths: string[],
+  missingTags: string[]
+): MissingTestSplit {
+  const normalized = changedPaths.map((p) => p.replace(/\\/g, '/'));
+  const split: MissingTestSplit = { blocking: [], warning: [] };
+
+  for (const tag of missingTags) {
+    const prefix = `src/components/${tag}/`;
+    const changesBehavior = normalized.some(
+      (p) =>
+        p.startsWith(prefix) &&
+        ((p.endsWith('.tsx') && !p.endsWith('.spec.tsx')) ||
+          p.endsWith('.stories.ts'))
+    );
+    (changesBehavior ? split.blocking : split.warning).push(tag);
+  }
+  return split;
+}
+
 export function composeChildren(graph: ComponentGraph, tag: string): string[] {
   const edges = graph.edges ?? [];
   const children = new Set<string>();

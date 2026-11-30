@@ -8,6 +8,13 @@ export interface CapturedEvent {
   type: string;
   checked?: boolean;
   value?: string;
+  /**
+   * The event `detail` when it is a primitive or a plain object, such as the
+   * `true` in `mainMenuOpenChange`, the `{ value }` in `searchChange`, or the
+   * array in `sortChange`.
+   * Undefined when the detail is a DOM event (`InputEvent`, `MouseEvent`).
+   */
+  detail?: unknown;
 }
 
 interface ArmedListener {
@@ -46,10 +53,19 @@ export async function expectHostEvent(
                 { target?: { checked?: boolean; value?: string } } | undefined
               >
             ).detail;
+            // Only values that survive serialization are returned. DOM
+            // events are not plain objects or arrays, so they are left out.
+            const isPlain =
+              detail === null ||
+              ['boolean', 'number', 'string'].includes(typeof detail) ||
+              Array.isArray(detail) ||
+              (typeof detail === 'object' &&
+                Object.getPrototypeOf(detail) === Object.prototype);
             resolve({
               type: event.type,
               checked: detail?.target?.checked,
               value: detail?.target?.value,
+              detail: isPlain ? detail : undefined,
             });
           },
           { once: true, signal: controller.signal }

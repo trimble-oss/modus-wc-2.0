@@ -4,7 +4,7 @@
 
 Local Playwright against Storybook is the V1 path for component UI tests. Switch, Logo, Navbar, and Table are green on Chromium. PRs can **scope** runs and **plan** create/update/delete via graph + issue + master sheet, with QA `READY` before mechanical apply.
 
-Local run, 20 Nov 2026, Chromium, one worker, against a static Storybook build: **68 passed, 0 failed, 1.3 minutes.** One of the 68 is an intentional `test.fail` that records a known rendering issue (see below). Switch and Logo are the full suites. Navbar and Table are starter coverage.
+Local run, Chromium, against a static Storybook build: **126 passed, 0 failed, 43 seconds** (121 functional tests in parallel, then 5 performance tests on their own project). Two of them are intentional `test.fail` tests that record known product issues (see below). Switch and Logo are the full suites. Navbar and Table cover props, slots or interactions, and axe on all six themes, but not CSS, shadow-DOM, show-code or performance.
 
 ## What the reviewer asked, and what the spikes showed
 
@@ -35,7 +35,7 @@ Lane B (screenshots) is not started. If it starts, capture baselines on Ubuntu C
 - Creating, updating, and deleting cases happens in GitHub Actions when an allowlisted user comments `ready for QA` and Merge Gate, spelling, accessibility, Chromium, and every other check except `qa-approval` / `qa-playwright` are already green. Cursor CLI uses the QA account and Composer 2.5. The workflow runs the graph-scoped suite. Merge still waits for the one `qa-review` approval, and a new commit asks for that approval again. See [`.github/workflows/qa-playwright-cursor.yml`](../.github/workflows/qa-playwright-cursor.yml).
 - Chromium is the pull-request check. Firefox and WebKit run on the nightly schedule and on a manual workflow run. Turn the check into a required status in branch protection after it is green on `main`.
 - `a11y-check.yml` stays until every component has a real-state axe test here. Axe failures are not skipped.
-- One automatic retry in CI, zero locally. One worker. Logo accent fill flaked at two workers.
+- One automatic retry in CI, zero locally. Tests run in parallel (4 workers in CI). Timing tests are in the `chromium-perf` project, which runs on one worker and never blocks a merge.
 - Figma pixel comparison stays manual.
 - Repo path must not contain spaces. Stencil's watch step failed under a spaced path during the Logo spike.
 
@@ -76,7 +76,7 @@ From the repo root, with Node 20+:
 npm run test:playwright
 ```
 
-That runs every test on Chromium with one worker. Playwright starts `npm run storybook:start` (Stencil watch plus Storybook) unless something already answers on port 6006, and reuses it when it does. First start can take several minutes.
+That runs every functional test on Chromium in parallel. The five performance tests are a separate project: `npm --prefix playwright_automation run test:perf`. Playwright starts `npm run storybook:start` (Stencil watch plus Storybook) unless something already answers on port 6006, and reuses it when it does. First start can take several minutes.
 
 Before the run, `global-setup.ts` reads Storybook's `index.json` and fails with the list of missing story IDs if a page object points at a story that no longer exists. That error is clearer than a timeout in the first test.
 
@@ -119,16 +119,16 @@ HTML report: `npm run report:html`.
 
 `.github/workflows/playwright.yml` checks out the branch, runs `npm ci`, type-checks this package, runs `npm run build:ci`, and builds Storybook (`npx storybook build`). With `CI` set, Playwright serves that `storybook-static` folder with a pinned `http-server`. A static build is faster per page and does not compile on demand like the dev server. Local runs still use the dev server. It does not deploy, and it does not write tests.
 
-`.github/workflows/qa-playwright-cursor.yml` is the run that writes tests. It starts when an allowlisted user comments `ready for QA` and required CI is already green on that commit. Cursor CLI (`CURSOR_API_KEY` from the QA account, `--model composer-2.5`) reads the component graph, the pull request, the linked issue, and the master sheet CSV, then creates, updates, or deletes cases. The workflow pushes those test files, runs the graph-scoped Chromium suite (changed component plus up to three `reverseImpact` parents), and comments `## QA Playwright PASSED` or `## QA Playwright FAILED` with the suite, test name, assertion error, and a link to the HTML report. The Playwright comment is not an approval. [QA Approval](../.github/workflows/qa-approval.yml) is one check on the pull request. `jewel-shajan` or `Kavin-Trimble` approves it, and a new commit asks for that approval again. Older waiting approvals are cancelled so only one is pending.
+`.github/workflows/qa-playwright-cursor.yml` is the run that writes tests. It starts when an allowlisted user comments `ready for QA` and required CI is already green on that commit. Cursor CLI (`CURSOR_API_KEY` from the QA account, `--model composer-2.5`) reads the component graph, the pull request, the linked issue, and the master sheet CSV, then creates, updates, or deletes cases. The work is split across three jobs so the code the agent writes never runs next to a write token: `sync` runs the CLI, `verify` runs the graph-scoped Chromium suite (changed component plus up to three `reverseImpact` parents) with a read-only token and no secrets, and `publish` pushes the verified test files and comments `## QA Playwright PASSED` or `## QA Playwright FAILED` with the suite, test name, assertion error, and a link to the HTML report. The Playwright comment is not an approval. [QA Approval](../.github/workflows/qa-approval.yml) is one check on the pull request. `jewel-shajan` or `Kavin-Trimble` approves it, and a new commit asks for that approval again. Older waiting approvals are cancelled so only one is pending.
 
-Set Actions variable `QA_REQUEST_LOGINS` (or `QA_GITHUB_LOGINS`) and secret `CURSOR_API_KEY`. Optional secret `MASTER_SHEET_CSV` is the sheet export. The `qa-review` environment required reviewers are `jewel-shajan` and `Kavin-Trimble`. Either one can approve. The prompt file on the default branch is what the CLI follows. `issue_comment` workflows run from the default branch, so this handoff starts after these workflow files are on `main`.
+Set Actions variable `QA_REQUEST_LOGINS` (or `QA_GITHUB_LOGINS`) and secret `CURSOR_API_KEY`. Optional secret `MASTER_SHEET_CSV` is the sheet export. Secret `BOT_PAT` is the token `publish` uses to push; without it the push uses the default token, which does not start other workflows. The `qa-review` environment required reviewers are `jewel-shajan` and `Kavin-Trimble`. Either one can approve. The prompt file on the default branch is what the CLI follows. `issue_comment` workflows run from the default branch, so this handoff starts after these workflow files are on `main`.
 
 | Trigger | Browsers |
 | --- | --- |
 | Pull request to `main` | Chromium |
 | Nightly 02:30 UTC, and **Run workflow** | Chromium, Firefox, WebKit |
 
-Each browser is its own job. The HTML report and failure traces upload as `playwright-report-<browser>` and are kept for 7 days. `merge-gate.yml`, `a11y-check.yml`, and the Storybook preview deploy stay as they are. Storybook preview is the deploy path; this workflow only tests.
+Each browser is its own job. The Chromium job then runs `chromium-perf` as a non-blocking step. The HTML report and failure traces upload as `playwright-report-<browser>` (and `playwright-report-chromium-perf`) and are kept for 7 days. When a pull request changes a shared file (styles, providers, the base component modules, the Storybook or Stencil config, or the shared test code), scope falls back to the whole suite. A changed component with no tests shows a warning in the job summary. `merge-gate.yml`, `a11y-check.yml`, and the Storybook preview deploy stay as they are. Storybook preview is the deploy path; this workflow only tests.
 
 Install browsers once: `npx --prefix playwright_automation playwright install chromium` (add `firefox webkit` for the matrix).
 
@@ -142,7 +142,7 @@ A new component copies `pages/<name>.page.ts` and the spec files under `tests/co
 - The one console error the guard ignores is the dev server's 404 for `/public/output.css`. It is matched by URL, so a different broken resource still fails.
 - Prefer role locators (`getByRole`) and web-first assertions (`toBeChecked`, `toHaveAccessibleName`, `toMatchAriaSnapshot`) over CSS selectors and `evaluate`. A CSS selector is fine when the class is the thing under test.
 - Record a scenario id in test metadata, not the title: `{ annotation: { type: 'tc', description: 'LOGO-PROPS-8' } }`. `agent:plan` and `agent:audit` read it.
-- Axe runs with the WCAG 2.0, 2.1, and 2.2 A and AA tags (`WCAG` in `fixtures/a11y.ts`) on `modus-modern-light` and `modus-modern-dark`.
+- Axe runs with the WCAG 2.0, 2.1, and 2.2 A and AA tags (`WCAG` in `fixtures/a11y.ts`) on all six themes (`MODUS_THEMES` in `fixtures/themes.ts`).
 - A test that has to fail until a product fix lands uses `test.fail(true, reason)`. The suite stays green and turns red when the fix arrives, which is the cue to delete the line. See the Switch shadow-DOM test.
 
 ## What the suite checks
@@ -153,7 +153,9 @@ Known issue: in the `ShadowDomParent` story the toggle input renders at 0 by 0 p
 
 Logo: default, custom size classes, shadow host, docs page, `name` / `emblem` / `alt`, Trimble emblem `0 0 32 32` versus wordmark `0 0 106 32`, Connect emblem `0 0 32 32` versus wordmark `0 0 67 30` (the check that failed when the emblem SVG was swapped), accent fill equals `--modus-wc-color-primary` on six themes (the check that failed when dark themes used the error color), axe, shadow theme. Performance: default story ready within 8s, and a `name` or `emblem` change rendered within 1s.
 
-Navbar and Table: one stories test, one props test, and an axe test on each Modern theme. These are starter coverage generated by the plan flow, not full suites. Navbar covers the embedded logo and the `main-menu` slot, and Table covers density and hover classes plus header and body rows.
+Navbar: the embedded logo, each button visibility flag, condensed mode, the `main-menu`, `notifications` and `apps` slots (opening, closing, and the events they emit), the user card with sign-out and My Trimble, search, the Help and AI buttons, and axe on six themes. Table: density, hover and `selectable`, sorting with `aria-sort`, row selection, pagination, sub-row expansion, and axe on six themes. Neither has CSS, shadow-DOM, show-code or performance specs yet.
+
+Known issue: a sorted Table header (`<th role="button" aria-sort>`) fails axe with `aria-allowed-attr`. A `test.fail` test records it.
 
 Known issue: the Navbar default story renders the user avatar at 500 by 500 pixels on both the dev server and the static build, because `modus-wc-w-12` computes to `500px`. Axe passes in that state, so no test fails. It is a visual defect that these tests do not look for.
 
