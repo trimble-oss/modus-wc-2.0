@@ -1,4 +1,11 @@
-/** Storybook global theme ids (data-theme on documentElement). */
+/**
+ * Storybook global theme ids (`data-theme` on `documentElement`). These are
+ * the six themes in the `withThemeByDataAttribute` call in
+ * `.storybook/preview.ts`, which is what the toolbar offers. The accessibility
+ * and CSS specs run in every one of them. An id Storybook does not know
+ * silently falls back to the default theme, so `runAxeOnStory` checks that the
+ * requested theme was applied.
+ */
 export const MODUS_THEMES = [
   'modus-modern-light',
   'modus-modern-dark',
@@ -7,9 +14,6 @@ export const MODUS_THEMES = [
   'connect-light',
   'connect-dark',
 ] as const;
-
-/** Themes the accessibility specs run axe in. */
-export const MODERN_THEMES = ['modus-modern-light', 'modus-modern-dark'] as const;
 
 export type ModusThemeId = (typeof MODUS_THEMES)[number];
 

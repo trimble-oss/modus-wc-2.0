@@ -9,16 +9,9 @@ import {
   loadPrContext,
   parseLinkedIssueNumber,
 } from './lib/git-context.js';
-import {
-  loadMasterSheet,
-  sheetRowsForTag,
-  type SheetRow,
-} from './lib/master-sheet.js';
-import {
-  indexTestsForTag,
-  testMatchesScenario,
-  type IndexedTest,
-} from './lib/spec-index.js';
+import { loadMasterSheet, sheetRowsForTag } from './lib/master-sheet.js';
+import { planFromSheet, type PlanScenario } from './lib/plan.js';
+import { indexTestsForTag, type IndexedTest } from './lib/spec-index.js';
 import { AGENT_DIR, REPO_ROOT, SPECS_DIR, slugFromTag } from './lib/paths.js';
 
 const graph = loadGraph();
@@ -43,16 +36,6 @@ const scope = JSON.parse(fs.readFileSync(scopePath, 'utf8')) as {
   changedTags: string[];
   runTags: string[];
 };
-
-type PlanAction = 'keep' | 'add' | 'remove' | 'manual';
-
-interface PlanScenario {
-  id: string;
-  action: PlanAction;
-  automate: boolean;
-  title: string;
-  source: string;
-}
 
 function defaultArchetypeScenarios(tag: string): PlanScenario[] {
   const slug = slugFromTag(tag);
@@ -81,17 +64,6 @@ function defaultArchetypeScenarios(tag: string): PlanScenario[] {
   ];
 }
 
-function sheetToScenarios(rows: SheetRow[]): PlanScenario[] {
-  return rows.map((row) => ({
-    id: row.scenarioId,
-    action: row.automate ? 'add' : 'manual',
-    automate: row.automate,
-    // The id travels in the `tc` annotation, not in the title.
-    title: row.title,
-    source: 'master-sheet',
-  }));
-}
-
 /** Plans the tests already on disk when the master sheet is absent. */
 function existingToScenarios(tag: string, tests: IndexedTest[]): PlanScenario[] {
   const slug = slugFromTag(tag).toUpperCase();
@@ -111,29 +83,13 @@ function existingToScenarios(tag: string, tests: IndexedTest[]): PlanScenario[] 
   });
 }
 
-function reconcileWithExisting(
+function buildPlanMarkdown(
   tag: string,
-  scenarios: PlanScenario[]
-): PlanScenario[] {
-  // Skipped tests are stubs, so they do not count as existing coverage.
-  const existing = indexTestsForTag(tag).filter((t) => !t.skipped);
-
-  return scenarios.map((scenario) => {
-    if (scenario.action === 'manual') {
-      return scenario;
-    }
-    const match = existing.some((t) =>
-      testMatchesScenario(t, scenario.id, scenario.title)
-    );
-    return match ? { ...scenario, action: 'keep' } : scenario;
-  });
-}
-
-function buildPlanMarkdown(tag: string, scenarios: PlanScenario[]): string {
-  const slug = slugFromTag(tag);
+  scenarios: PlanScenario[],
+  conflicts: string[]
+): string {
   const parents = parentDependents(graph, tag);
   const children = composeChildren(graph, tag);
-  const conflicts: string[] = [];
 
   const addCount = scenarios.filter((s) => s.action === 'add' && s.automate).length;
   const removeCount = scenarios.filter((s) => s.action === 'remove').length;
@@ -188,6 +144,7 @@ function buildPlanMarkdown(tag: string, scenarios: PlanScenario[]): string {
     '',
     '## Agent gates',
     '- Set `Status: **READY**` after QA edits scenarios.',
+    '- `Status: **NEED CLARIFICATION**` means the sheet and the tests disagree (see Conflicts). Leave the rows marked `manual` untouched, do not add or delete tests for them, and say so in the notes.',
     '- Run `npm run agent:apply` to add stubs / apply removals from `remove` rows.',
     '- Implement `add` rows as real tests. `.github/prompts/qa-playwright-sync.md` describes the conventions.',
     ''
@@ -212,16 +169,20 @@ for (const tag of tagsToPlan) {
   const sheet = sheetRowsForTag(sheetRows, tag);
   const existing = indexTestsForTag(tag);
   let scenarios: PlanScenario[];
+  let conflicts: string[] = [];
   if (sheet.length > 0) {
-    scenarios = reconcileWithExisting(tag, sheetToScenarios(sheet));
+    ({ scenarios, conflicts } = planFromSheet(sheet, existing));
   } else if (existing.length > 0) {
     scenarios = existingToScenarios(tag, existing);
   } else {
     scenarios = defaultArchetypeScenarios(tag);
   }
 
-  const markdown = buildPlanMarkdown(tag, scenarios);
+  const markdown = buildPlanMarkdown(tag, scenarios, conflicts);
   const slug = slugFromTag(tag);
   fs.writeFileSync(`${SPECS_DIR}/${slug}.md`, markdown);
-  console.log(`Wrote specs/${slug}.md (${scenarios.length} scenarios)`);
+  const removes = scenarios.filter((s) => s.action === 'remove').length;
+  console.log(
+    `Wrote specs/${slug}.md (${scenarios.length} scenarios, ${removes} remove, ${conflicts.length} conflicts)`
+  );
 }

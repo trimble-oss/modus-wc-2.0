@@ -6,6 +6,12 @@ export interface SheetRow {
   scenarioId: string;
   title: string;
   automate: boolean;
+  /**
+   * True when the sheet marks the case as retired: a `status` (or `lifecycle`,
+   * `state`) cell such as "Obsolete", or an `obsolete` / `deprecated` column
+   * set to yes.
+   */
+  obsolete: boolean;
   raw: Record<string, string>;
 }
 
@@ -13,6 +19,20 @@ const COMPONENT_KEYS = ['component', 'components', 'wc', 'tag', 'name'];
 const ID_KEYS = ['id', 'test id', 'test_id', 'case id', 'case_id'];
 const TITLE_KEYS = ['title', 'scenario', 'test case', 'test_case', 'description'];
 const AUTOMATE_KEYS = ['automate', 'automation', 'playwright', 'e2e'];
+
+// These columns are matched by their whole header. A substring match would
+// catch "Automation status" as well, which is the automate column.
+const STATUS_HEADERS = ['status', 'lifecycle', 'state'];
+const OBSOLETE_FLAG_HEADERS = ['obsolete', 'deprecated'];
+const OBSOLETE_STATUS_VALUES = [
+  'obsolete',
+  'deprecated',
+  'removed',
+  'deleted',
+  'retired',
+  'dropped',
+];
+const TRUTHY_VALUES = ['yes', 'y', 'true', '1', 'x'];
 
 function normalizeHeader(header: string): string {
   return header.trim().toLowerCase();
@@ -40,6 +60,20 @@ function parseAutomate(value: string): boolean {
     return false;
   }
   return true;
+}
+
+function isObsolete(raw: Record<string, string>): boolean {
+  return Object.entries(raw).some(([header, value]) => {
+    const name = normalizeHeader(header);
+    const cell = value.trim().toLowerCase();
+    if (STATUS_HEADERS.includes(name)) {
+      return OBSOLETE_STATUS_VALUES.includes(cell);
+    }
+    if (OBSOLETE_FLAG_HEADERS.includes(name)) {
+      return TRUTHY_VALUES.includes(cell);
+    }
+    return false;
+  });
 }
 
 /** Minimal RFC4180-style CSV line parser (handles quoted fields). */
@@ -112,6 +146,7 @@ export function loadMasterSheet(csvPath: string): SheetRow[] {
       scenarioId: scenarioId.trim(),
       title: title.trim(),
       automate,
+      obsolete: isObsolete(raw),
       raw,
     });
   }

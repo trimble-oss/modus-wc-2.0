@@ -7,8 +7,22 @@ name: QA Playwright
 # jewel-shajan or Kavin-Trimble approves the qa-review environment, and a new
 # commit asks for that one approval again.
 #
+# Three jobs keep privileges apart:
+# - sync: runs the Cursor CLI with CURSOR_API_KEY and a read-only token. It
+#   writes a patch and notes, and uploads them as the qa-sync artifact.
+# - verify: runs the tests the CLI wrote. Token is contents: read, and no
+#   secret is available. It uploads qa-playwright-report and qa-verify.
+# - publish: holds contents, pull-requests, and statuses write. It checks the
+#   patch paths again, applies and pushes it, comments, and sets qa-playwright.
+#   It never installs or runs code from the pull request.
+#
 # Settings → Secrets and variables → Actions:
 # - Secret CURSOR_API_KEY: API key from the QA Cursor account.
+# - Secret BOT_PAT (recommended): token that can push to branches of this
+#   repository. Only the publish push step reads it. A push made with the
+#   default token does not start other workflows, so required CI would not run
+#   on the synced commit. When BOT_PAT is unset, publish falls back to the
+#   default token.
 # - Variable QA_REQUEST_LOGINS: comma-separated GitHub usernames who may comment
 #   "ready for QA". QA_GITHUB_LOGINS is still accepted when QA_REQUEST_LOGINS is unset.
 # - Secret MASTER_SHEET_CSV (optional): CSV export of the QA master sheet.
@@ -407,13 +421,197 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # Executes the test code the sync wrote. It has a read-only token and no
+  # secrets, and it never pushes, comments, or sets a status. The patch is
+  # applied to the working tree only, and publish carries it forward.
   verify:
     needs: sync
-    if: always() && needs.sync.result != 'cancelled' && needs.sync.outputs.report == 'true'
+    if: always() && needs.sync.result != 'cancelled' && needs.sync.outputs.proceed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
-      actions: write
+      contents: read
+    outputs:
+      stop: ${{ steps.block.outputs.stop }}
+      build: ${{ steps.build.outcome }}
+      apply: ${{ steps.apply.outcome }}
+      applied: ${{ steps.apply.outputs.applied }}
+      scope: ${{ steps.scope.outcome }}
+      test: ${{ steps.test.outcome }}
+    steps:
+      - name: Checkout pull request head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.sync.outputs.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download sync artifact
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        continue-on-error: true
+        with:
+          name: qa-sync
+          path: qa-sync-upload
+
+      - name: Check sync block
+        id: block
+        run: |
+          if [ ! -d qa-sync-upload ]; then
+            mkdir -p qa-sync-upload
+            echo "The sync artifact was not uploaded." > qa-sync-upload/block.txt
+          fi
+          if [ -s qa-sync-upload/block.txt ]; then
+            echo "stop=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "stop=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Use Node.js
+        if: steps.block.outputs.stop != 'true'
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ vars.NODE_VERSION }}
+          cache: npm
+
+      - name: Install, build, and install Chromium
+        id: build
+        if: steps.block.outputs.stop != 'true'
+        run: |
+          npm ci
+          npm ci --prefix playwright_automation
+          npm run build:ci
+          npx storybook build
+          npm --prefix playwright_automation exec playwright install --with-deps chromium
+
+      - name: Apply the test sync to the working tree
+        id: apply
+        if: steps.block.outputs.stop != 'true' && steps.build.outcome == 'success'
+        run: |
+          set -euo pipefail
+          mkdir -p qa-verify
+          patch=qa-sync-upload/patch.diff
+          if [ ! -s "$patch" ]; then
+            echo "applied=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Only the Playwright test folders may change, and nothing may be a
+          # symlink or submodule.
+          validate_patch() {
+            local file="$1" bad=0 line
+            local allowed='^playwright_automation/(tests|pages|specs|assertions|fixtures)/[A-Za-z0-9._/-]+$'
+            while IFS= read -r line; do
+              case "$line" in
+                'diff --git '*)
+                  if [[ "$line" =~ ^diff\ --git\ a/([^\ ]+)\ b/([^\ ]+)$ ]]; then
+                    for path in "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"; do
+                      if ! [[ "$path" =~ $allowed ]] || [[ "$path" == *..* ]]; then
+                        echo "Path not allowed: $path"
+                        bad=1
+                      fi
+                    done
+                  else
+                    echo "Unrecognized diff header: $line"
+                    bad=1
+                  fi
+                  ;;
+                'new file mode 120000'|'new mode 120000'|'old mode 120000'|'deleted file mode 120000'|*' mode 160000')
+                  echo "Symlinks and submodules are not allowed: $line"
+                  bad=1
+                  ;;
+                'index '*' 120000'|'index '*' 160000')
+                  echo "Symlinks and submodules are not allowed: $line"
+                  bad=1
+                  ;;
+              esac
+            done < "$file"
+            return "$bad"
+          }
+
+          if ! reasons=$(validate_patch "$patch"); then
+            {
+              echo "The test sync patch was refused."
+              echo "$reasons"
+            } > qa-verify/block.txt
+            echo "applied=false" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          if ! git apply --index "$patch"; then
+            echo "Applying the test sync patch failed, so the updated cases were not verified." > qa-verify/block.txt
+            echo "applied=false" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          echo "applied=true" >> "$GITHUB_OUTPUT"
+
+      # No PR_NUMBER here: the scope comes from git (base...HEAD, the working
+      # tree, and the staged patch), so no GitHub token is needed. Strict mode
+      # fails the step when a changed component has no tests.
+      - name: Resolve graph scope
+        id: scope
+        if: steps.block.outputs.stop != 'true' && steps.apply.outcome == 'success'
+        env:
+          BASE_SHA: origin/${{ needs.sync.outputs.base_ref }}
+          PLAYWRIGHT_SCOPE_PARENTS: '1'
+          PLAYWRIGHT_REQUIRE_TESTS: '1'
+        run: npm run agent:scope
+
+      - name: Run graph-scoped Playwright
+        id: test
+        if: steps.block.outputs.stop != 'true' && steps.scope.outcome == 'success'
+        env:
+          PLAYWRIGHT_SCOPE_PARENTS: '1'
+          CI: 'true'
+        run: |
+          # Runs after the sync patch is applied, so it checks the tests the
+          # agent wrote and not only the PR head.
+          npm --prefix playwright_automation run typecheck
+          npm run test:playwright:scoped
+
+      - name: Upload Playwright report
+        if: steps.test.outcome != 'skipped' && !cancelled()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: qa-playwright-report
+          path: |
+            playwright_automation/reports
+            playwright_automation/test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+      # The artifact upload skips hidden folders, so scope.json is copied out of .agent.
+      - name: Collect verify results
+        if: '!cancelled()'
+        env:
+          SCOPE_OUTCOME: ${{ steps.scope.outcome }}
+        run: |
+          mkdir -p qa-verify
+          cp playwright_automation/reports/results.xml qa-verify/results.xml 2>/dev/null || true
+          cp playwright_automation/.agent/scope.json qa-verify/scope.json 2>/dev/null || true
+          if [ "$SCOPE_OUTCOME" = "failure" ] && [ -f qa-verify/scope.json ]; then
+            missing=$(jq -r '(.blockingMissingTests // []) | join(", ")' qa-verify/scope.json)
+            if [ -n "$missing" ]; then
+              echo "These components changed without Playwright tests: ${missing}. Each one needs a test folder before QA can pass." >> qa-verify/block.txt
+            fi
+          fi
+
+      - name: Upload verify results
+        if: '!cancelled()'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: qa-verify
+          path: qa-verify
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Pushes the verified patch and reports the result. This job holds the write
+  # tokens, so it never installs or runs anything from the pull request. It only
+  # applies the patch with git, after checking the paths again.
+  publish:
+    needs: [sync, verify]
+    if: always() && needs.sync.result != 'cancelled' && needs.verify.result != 'cancelled' && needs.sync.outputs.report == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
       contents: write
       pull-requests: write
       statuses: write
@@ -488,120 +686,94 @@ jobs:
           name: qa-sync
           path: qa-sync-upload
 
-      - name: Check sync block
-        id: block
+      - name: Download verify artifact
         if: needs.sync.outputs.proceed == 'true'
-        run: |
-          if [ ! -d qa-sync-upload ]; then
-            mkdir -p qa-sync-upload
-            echo "The sync artifact was not uploaded." > qa-sync-upload/block.txt
-          fi
-          if [ -s qa-sync-upload/block.txt ]; then
-            echo "stop=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "stop=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Use Node.js
-        if: needs.sync.outputs.proceed == 'true' && steps.block.outputs.stop != 'true'
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        continue-on-error: true
         with:
-          node-version: ${{ vars.NODE_VERSION }}
-          cache: npm
+          name: qa-verify
+          path: qa-verify
 
-      - name: Install, build, and install Chromium
-        id: build
-        if: needs.sync.outputs.proceed == 'true' && steps.block.outputs.stop != 'true'
-        run: |
-          unset GH_TOKEN GITHUB_TOKEN NODE_AUTH_TOKEN || true
-          npm ci
-          npm ci --prefix playwright_automation
-          npm run build:ci
-          npx storybook build
-          npm --prefix playwright_automation exec playwright install --with-deps chromium
-
-      - name: Apply the test sync and push it
-        id: apply
-        if: needs.sync.outputs.proceed == 'true' && steps.block.outputs.stop != 'true' && steps.build.outcome == 'success'
+      # The token is only in this step's environment. The step runs git and
+      # nothing from the pull request: no install, no build, no tests, no hooks.
+      - name: Push the verified test sync
+        id: push
+        if: needs.sync.outputs.proceed == 'true' && needs.verify.outputs.applied == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          PUSH_TOKEN: ${{ secrets.BOT_PAT || github.token }}
           HEAD_REF: ${{ needs.sync.outputs.head_ref }}
         run: |
           set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/publish"
           patch=qa-sync-upload/patch.diff
-          if [ ! -s "$patch" ]; then
-            echo "applied=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if ! git apply --index "$patch"; then
-            echo "Applying the test sync patch failed, so the updated cases were not pushed." > qa-sync-upload/block.txt
-            echo "applied=false" >> "$GITHUB_OUTPUT"
+          fail() {
+            printf '%s\n' "$1" > "$RUNNER_TEMP/publish/block.txt"
             exit 1
+          }
+          [ -s "$patch" ] || fail "The verified patch is missing from the sync artifact."
+
+          # Same check as the verify job. The artifact crosses a job boundary, so it is checked again.
+          validate_patch() {
+            local file="$1" bad=0 line
+            local allowed='^playwright_automation/(tests|pages|specs|assertions|fixtures)/[A-Za-z0-9._/-]+$'
+            while IFS= read -r line; do
+              case "$line" in
+                'diff --git '*)
+                  if [[ "$line" =~ ^diff\ --git\ a/([^\ ]+)\ b/([^\ ]+)$ ]]; then
+                    for path in "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"; do
+                      if ! [[ "$path" =~ $allowed ]] || [[ "$path" == *..* ]]; then
+                        echo "Path not allowed: $path"
+                        bad=1
+                      fi
+                    done
+                  else
+                    echo "Unrecognized diff header: $line"
+                    bad=1
+                  fi
+                  ;;
+                'new file mode 120000'|'new mode 120000'|'old mode 120000'|'deleted file mode 120000'|*' mode 160000')
+                  echo "Symlinks and submodules are not allowed: $line"
+                  bad=1
+                  ;;
+                'index '*' 120000'|'index '*' 160000')
+                  echo "Symlinks and submodules are not allowed: $line"
+                  bad=1
+                  ;;
+              esac
+            done < "$file"
+            return "$bad"
+          }
+
+          if ! reasons=$(validate_patch "$patch"); then
+            fail "The test sync patch was refused before the push. ${reasons}"
           fi
-          git -c user.name='modus-qa-playwright' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+          git apply --index "$patch" || fail "Applying the test sync patch failed, so the updated cases were not pushed."
+          git -c core.hooksPath=/dev/null -c user.name='modus-qa-playwright' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -m "test: sync Playwright cases for QA verification"
-          if ! git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${HEAD_REF}"; then
-            echo "Pushing the test sync to ${HEAD_REF} was rejected. GitHub Actions needs permission to push to that branch." > qa-sync-upload/block.txt
-            echo "applied=false" >> "$GITHUB_OUTPUT"
-            exit 1
+          if ! git push "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${HEAD_REF}"; then
+            fail "Pushing the test sync to ${HEAD_REF} was rejected. The push token needs permission to push to that branch, and the branch must not have moved since QA started."
           fi
-          echo "applied=true" >> "$GITHUB_OUTPUT"
-
-      - name: Resolve graph scope
-        id: scope
-        if: needs.sync.outputs.proceed == 'true' && steps.block.outputs.stop != 'true' && steps.apply.outcome == 'success'
-        env:
-          PR_NUMBER: ${{ github.event.issue.number }}
-          BASE_SHA: origin/${{ needs.sync.outputs.base_ref }}
-          PLAYWRIGHT_SCOPE_PARENTS: '1'
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git fetch origin "${{ needs.sync.outputs.base_ref }}"
-          npm run agent:scope
-
-      - name: Run graph-scoped Playwright
-        id: test
-        if: needs.sync.outputs.proceed == 'true' && steps.block.outputs.stop != 'true' && steps.scope.outcome == 'success'
-        env:
-          PLAYWRIGHT_SCOPE_PARENTS: '1'
-          CI: 'true'
-        run: |
-          unset GH_TOKEN GITHUB_TOKEN NODE_AUTH_TOKEN || true
-          # Runs after the sync patch is applied, so it checks the tests the
-          # agent wrote and not only the PR head.
-          npm --prefix playwright_automation run typecheck
-          npm run test:playwright:scoped
-
-      - name: Upload Playwright report
-        if: needs.sync.outputs.proceed == 'true' && steps.test.outcome != 'skipped'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: qa-playwright-report
-          path: |
-            playwright_automation/reports
-            playwright_automation/test-results
-          if-no-files-found: ignore
-          retention-days: 7
 
       - name: Publish the QA comment and status
-        if: needs.sync.outputs.proceed == 'true' && (success() || failure())
+        if: needs.sync.outputs.proceed == 'true' && !cancelled()
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.issue.number }}
           HEAD_SHA: ${{ needs.sync.outputs.head_sha }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           SYNC_RESULT: ${{ needs.sync.result }}
-          BUILD_RESULT: ${{ steps.build.outcome }}
-          APPLY_RESULT: ${{ steps.apply.outcome }}
-          TEST_RESULT: ${{ steps.test.outcome }}
-          STOP: ${{ steps.block.outputs.stop }}
-          HEAD_REF: ${{ needs.sync.outputs.head_ref }}
+          BUILD_RESULT: ${{ needs.verify.outputs.build }}
+          APPLY_RESULT: ${{ needs.verify.outputs.apply }}
+          TEST_RESULT: ${{ needs.verify.outputs.test }}
+          STOP: ${{ needs.verify.outputs.stop }}
+          PUSH_RESULT: ${{ steps.push.outcome }}
         run: |
           set -euo pipefail
           result=failure
           if [ "$STOP" = "true" ] || [ "$SYNC_RESULT" != "success" ]; then
             result=sync-failed
-          elif [ "$BUILD_RESULT" = "failure" ] || [ "$APPLY_RESULT" = "failure" ]; then
+          elif [ "$BUILD_RESULT" = "failure" ] || [ "$APPLY_RESULT" = "failure" ] || [ "$PUSH_RESULT" = "failure" ]; then
             result=sync-failed
           elif [ -s qa-sync-upload/skips.txt ]; then
             result=failure
@@ -609,17 +781,20 @@ jobs:
             result=success
           fi
 
-          mkdir -p qa-sync-upload
-          if git fetch origin "${DEFAULT_BRANCH}" \
-            && git show "origin/${DEFAULT_BRANCH}:playwright_automation/scripts/report-ci.mjs" > "$RUNNER_TEMP/report-ci.mjs"; then
+          mkdir -p qa-sync-upload qa-verify "$RUNNER_TEMP/publish"
+          cat qa-sync-upload/block.txt qa-verify/block.txt "$RUNNER_TEMP/publish/block.txt" \
+            > "$RUNNER_TEMP/block.txt" 2>/dev/null || true
+
+          # The report script is read from the default branch. Its history came with the checkout.
+          if git show "origin/${DEFAULT_BRANCH}:playwright_automation/scripts/report-ci.mjs" > "$RUNNER_TEMP/report-ci.mjs"; then
             node "$RUNNER_TEMP/report-ci.mjs" \
               --out "$RUNNER_TEMP/qa-comment.md" \
               --result "$result" \
-              --junit playwright_automation/reports/results.xml \
-              --scope playwright_automation/.agent/scope.json \
+              --junit qa-verify/results.xml \
+              --scope qa-verify/scope.json \
               --notes qa-sync-upload/notes.md \
               --skips qa-sync-upload/skips.txt \
-              --block qa-sync-upload/block.txt \
+              --block "$RUNNER_TEMP/block.txt" \
               --changed qa-sync-upload/changed-files.txt \
               --agent-log qa-sync-upload/agent.log
           else
@@ -631,7 +806,7 @@ jobs:
           fi
 
           sha="$HEAD_SHA"
-          if [ "$APPLY_RESULT" = "success" ] && [ -s qa-sync-upload/patch.diff ]; then
+          if [ "$PUSH_RESULT" = "success" ]; then
             sha=$(git rev-parse HEAD)
           fi
           if [ "$result" = "success" ]; then

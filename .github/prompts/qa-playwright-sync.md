@@ -43,6 +43,8 @@ For each changed component:
 | `remove`    | Delete the test that references that id.                                                                                                                                                                                                                                                |
 | `manual`    | Do not automate. Record it in the notes.                                                                                                                                                                                                                                                |
 
+When a spec says `Status: **NEED CLARIFICATION**`, its `## Conflicts` section lists rows where the master sheet and the tests disagree (a row with no id, an id repeated with different titles, a row marked manual that already has a test, or too many tests missing from the sheet). Do not add or delete tests for the rows involved, and do not guess. Record each conflict under "Left manual" in the notes, keep working on the other scenarios, and leave the spec status as it is. The verify job blocks a changed component that has no tests, so write tests for every `add` row that has no conflict.
+
 Edit the spec until the scenario list matches the sheet, issue, and graph, then set `Status: **READY**`. Implement `add` rows as real tests. Do not add `test.skip` or `test.fixme`. Do not run `agent:apply` (it writes `test.fixme` stubs).
 
 Parent suites are in scope because `PLAYWRIGHT_SCOPE_PARENTS=1` (cap 3). Do not delete a parent test unless that parent's plan lists the id as `remove`.

@@ -18,6 +18,70 @@ export async function readCssCustomProperty(
   );
 }
 
+/**
+ * Reads the value a stylesheet rule declares for a custom property on the
+ * host, as written in the source (`32px`, not a resolved length). This is the
+ * design token's own definition, so a test can compare the computed value
+ * against it without repeating the number.
+ *
+ * The last matching rule wins, which mirrors the cascade for rules of equal
+ * specificity. Throws when no readable rule sets the token on the host.
+ */
+export async function readDeclaredCssToken(
+  page: Page,
+  hostSelector: string,
+  tokenName: string
+): Promise<string> {
+  const declared = await page.evaluate(
+    ({ selector, name }) => {
+      const host = document.querySelector(selector);
+      if (!host) {
+        throw new Error(`Host not found for token read: ${selector}`);
+      }
+      let found = '';
+      const walk = (rules: CSSRule[]) => {
+        for (const rule of rules) {
+          if ('cssRules' in rule) {
+            walk([...(rule as CSSGroupingRule).cssRules]);
+          }
+          const styleRule = rule as CSSStyleRule;
+          if (!styleRule.selectorText) {
+            continue;
+          }
+          const value = styleRule.style?.getPropertyValue(name).trim();
+          if (!value) {
+            continue;
+          }
+          try {
+            if (host.matches(styleRule.selectorText)) {
+              found = value;
+            }
+          } catch {
+            // Selector cannot be matched from this element.
+          }
+        }
+      };
+      for (const sheet of document.styleSheets) {
+        try {
+          walk([...sheet.cssRules]);
+        } catch {
+          // Cross-origin sheets are not readable.
+        }
+      }
+      return found;
+    },
+    { selector: hostSelector, name: tokenName }
+  );
+
+  if (!declared) {
+    throw new Error(
+      `No stylesheet rule sets ${tokenName} on ${hostSelector}. ` +
+        'The token may be inherited from a theme, or the rule moved.'
+    );
+  }
+  return declared;
+}
+
 export async function expectCssToken(
   page: Page,
   hostSelector: string,

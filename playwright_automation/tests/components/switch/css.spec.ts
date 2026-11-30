@@ -1,16 +1,19 @@
 import {
   expectBorderRadiusMatchesHostToken,
   expectCssToken,
+  readDeclaredCssToken,
 } from '../../../assertions/css-token.js';
 import { expect, test } from '../../../fixtures/test.js';
 import { MODUS_THEMES } from '../../../fixtures/themes.js';
 
 /**
- * `--rounded-badge` is the full pill radius. All six themes in `MODUS_THEMES`
- * define it as 32px, so a different value on the host means a theme or the
- * token lookup changed.
+ * The switch sets `--rounded-badge` on its own host, which overrides the theme
+ * value (`0.25rem` or `2px`) with a full pill radius. The expected value is
+ * read from that rule at run time, so the spec does not repeat the number. It
+ * checks that the rule is what reaches the host in every theme: a theme that
+ * started to win over the component rule would fail it.
  */
-const ROUNDED_BADGE_RADIUS = '32px';
+const TOKEN = '--rounded-badge';
 
 test.describe('Switch CSS tokens across themes', () => {
   for (const theme of MODUS_THEMES) {
@@ -19,17 +22,17 @@ test.describe('Switch CSS tokens across themes', () => {
       switchPage,
     }) => {
       await switchPage.gotoDefault({ value: true }, theme);
-      await expectCssToken(
+      const declared = await readDeclaredCssToken(
         page,
         switchPage.hostSelector,
-        '--rounded-badge',
-        ROUNDED_BADGE_RADIUS
+        TOKEN
       );
+      await expectCssToken(page, switchPage.hostSelector, TOKEN, declared);
       await expectBorderRadiusMatchesHostToken(
         page,
         switchPage.switchInput,
         switchPage.hostSelector,
-        '--rounded-badge'
+        TOKEN
       );
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     });
@@ -40,17 +43,20 @@ test.describe('Switch CSS tokens across themes', () => {
     switchPage,
   }) => {
     await switchPage.gotoDefault({ value: true });
-    const rootValue = await page.evaluate(() =>
-      getComputedStyle(document.documentElement)
-        .getPropertyValue('--rounded-badge')
-        .trim()
-    );
-    await expectCssToken(
+    const declared = await readDeclaredCssToken(
       page,
       switchPage.hostSelector,
-      '--rounded-badge',
-      ROUNDED_BADGE_RADIUS
+      TOKEN
     );
-    expect(rootValue).not.toBe(ROUNDED_BADGE_RADIUS);
+    const rootValue = await page.evaluate(
+      (name) =>
+        getComputedStyle(document.documentElement)
+          .getPropertyValue(name)
+          .trim(),
+      TOKEN
+    );
+    await expectCssToken(page, switchPage.hostSelector, TOKEN, declared);
+    // The theme's own value differs, so the component rule is what applies.
+    expect(rootValue).not.toBe(declared);
   });
 });

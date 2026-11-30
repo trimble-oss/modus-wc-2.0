@@ -14,7 +14,8 @@
     "test:chromium": "playwright test --project=chromium",
     "test:scoped": "tsx scripts/run-scoped.ts",
     "test:browsers": "playwright test",
-    "report:html": "playwright show-report reports"
+    "report:html": "playwright show-report reports",
+    "test:perf": "playwright test --project=chromium-perf --no-deps --workers=1"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",

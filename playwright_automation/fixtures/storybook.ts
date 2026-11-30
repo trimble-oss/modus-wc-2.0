@@ -4,8 +4,15 @@ import { themeGlobalsQuery } from './themes.js';
 
 export type StoryArgValue = string | number | boolean | undefined;
 
-/** Property values the helpers can write to a component host. */
-export type HostPropValue = string | number | boolean;
+/**
+ * Property values the helpers can write to a component host. Plain objects
+ * cover props such as the navbar `visibility` map.
+ */
+export type HostPropValue =
+  | string
+  | number
+  | boolean
+  | Record<string, string | number | boolean | undefined>;
 
 export interface StoryUrlOptions {
   storyId: string;
@@ -206,7 +213,7 @@ export async function setPropWithFallback(
         timeout: CONTROLS_SETTLE_MS,
         message: `Storybook Controls should set ${propName}`,
       })
-      .toBe(propValue);
+      .toEqual(propValue);
     return 'controls';
   } catch (error) {
     console.warn(

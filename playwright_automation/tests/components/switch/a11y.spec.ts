@@ -2,10 +2,10 @@ import { expectHostEvent } from '../../../assertions/events.js';
 import { runAxeOnStory } from '../../../fixtures/a11y.js';
 import { resetInteractionState } from '../../../fixtures/storybook.js';
 import { expect, test } from '../../../fixtures/test.js';
-import { MODERN_THEMES } from '../../../fixtures/themes.js';
+import { MODUS_THEMES } from '../../../fixtures/themes.js';
 
 test.describe('Switch accessibility', () => {
-  for (const theme of MODERN_THEMES) {
+  for (const theme of MODUS_THEMES) {
     test(`should pass axe on default enabled state in ${theme}`, async ({
       page,
       switchPage,
@@ -14,7 +14,10 @@ test.describe('Switch accessibility', () => {
         { value: true, label: 'Notifications' },
         theme
       );
-      await runAxeOnStory(page, testInfo, { context: switchPage.hostSelector });
+      await runAxeOnStory(page, testInfo, {
+        context: switchPage.hostSelector,
+        theme,
+      });
     });
 
     test(`should pass axe when disabled in ${theme}`, async ({
@@ -23,7 +26,10 @@ test.describe('Switch accessibility', () => {
     }, testInfo) => {
       await switchPage.gotoDefault({ disabled: true, value: false }, theme);
       await switchPage.setDisabled(true);
-      await runAxeOnStory(page, testInfo, { context: switchPage.hostSelector });
+      await runAxeOnStory(page, testInfo, {
+        context: switchPage.hostSelector,
+        theme,
+      });
     });
   }
 

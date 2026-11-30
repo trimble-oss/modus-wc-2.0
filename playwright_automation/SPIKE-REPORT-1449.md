@@ -296,10 +296,10 @@ Plans are written for changed tags only. A parent is listed inside that plan and
 
 | # | Limit | Evidence |
 | --- | --- | --- |
-| 1 | `qa-playwright-cursor.yml` has not been executed on GitHub. The workflow reads the prompt and `report-ci.mjs` from the default branch. Both are untracked in this checkout, together with the workflow and `playwright_automation/`. | `git status` |
-| 2 | PR, issue, and master-sheet inputs were not used in this run. | `specs/logo.md`: `PR: n/a`, `Issue: n/a`, `Master sheet: not loaded` |
+| 1 | `qa-playwright-cursor.yml` has run on GitHub: the Navbar and Table tests in the repository were committed by it. The workflow reads the prompt and `report-ci.mjs` from the default branch. The current `sync`, `verify`, and `publish` split has not run yet, and it is not known whether a push made with the default token starts the required checks on the new commit. `BOT_PAT` is used for the push when it is set. | `tests/components/navbar/`, `tests/components/table/`, `qa-playwright-cursor.yml` |
+| 2 | In the workflow, `agent:plan` reads the pull request and linked issue through `PR_NUMBER`, and the master sheet when the `MASTER_SHEET_CSV` secret is set. Without the secret, plans come from the tests already on disk. This checkout does not show whether the secret is set. | `build-plan.ts`, `qa-playwright-cursor.yml` |
 | 3 | Badge, content-tree, and table are in the diff and have no Playwright folder. Scope now prints them. A scoped run still executes Logo only. | `agent:scope` log, 10 Nov 2026 |
-| 4 | Two components have tests: Switch and Logo. | `tests/components/` |
+| 4 | Four components have tests: Switch, Logo, Navbar, and Table. Navbar and Table started as QA-workflow starter coverage and now include prop, slot, and interaction tests. They have no css, shadow-dom, show-code, or performance specs. Other changed components have no folder. | `tests/components/` |
 | 5 | Pull requests in `playwright.yml` run Chromium and do not include `reverseImpact` parents. Firefox and WebKit run on the nightly schedule and on a manual run. Workers stay at 1. The README records that the Logo accent-fill check flaked at 2 workers. | `playwright.yml`, `playwright.config.ts`, README |
 | 6 | `agent:apply --write` emits `test.fixme` stubs. The QA workflow treats a new `test.skip` or `test.fixme` as a failed run. The CI prompt tells the agent not to call `agent:apply`. | `apply-plan.ts`, `qa-playwright-cursor.yml`, `qa-playwright-sync.md` |
 | 7 | Screenshot baselines and Figma comparison are outside this package. | README, "Out of this package" |

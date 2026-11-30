@@ -62,7 +62,16 @@ function loadAllTests(): Array<IndexedTest & { relPath: string }> {
   try {
     stdout = execFileSync(
       process.execPath,
-      [PLAYWRIGHT_CLI, 'test', '--list', '--reporter=json', '--project=chromium'],
+      [
+        PLAYWRIGHT_CLI,
+        'test',
+        '--list',
+        '--reporter=json',
+        // The performance specs live in their own project. Without it the
+        // index would not see them, and the audit would report them missing.
+        '--project=chromium',
+        '--project=chromium-perf',
+      ],
       {
         cwd: AUTOMATION_ROOT,
         encoding: 'utf8',
