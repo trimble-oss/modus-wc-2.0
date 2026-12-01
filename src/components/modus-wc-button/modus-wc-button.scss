@@ -639,11 +639,7 @@ modus-wc-button .modus-wc-btn.modus-wc-btn-base-inverted {
   }
 }
 
-/* Connect: filled secondary stays theme gray (connect.ts --s / --fallback-s).
-   Text must stay white in every state — do not use --modus-wc-color-secondary-
-   content or --fallback-sc (those track Modern yellow secondary = black).
-   Outlined + borderless secondary use the filled gray via local --fallback-s so DaisyUI
-   outline/borderless color paths (incl. focus outline) and disabled --_btn-* tokens follow it. */
+// Connect light: filled secondary label stays white (global --modus-wc-color-secondary-content is Modern yellow ink).
 [data-theme='connect-light']
   modus-wc-button
   .modus-wc-btn.modus-wc-btn-filled.modus-wc-btn-secondary {
@@ -661,39 +657,16 @@ modus-wc-button .modus-wc-btn.modus-wc-btn-base-inverted {
   }
 }
 
+// Connect: secondary matches the filled secondary gray instead of the Modern yellow default.
+// Hover backgrounds come first so the pressed rule below wins.
 [data-theme='connect-light']
   modus-wc-button
   .modus-wc-btn.modus-wc-btn-secondary:is(
     .modus-wc-btn-outline,
     .modus-wc-btn-borderless
-  ) {
-  --fallback-s: oklch(var(--s));
-  --fallback-sc: var(--modus-wc-color-white);
-  --btn-color: oklch(var(--s));
-  /* stylelint-disable custom-property-pattern -- private tokens from tailwind.css */
-  --_btn-bg: oklch(var(--s));
-  --_btn-fg: var(--modus-wc-color-white);
-  --_btn-ink: oklch(var(--s));
-  /* stylelint-enable custom-property-pattern */
-
-  color: oklch(var(--s));
-
-  &.modus-wc-btn-outline {
-    border-color: oklch(var(--s));
-  }
-
-  &:hover {
-    background-color: var(--modus-wc-color-gray-light);
-    border-color: var(--modus-wc-color-gray-4);
-    color: oklch(var(--s));
-  }
-
-  &:active,
-  &[aria-pressed='true']:not(:disabled):not(.modus-wc-btn-disabled) {
-    background-color: oklch(var(--s));
-    border-color: transparent;
-    color: var(--modus-wc-color-white);
-  }
+  ):hover {
+  background-color: var(--modus-wc-color-gray-light);
+  border-color: var(--modus-wc-color-gray-4);
 }
 
 [data-theme='connect-dark']
@@ -701,42 +674,38 @@ modus-wc-button .modus-wc-btn.modus-wc-btn-base-inverted {
   .modus-wc-btn.modus-wc-btn-secondary:is(
     .modus-wc-btn-outline,
     .modus-wc-btn-borderless
-  ) {
-  --fallback-s: oklch(var(--s));
-  --fallback-sc: var(--modus-wc-color-black);
-  --btn-color: oklch(var(--s));
-  /* stylelint-disable custom-property-pattern -- private tokens from tailwind.css */
-  --_btn-bg: oklch(var(--s));
-  --_btn-fg: var(--modus-wc-color-black);
-  --_btn-ink: oklch(var(--s));
-  /* stylelint-enable custom-property-pattern */
-
-  color: oklch(var(--s));
-
-  &.modus-wc-btn-outline {
-    border-color: oklch(var(--s));
-  }
-
-  &:hover {
-    background-color: var(--modus-wc-color-gray-9);
-    border-color: var(--modus-wc-color-gray-1);
-    color: oklch(var(--s));
-  }
-
-  &:active,
-  &[aria-pressed='true']:not(:disabled):not(.modus-wc-btn-disabled) {
-    background-color: oklch(var(--s));
-    border-color: transparent;
-    color: var(--modus-wc-color-black);
-  }
+  ):hover {
+  background-color: var(--modus-wc-color-gray-9);
+  border-color: var(--modus-wc-color-gray-1);
 }
 
-// Connect: secondary focus outline matches the filled secondary background (theme --s)
-[data-theme^='connect']
-  modus-wc-button
-  .modus-wc-btn.modus-wc-btn-secondary:focus-visible {
-  outline-color: oklch(var(--s));
+/* stylelint-disable custom-property-pattern -- private tokens from tailwind.css */
+[data-theme^='connect'] modus-wc-button .modus-wc-btn.modus-wc-btn-secondary {
+  &:focus-visible {
+    outline: 2px solid var(--_btn-bg);
+    outline-offset: 2px;
+  }
+
+  &:is(.modus-wc-btn-outline, .modus-wc-btn-borderless) {
+    color: var(--_btn-bg);
+
+    &.modus-wc-btn-outline {
+      border-color: var(--_btn-bg);
+    }
+
+    &:hover {
+      color: var(--_btn-bg);
+    }
+
+    &:active,
+    &[aria-pressed='true']:not(:disabled):not(.modus-wc-btn-disabled) {
+      background-color: var(--_btn-bg);
+      border-color: transparent;
+      color: var(--_btn-fg);
+    }
+  }
 }
+/* stylelint-enable custom-property-pattern */
 
 // Modern themes only: the focus halo is the 2px primary blue. Classic and Connect keep main behaviour.
 [data-theme^='modus-modern']
