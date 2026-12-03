@@ -10,6 +10,7 @@ interface DateArgs {
   bordered?: boolean;
   'custom-class'?: string;
   disabled?: boolean;
+  disabledDays?: readonly string[];
   'end-value'?: string;
   feedback?: IInputFeedbackProp;
   format?:
@@ -132,6 +133,7 @@ const Template: Story = {
         ?bordered=${args.bordered}
         custom-class=${ifDefined(args['custom-class'])}
         ?disabled=${args.disabled}
+        .disabledDays=${args.disabledDays}
         end-value=${ifDefined(args['end-value'])}
         .feedback=${args.feedback}
         format=${ifDefined(args.format)}
@@ -155,6 +157,23 @@ const Template: Story = {
 };
 
 export const Default: Story = { ...Template };
+
+export const WithDisabledDays: Story = {
+  ...Template,
+  args: {
+    label: 'Date',
+    value: '2026-10-19',
+    disabledDays: ['2026-10-20', '2026-10-21'],
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Set `disabledDays` as a JavaScript property with ISO dates (`YYYY-MM-DD`). For computed availability, set `isDateEnabled` to a function, as in Modus 1. Both apply to calendar selection and typed dates.',
+      },
+    },
+  },
+};
 
 const errorFeedback: IInputFeedbackProp = {
   level: 'error',

@@ -6261,3 +6261,102 @@ describe('resolveReferencedAriaText', () => {
     expect(resolveReferencedAriaText(host, 'any-id')).toBe('');
   });
 });
+
+describe('date availability', () => {
+  it('disables listed dates and callback exclusions for pointer, keyboard, and typed input', async () => {
+    const { page, component } = await createDatePage(
+      '<modus-wc-date format="yyyy-mm-dd" value="2025-10-15" position="top-start"></modus-wc-date>'
+    );
+    const root = page.root!;
+    component.disabledDays = ['2025-10-16'];
+    const excludedDate = new Date(2025, 9, 17).toISOString();
+    component.isDateEnabled = (day) => day !== excludedDate;
+    await page.waitForChanges();
+    root
+      .querySelector('modus-wc-button[aria-label="Open calendar"]')!
+      .dispatchEvent(new CustomEvent('buttonClick'));
+    await page.waitForChanges();
+
+    const cell = (date: string) =>
+      root.querySelector<HTMLElement>(
+        `[role="gridcell"][data-iso-date="${date}"]`
+      )!;
+    for (const date of ['2025-10-16', '2025-10-17']) {
+      const disabledCell = cell(date);
+      const button = disabledCell.querySelector('button')!;
+      expect(button.hasAttribute('disabled')).toBe(true);
+      button.click();
+      disabledCell.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
+      );
+    }
+    expect(component.value).toBe('2025-10-15');
+
+    cell('2025-10-15').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })
+    );
+    await page.waitForChanges();
+    expect(cell('2025-10-18').tabIndex).toBe(0);
+
+    const change = jest.fn();
+    root.addEventListener('inputChange', change);
+    const input = root.querySelector('input')!;
+    input.value = '2025-10-16';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(change).toHaveBeenLastCalledWith(
+      expect.objectContaining({ detail: { target: { value: '' } } })
+    );
+    expect(input.value).toBe('2025-10-15');
+
+    component.disabledDays = ['2025-10-18'];
+    await page.waitForChanges();
+    expect(
+      cell('2025-10-16').querySelector('button')!.hasAttribute('disabled')
+    ).toBe(false);
+    expect(
+      cell('2025-10-18').querySelector('button')!.hasAttribute('disabled')
+    ).toBe(true);
+  });
+
+  it('rejects a typed range endpoint when its clamped date is disabled', async () => {
+    const { page, component } = await createRangePage(
+      'format="yyyy-mm-dd" value="2025-10-15" max="2025-10-20"'
+    );
+    component.disabledDays = ['2025-10-20'];
+    await page.waitForChanges();
+
+    const input = page.root!.querySelectorAll('input')[1];
+    input.value = '2025-10-21';
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(component.endValue).toBe('');
+    expect(input.value).toBe('');
+  });
+
+  it.each(['true', 'false'])(
+    'crosses into the next month when its first day is disabled (hide overflow: %s)',
+    async (hideOverflow) => {
+      const { page, component } = await createDatePage(
+        `<modus-wc-date value="2025-10-31" hide-overflow-dates="${hideOverflow}"></modus-wc-date>`
+      );
+      const root = page.root!;
+      component.disabledDays = ['2025-11-01'];
+      root
+        .querySelector('modus-wc-button[aria-label="Open calendar"]')!
+        .dispatchEvent(new CustomEvent('buttonClick'));
+      await page.waitForChanges();
+
+      root
+        .querySelector('[role="gridcell"][data-iso-date="2025-10-31"]')!
+        .dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })
+        );
+      await page.waitForChanges();
+      expect(
+        root
+          .querySelector('[role="gridcell"][tabindex="0"]')
+          ?.getAttribute('data-iso-date')
+      ).toBe('2025-11-02');
+    }
+  );
+});
