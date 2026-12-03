@@ -115,6 +115,43 @@ export function needsFullRun(paths: string[]): boolean {
   return sharedPathsTouched(paths).length > 0;
 }
 
+const COMPONENT_FILE = /^src\/components\/modus-wc-[a-z0-9-]+\//;
+
+/**
+ * Paths that do not decide a component and do not change the rendered library.
+ * A unit spec, a snapshot, generated types, markdown, or a test file next to
+ * one component stays with that component's scope.
+ */
+const SCOPED_OR_IGNORED: readonly RegExp[] = [
+  /^src\/components\.d\.ts$/,
+  /(?:^|\/)__snapshots__\//,
+  /\.md$/i,
+  /\.spec\.tsx?$/,
+  /^playwright_automation\/(tests|pages|specs)\//,
+];
+
+/**
+ * Changed files that are not a component, not shared, and not in
+ * `SCOPED_OR_IGNORED`. One of these beside a component change would hide its
+ * effect from every other suite, so the full suite runs.
+ */
+export function unscopedPaths(paths: string[]): string[] {
+  return paths
+    .map((filePath) => filePath.replace(/\\/g, '/'))
+    .filter((filePath) => {
+      if (SCOPED_OR_IGNORED.some((pattern) => pattern.test(filePath))) {
+        return false;
+      }
+      if (COMPONENT_FILE.test(filePath)) {
+        return false;
+      }
+      if (SHARED_PATH_PATTERNS.some((pattern) => pattern.test(filePath))) {
+        return false;
+      }
+      return true;
+    });
+}
+
 function errorText(error: unknown): string {
   if (error instanceof Error && 'stderr' in error && error.stderr) {
     return String(error.stderr).trim();

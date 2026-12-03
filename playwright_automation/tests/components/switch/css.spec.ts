@@ -3,7 +3,7 @@ import {
   expectCssToken,
   readDeclaredCssToken,
 } from '../../../assertions/css-token.js';
-import { expect, test } from '../../../fixtures/test.js';
+import { expect, tc, test } from '../../../fixtures/test.js';
 import { MODUS_THEMES } from '../../../fixtures/themes.js';
 
 /**
@@ -17,10 +17,10 @@ const TOKEN = '--rounded-badge';
 
 test.describe('Switch CSS tokens across themes', () => {
   for (const theme of MODUS_THEMES) {
-    test(`should resolve --rounded-badge on host and apply to toggle for ${theme}`, async ({
-      page,
-      switchPage,
-    }) => {
+    test(
+      `should resolve --rounded-badge on host and apply to toggle for ${theme}`,
+      tc(`switch-css-${theme}`),
+      async ({ page, switchPage }) => {
       await switchPage.gotoDefault({ value: true }, theme);
       const declared = await readDeclaredCssToken(
         page,
@@ -38,10 +38,10 @@ test.describe('Switch CSS tokens across themes', () => {
     });
   }
 
-  test('should not read --rounded-badge from document root', async ({
-    page,
-    switchPage,
-  }) => {
+  test(
+    'should not read --rounded-badge from document root',
+    tc('switch-css-1'),
+    async ({ page, switchPage }) => {
     await switchPage.gotoDefault({ value: true });
     const declared = await readDeclaredCssToken(
       page,

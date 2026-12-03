@@ -1,9 +1,4 @@
-import {
-  expect,
-  type Locator,
-  type Page,
-  type TestInfo,
-} from '@playwright/test';
+import { expect, type Locator, type TestInfo } from '@playwright/test';
 
 /** Wall-clock budget for opening a story and seeing the host. */
 export const STORY_READY_BUDGET_MS = Number(
@@ -41,6 +36,11 @@ export function expectWithinBudget(
   ).toBeLessThanOrEqual(budgetMs);
 }
 
+/**
+ * Times opening a story from the test process. The interval includes
+ * navigation, so it is a hang check, not a paint time. Update timing uses
+ * `measureAndReportUpdate`, which stays inside the page.
+ */
 export async function timeStoryReady(
   open: () => Promise<void>
 ): Promise<number> {
@@ -49,56 +49,35 @@ export async function timeStoryReady(
   return performance.now() - start;
 }
 
-export async function setHostProperty(
-  page: Page,
-  hostSelector: string,
-  prop: string,
-  value: string | number | boolean
-): Promise<void> {
-  await page.evaluate(
-    ({ selector, name, next }) => {
-      const host = document.querySelector(selector) as
-        | (HTMLElement & Record<string, unknown>)
-        | null;
-      if (!host) {
-        throw new Error(`Host not found: ${selector}`);
-      }
-      host[name] = next;
-    },
-    { selector: hostSelector, name: prop, next: value }
-  );
-}
-
 /**
- * Times an update from the moment `action` starts until the browser has
- * painted the result, and reports it through Playwright.
+ * Times a property write inside the page, from the assignment until two
+ * animation frames later, and reports it through Playwright.
  *
- * The end of the interval is a double `requestAnimationFrame` inside the
- * browser: the first frame callback runs before the next paint and the second
- * runs after it. Waiting for both means the update is on screen, without a
- * locator poll adding its own delay to the measurement.
- *
- * The result is added to the test as a `Performance` annotation and a
- * `performance.json` attachment, and the budget is asserted.
+ * Both timestamps use the page's `performance.now()`, so the number does not
+ * include the Playwright round-trip. The result is a `Performance` annotation
+ * and a `performance.json` attachment, and the budget is asserted.
  *
  * @returns the elapsed time in milliseconds
  */
 export async function measureAndReportUpdate(
   host: Locator,
-  action: () => Promise<void>,
+  prop: string,
+  value: string | number | boolean,
   operation: string,
   testInfo: TestInfo,
   budgetMs = UPDATE_BUDGET_MS
 ): Promise<number> {
-  const start = performance.now();
-  await action();
-  await host.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-      })
+  const elapsedMs = await host.evaluate(
+    (el, { name, next }) =>
+      new Promise<number>((resolve) => {
+        const start = performance.now();
+        (el as unknown as Record<string, unknown>)[name] = next;
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => resolve(performance.now() - start))
+        );
+      }),
+    { name: prop, next: value }
   );
-  const elapsedMs = performance.now() - start;
   const passed = elapsedMs <= budgetMs;
 
   testInfo.annotations.push({

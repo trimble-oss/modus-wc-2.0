@@ -7,6 +7,7 @@ import {
 import {
   loadChangedFilePaths,
   sharedPathsTouched,
+  unscopedPaths,
 } from './lib/git-context.js';
 import {
   AGENT_DIR,
@@ -27,6 +28,7 @@ const strict =
 const changedPaths = loadChangedFilePaths();
 const changedTags = tagsFromDiffPaths(changedPaths);
 const sharedPaths = sharedPathsTouched(changedPaths);
+const unknownPaths = unscopedPaths(changedPaths);
 const scope = resolveScope(changedTags, {
   includeParents,
   parentCap: Number.isFinite(parentCap) ? parentCap : 3,
@@ -44,12 +46,18 @@ const missingTestFolders = tagged
 const missing = splitMissingTests(changedPaths, missingTestFolders);
 
 // Shared code can affect any component, so a scoped run would hide failures.
-const fullRunReason: 'shared-files' | 'no-component-changes' | null =
+const fullRunReason:
+  | 'shared-files'
+  | 'unscoped-paths'
+  | 'no-component-changes'
+  | null =
   sharedPaths.length > 0
     ? 'shared-files'
-    : changedTags.length === 0
-      ? 'no-component-changes'
-      : null;
+    : unknownPaths.length > 0
+      ? 'unscoped-paths'
+      : changedTags.length === 0
+        ? 'no-component-changes'
+        : null;
 
 const payload = {
   generatedAt: new Date().toISOString(),
@@ -61,6 +69,7 @@ const payload = {
   blockingMissingTests: missing.blocking,
   warningMissingTests: missing.warning,
   sharedPaths,
+  unscopedPaths: unknownPaths,
   fullRunReason,
   fallbackAll: fullRunReason !== null,
 };
@@ -83,6 +92,13 @@ function writeStepSummary(): void {
       'Full suite: the diff touches shared files.',
       '',
       ...sharedPaths.slice(0, 20).map((p) => `- \`${p}\``),
+      ''
+    );
+  } else if (fullRunReason === 'unscoped-paths') {
+    lines.push(
+      'Full suite: the diff has files that are not tied to one component.',
+      '',
+      ...unknownPaths.slice(0, 20).map((p) => `- \`${p}\``),
       ''
     );
   } else if (fullRunReason === 'no-component-changes') {
@@ -151,6 +167,11 @@ if (process.argv.includes('--json')) {
   if (fullRunReason === 'shared-files') {
     console.log('Shared files changed, so the full suite runs:');
     for (const filePath of sharedPaths.slice(0, 20)) {
+      console.log(`  ${filePath}`);
+    }
+  } else if (fullRunReason === 'unscoped-paths') {
+    console.log('Files outside component scope changed, so the full suite runs:');
+    for (const filePath of unknownPaths.slice(0, 20)) {
       console.log(`  ${filePath}`);
     }
   } else if (fullRunReason === 'no-component-changes') {

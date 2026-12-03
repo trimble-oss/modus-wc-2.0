@@ -107,7 +107,7 @@ modus-wc-2.0/
 ### `playwright.config.ts`
 
 - `baseURL`: `STORYBOOK_URL`, otherwise `http://127.0.0.1:6006`.
-- `globalSetup`: `global-setup.ts` checks every page object story id against Storybook's `index.json`. There is no `grep`, so every test runs. `workers: 1`. `fullyParallel: false`.
+- `globalSetup`: `global-setup.ts` checks every page object story id against Storybook's `index.json`. There is no `grep`, so every test runs. `fullyParallel: true`. CI uses 4 workers. See `ARCHITECTURE.md` §6.1 for the current project list, including `chromium-perf`.
 - `retries`: 1 when `CI` is set, otherwise 0. `forbidOnly` in CI.
 - Reporters: list, HTML in `reports/`, JUnit at `reports/results.xml`.
 - Trace and video on failure. Screenshot on failure. Viewport 1280×720.
@@ -119,7 +119,7 @@ modus-wc-2.0/
 | File | Reads | Does |
 | --- | --- | --- |
 | `resolve-scope.ts` | With `PR_NUMBER`: `gh pr diff --name-only`. Otherwise `git diff` against `BASE_SHA` (default `origin/main`), plus unstaged and staged files. Plus the graph | Writes `.agent/scope.json`. A path under `src/components/modus-wc-*/` becomes a tag. `compose` / `slot` / `hosts` children are stored in `composeChildTags` and are not added to the run. Parents are added only when `PLAYWRIGHT_SCOPE_PARENTS=1`, capped by `PLAYWRIGHT_PARENT_CAP` (default 3). `runnableSlugs` keeps tags that already have `tests/components/<slug>/`. Tags in the run set with no folder are printed and stored as `missingTestFolders`. `fallbackAll` is true when no component path changed |
-| `build-plan.ts` | `scope.json`. With `PR_NUMBER` (digits only): `gh pr view` and the first `Closes` / `Fixes` / `Resolves` issue. A bare `#n` no longer counts, and the PR's own number is skipped. CSV at `MASTER_SHEET_CSV` or `.agent/master-sheet.csv` | One `specs/<slug>.md` per **changed** tag. Sheet rows win, and a sheet row matches a component by exact name only. With no sheet, existing tests become `keep` rows, keyed by their `tc` annotation. A skipped stub becomes an `add` row. The three archetype rows (`STORIES`, `PROPS`, `A11Y`) are written only when the component has no tests and no sheet. A sheet cell of no/manual/skip is action `manual`. Status is `DRAFT` while any row is `add` or `remove`, otherwise `READY`. The script still never writes a `remove` row, and `NEED CLARIFICATION` stays unused (`conflicts` is empty) |
+| `build-plan.ts` | `scope.json`. With `PR_NUMBER` (digits only): `gh pr view` and the first `Closes` / `Fixes` / `Resolves` issue. A bare `#n` no longer counts, and the PR's own number is skipped. CSV at `MASTER_SHEET_CSV` or `.agent/master-sheet.csv` | One `specs/<slug>.md` per **changed** tag. Sheet rows win, and a sheet row matches a component by exact name only. With no sheet, existing tests become `keep` rows, keyed by their `tc` annotation. A skipped stub becomes an `add` row. The three archetype rows (`STORIES`, `PROPS`, `A11Y`) are written only when the component has no tests and no sheet. A sheet cell of no/manual/skip is action `manual`. An obsolete sheet row, or a test id the sheet no longer lists, is action `remove`. Conflicting rows set status `NEED CLARIFICATION`. The rules are in `ARCHITECTURE.md` §6.6. `npm run test:unit` covers them. |
 | `coverage-audit.ts` | `specs/<slug>.md` and the tests Playwright lists | Prints plan rows with no matching test, and tests with no matching plan row. A test matches by `tc` annotation (case-insensitive) or exact title. A skipped test does not count as implemented. Exits 1 when an automated `add` or `keep` row is missing. Rows with action `manual` or automate `no` are not required. Orphans alone do not change the exit code |
 | `apply-plan.ts` | A plan whose status is `READY` | Dry run unless `--write`. Parses each spec with the TypeScript compiler and removes a test when the `remove` id appears in its title or options, never in its body. A `test.describe` left empty is removed too. Writes `test.fixme` stubs, each with a `tc` annotation, in `plan-stubs.spec.ts` for every automated `add` row |
 | `run-scoped.ts` | `.agent/scope.json` | `playwright test --project=$PLAYWRIGHT_PROJECT` (default chromium), unless the command line already has `--project`. With runnable slugs and `fallbackAll` false, it passes those folders. Otherwise it runs the full suite. It runs the Playwright CLI directly, with no shell |
@@ -260,7 +260,7 @@ reports/  and  test-results/
 
 `npm run agent:qa` is the first, second, and fourth commands in one process. `npm run test:playwright` ignores scope and runs every test on Chromium. That is the command behind the full-suite results.
 
-On a normal pull request, `playwright.yml` calls `agent:scope` **without** `PLAYWRIGHT_SCOPE_PARENTS`. Parent folders stay out of that run. The QA workflow sets `PLAYWRIGHT_SCOPE_PARENTS=1`.
+On a pull request, `playwright.yml` calls `agent:scope` with `PLAYWRIGHT_SCOPE_PARENTS=1`. The QA workflow does the same. Compose children are stored and are not added to the run.
 
 ### `.github/workflows/playwright.yml` — runs tests, writes none
 
@@ -269,11 +269,14 @@ On a normal pull request, `playwright.yml` calls `agent:scope` **without** `PLAY
 3. On a pull request: `agent:scope`, then `test:scoped` for that browser. Otherwise the full project suite.
 4. Uploads `playwright-report-<browser>` (reports and test-results). Kept 7 days.
 
+A failed Chromium pull-request run starts `.github/workflows/playwright-heal.yml`. It updates a test only when the pull request made the old assertion wrong, reruns it, and opens a review pull request. It does not change the pull request branch. A correct assertion stays red and the heal status is a failure. See `ARCHITECTURE.md` §6.7.
+
 ### `.github/workflows/qa-playwright-cursor.yml` — writes tests, then runs them
 
 1. **Trigger.** A pull-request comment that matches `ready for QA` (any casing). One run per pull request; a new run cancels the previous one.
 2. **Gate.**
-   - Commenter is in the `QA_GITHUB_LOGINS` variable.
+   - `qa-approval` has already succeeded on that commit, and every review thread is resolved.
+   - Commenter is in `QA_REQUEST_LOGINS`, or in `QA_GITHUB_LOGINS` when that list is unset.
    - Head repository is this repo, and the branch name has no `..`, space, or leading `-`.
    - Secret `CURSOR_API_KEY` is set.
    - A commenter outside the list ends the job with no comment and no status.
@@ -283,12 +286,11 @@ On a normal pull request, `playwright.yml` calls `agent:scope` **without** `PLAY
    - Installs Cursor CLI. Its permission file allows writes under `playwright_automation/tests`, `pages`, `specs`, `assertions`, `fixtures`, and `.agent`. It denies push, commit, `gh pr` merge/comment/review/close, `rm`, and writes to `.github/`, `src/`, and the root package files.
    - Loads `.github/prompts/qa-playwright-sync.md` from the **default branch**. Runs `agent -p --force --trust --sandbox disabled --model composer-2.5`. The prompt tells the agent to run `agent:scope` and `agent:plan`, implement `add` / `keep` / `remove` / `manual`, set the plan to `READY`, and write `.agent/qa-sync-notes.md`. It tells the agent not to run Playwright, not to commit, and not to run `agent:apply`.
    - Stages only those five test-package directories. Any other modified or untracked file blocks the run. New `test.skip` and `test.fixme` lines in `*.spec.ts` are saved for the report. `scope.json`, the CSV, and the notes file are removed from the tree before the patch is taken (the notes are copied into the artifact first).
-4. **Verify job** (timeout 45 minutes).
+4. **Verify job** (timeout 45 minutes). It applies the patch to the working tree and runs the tests. It does not commit and it does not push.
    - `npm ci`, `npm ci --prefix playwright_automation`, `npm run build:ci`, `npx storybook build`, Chromium with OS deps.
-   - `git apply` the patch, commit `test: sync Playwright cases for QA verification` as `modus-qa-playwright`, push to the PR branch.
-   - `agent:scope` with `PLAYWRIGHT_SCOPE_PARENTS=1`, then the Playwright package typecheck (it runs after the patch is applied, so it checks the tests the agent wrote), then `npm run test:playwright:scoped` with `CI=true` (one retry, static Storybook served by `http-server`).
-   - Uploads `qa-playwright-report`. Kept 7 days.
-5. **Report.** `report-ci.mjs` from the default branch. Posts one comment and sets status `qa-playwright`. A non-empty skip list, a sync block, a build failure, an apply failure, or a test failure all post FAILED. When a patch was pushed, the status is on the new commit. The workflow does not merge. A later push has no `qa-playwright` status until QA comments again.
+   - `git apply` the patch. No commit.
+   - `agent:scope` with `PLAYWRIGHT_SCOPE_PARENTS=1` and `PLAYWRIGHT_REQUIRE_TESTS=1`, then the Playwright package typecheck, then the scoped suite.
+5. **Publish job.** Rechecks the patch paths, commits, pushes, posts one comment, and sets status `qa-playwright`. It does not install or run the tests. The current three-job split is `ARCHITECTURE.md` §6.7.
 
 Plans are written for changed tags only. A parent is listed inside that plan and, in the QA workflow, is executed if its test folder exists. It does not get its own `specs/<slug>.md` unless it is also a changed tag.
 

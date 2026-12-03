@@ -3,7 +3,7 @@ import {
   expectDocsMatchCanvas,
   readFirstVisual,
 } from '../../../fixtures/showCodeFixture.js';
-import { test } from '../../../fixtures/test.js';
+import { test, tc } from '../../../fixtures/test.js';
 import { SWITCH_STORY_IDS } from '../../../pages/switch.page.js';
 
 const switchVisual = {
@@ -15,10 +15,10 @@ const switchVisual = {
 } as const;
 
 test.describe('Switch show code', () => {
-  test('should render story snippet with modus-wc-switch in docs', async ({
-    page,
-    switchPage,
-  }) => {
+  test(
+    'should render story snippet with modus-wc-switch in docs',
+    tc('switch-show-code-1'),
+    async ({ page, switchPage }) => {
     await switchPage.gotoDefault();
     const canvas = await readFirstVisual(page, switchVisual);
 

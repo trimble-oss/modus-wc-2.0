@@ -2,6 +2,7 @@ import {
   test as base,
   expect,
   type ConsoleMessage,
+  type TestDetails,
 } from '@playwright/test';
 import { LogoPage } from '../pages/logo.page.js';
 import { NavbarPage } from '../pages/navbar.page.js';
@@ -46,6 +47,11 @@ const KNOWN_STORYBOOK_NOISE: Array<(message: ConsoleMessage) => boolean> = [
     /Failed to load resource: .*404/i.test(message.text()) &&
     /\/(public|src\/styles)\/output\.css$/.test(message.location().url),
 ];
+
+/** Scenario id for the plan scripts. One id belongs to one test. */
+export function tc(id: string): TestDetails {
+  return { annotation: { type: 'tc', description: id } };
+}
 
 export const test = base.extend<Fixtures>({
   pageGuard: [

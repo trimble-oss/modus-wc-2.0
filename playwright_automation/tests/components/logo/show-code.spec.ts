@@ -3,7 +3,7 @@ import {
   expectDocsMatchCanvas,
   readFirstVisual,
 } from '../../../fixtures/showCodeFixture.js';
-import { test } from '../../../fixtures/test.js';
+import { test, tc } from '../../../fixtures/test.js';
 import { LOGO_STORY_IDS } from '../../../pages/logo.page.js';
 
 const logoVisual = {
@@ -14,10 +14,10 @@ const logoVisual = {
 } as const;
 
 test.describe('Logo show code', () => {
-  test('should render docs snippet containing modus-wc-logo', async ({
-    logoPage,
-    page,
-  }) => {
+  test(
+    'should render docs snippet containing modus-wc-logo',
+    tc('logo-show-code-1'),
+    async ({ logoPage, page }) => {
     await logoPage.gotoDefault({ emblem: false });
     await logoPage.setName('trimble');
     await logoPage.setEmblem(false);

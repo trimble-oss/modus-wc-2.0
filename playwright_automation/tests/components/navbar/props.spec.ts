@@ -1,4 +1,4 @@
-import { expect, test } from '../../../fixtures/test.js';
+import { expect, tc, test } from '../../../fixtures/test.js';
 import { NAVBAR_BUTTONS, type NavbarButtonFlag } from '../../../pages/navbar.page.js';
 
 const FLAGS = Object.keys(NAVBAR_BUTTONS) as NavbarButtonFlag[];
@@ -6,7 +6,7 @@ const FLAGS = Object.keys(NAVBAR_BUTTONS) as NavbarButtonFlag[];
 test.describe('Navbar props', () => {
   test(
     'should apply logoName and condensed to the embedded logo',
-    { annotation: { type: 'tc', description: 'navbar-props' } },
+    tc('navbar-props-1'),
     async ({ navbarPage }) => {
       await navbarPage.gotoDefault({ condensed: false });
       await navbarPage.setLogoName('developer_console');
@@ -22,7 +22,7 @@ test.describe('Navbar props', () => {
 
   test(
     'should name the logo button after the logoName prop',
-    { annotation: { type: 'tc', description: 'navbar-props' } },
+    tc('navbar-props-2'),
     async ({ navbarPage }) => {
       await navbarPage.gotoDefault();
       await navbarPage.setLogoName('developer_console');
@@ -36,7 +36,7 @@ test.describe('Navbar props', () => {
   for (const flag of FLAGS) {
     test(
       `should render only the ${NAVBAR_BUTTONS[flag]} button when only visibility.${flag} is set`,
-      { annotation: { type: 'tc', description: 'navbar-visibility' } },
+      tc(`navbar-visibility-${flag}`),
       async ({ navbarPage }) => {
         await navbarPage.gotoDefault();
         await navbarPage.setVisibility({ [flag]: true, logo: false });
@@ -52,7 +52,7 @@ test.describe('Navbar props', () => {
 
   test(
     'should show the logo button unless visibility.logo is false',
-    { annotation: { type: 'tc', description: 'navbar-visibility' } },
+    tc('navbar-visibility-logo'),
     async ({ navbarPage }) => {
       await navbarPage.gotoDefault();
 
@@ -67,7 +67,7 @@ test.describe('Navbar props', () => {
 
   test(
     'should replace the search, notifications, help and apps buttons with a more-options button when condensed',
-    { annotation: { type: 'tc', description: 'navbar-condensed' } },
+    tc('navbar-props-3'),
     async ({ navbarPage }) => {
       await navbarPage.gotoDefault();
       await navbarPage.setCondensed(true);
@@ -79,6 +79,17 @@ test.describe('Navbar props', () => {
       // Buttons that stay in the bar are unaffected.
       await expect(navbarPage.buttonFor('user')).toBeVisible();
       await expect(navbarPage.buttonFor('mainMenu')).toBeVisible();
+    }
+  );
+
+  test(
+    'should apply condensed through Storybook controls',
+    tc('navbar-props-4'),
+    async ({ navbarPage }) => {
+      await navbarPage.gotoDefault({ condensed: false });
+      await navbarPage.setCondensed(false);
+      await navbarPage.setPropViaControls('condensed', true);
+      await expect(navbarPage.button('More options')).toBeVisible();
     }
   );
 });

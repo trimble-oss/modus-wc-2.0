@@ -2,7 +2,7 @@
 name: modus-qa-automation
 description: >-
   QA automation policy for trimble-oss/modus-wc-2.0: Playwright handoff after
-  green CI, one qa-review approval per commit, one verdict comment, gate vs verdict,
+  QA Approval and resolved review threads, one qa-review approval per commit, one verdict comment, gate vs verdict,
   graph-aware Storybook coverage, and exact QA headers.
 disable-model-invocation: true
 ---
@@ -21,16 +21,17 @@ QA wakes on **label added** only (`qa-full`, `qa-rerun`, `qa-skip`). Independent
 
 `ready for QA` updates and runs Playwright. It is not merge approval.
 
-1. Required CI on the latest commit is green. That includes Merge Gate, spelling, accessibility, Chromium, and every other check except `qa-approval` and `qa-playwright`.
-2. A user in `QA_REQUEST_LOGINS` (or `QA_GITHUB_LOGINS` when the request list is unset) comments `ready for QA`.
-3. CI syncs cases, pushes them, and runs the graph-scoped suite. The bot does not approve.
-4. QA reads the test diff and the Playwright comment. Wrong locators or weak assertions stay unapproved.
-5. `jewel-shajan` or `Kavin-Trimble` approves the one `qa-review` deployment. Either approval is enough.
-6. Merge also needs the required checks on that same commit.
+A failed Chromium check on a pull request starts Playwright heal. That check updates a test only when the pull request made the old assertion wrong, then reruns it and opens a review pull request for `jewel-shajan` or `Kavin-Trimble`. It does not change the pull request branch. A correct assertion stays red and the heal check fails. A heal commit is not healed again.
+
+1. `qa-approval` has succeeded on the latest commit. `jewel-shajan` or `Kavin-Trimble` approves the one `qa-review` deployment. Either approval is enough.
+2. Every review thread on the pull request is resolved.
+3. Merge Gate, spelling, accessibility, Chromium, and every other check except `qa-playwright` are green.
+4. A user in `QA_REQUEST_LOGINS` (or `QA_GITHUB_LOGINS` when the request list is unset) comments `ready for QA`.
+5. CI syncs cases, pushes them, and runs the graph-scoped suite. The bot does not approve. The push is a new commit, so `qa-approval` asks for approval again.
 
 A new commit cancels the approval that is still waiting and asks for approval again. `ready for QA` does not start another approval. A refused comment (wrong user, or checks still running or failing) is posted on the pull request and does not change the `qa-playwright` status.
 
-Workflow files: `.github/workflows/qa-playwright-cursor.yml`, `.github/workflows/qa-approval.yml`. `issue_comment` runs the workflow from the default branch.
+Workflow files: `.github/workflows/qa-playwright-cursor.yml`, `.github/workflows/qa-approval.yml`, `.github/workflows/playwright-heal.yml`. `issue_comment` and `workflow_run` use the copies on the default branch.
 
 ## Mindset
 

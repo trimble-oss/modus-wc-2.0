@@ -1,0 +1,471 @@
+name: Playwright heal
+
+# Starts only after the Playwright workflow fails on a pull request.
+# One attempt per commit. A healed test is opened as a review pull request
+# on playwright-heal/<pr>-<sha>. It is not pushed onto the pull request branch.
+# A commit whose message is "test: heal Playwright failures" is not healed again.
+#
+# Healing updates tests when the pull request made the old assertion wrong.
+# A test that still describes the correct behavior is left red.
+#
+# Jobs match the QA split: heal edits with a read-only token, verify runs the
+# tests with no secrets, publish holds the write token and does not run the
+# pull request.
+
+on:
+  workflow_run:
+    workflows: ["Playwright"]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: playwright-heal-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: true
+
+jobs:
+  decide:
+    if: >
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      proceed: ${{ steps.gate.outputs.proceed }}
+      pr: ${{ steps.gate.outputs.pr }}
+      head_sha: ${{ steps.gate.outputs.head_sha }}
+      head_ref: ${{ steps.gate.outputs.head_ref }}
+      base_ref: ${{ steps.gate.outputs.base_ref }}
+      reason: ${{ steps.gate.outputs.reason }}
+    steps:
+      - name: Checkout the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Use Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ vars.NODE_VERSION }}
+
+      - name: Decide whether this failure can be healed
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          proceed=false
+          reason=no-test-failures
+          pr=
+          head_ref=
+          base_ref=
+          mkdir -p heal-decide
+
+          finish() {
+            {
+              echo "proceed=${proceed}"
+              echo "pr=${pr}"
+              echo "head_sha=${HEAD_SHA}"
+              echo "head_ref=${head_ref}"
+              echo "base_ref=${base_ref}"
+              echo "reason=${reason}"
+            } >> "$GITHUB_OUTPUT"
+          }
+
+          pr_json=$(gh pr list --head "$HEAD_BRANCH" --repo "$GITHUB_REPOSITORY" --state open --json number,headRefOid,headRefName,baseRefName,headRepository)
+          pr=$(printf '%s' "$pr_json" | jq -r --arg sha "$HEAD_SHA" '[.[] | select(.headRefOid == $sha)][0].number // empty')
+          if [ -z "$pr" ]; then
+            echo "No open pull request for ${HEAD_SHA}."
+            reason=no-pr
+            finish
+            exit 0
+          fi
+          head_ref=$(printf '%s' "$pr_json" | jq -r --arg sha "$HEAD_SHA" '[.[] | select(.headRefOid == $sha)][0].headRefName')
+          base_ref=$(printf '%s' "$pr_json" | jq -r --arg sha "$HEAD_SHA" '[.[] | select(.headRefOid == $sha)][0].baseRefName')
+          head_repo=$(printf '%s' "$pr_json" | jq -r --arg sha "$HEAD_SHA" '[.[] | select(.headRefOid == $sha)][0].headRepository.nameWithOwner')
+          if [ "$head_repo" != "$GITHUB_REPOSITORY" ]; then
+            echo "Head repository is ${head_repo}."
+            reason=fork
+            finish
+            exit 0
+          fi
+
+          message=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}" --jq '.commit.message' | head -n 1)
+          if printf '%s' "$message" | grep -q '^test: heal Playwright failures'; then
+            echo "This commit is already a heal attempt."
+            reason=already-healed
+            finish
+            exit 0
+          fi
+
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/artifacts" --jq '.artifacts[] | [.name, .id] | @tsv' > heal-decide/artifacts.tsv
+          artifact_id=$(awk -F '\t' '$1 == "playwright-report-chromium" { print $2; exit }' heal-decide/artifacts.tsv)
+          if [ -z "$artifact_id" ]; then
+            echo "No Chromium report artifact."
+            reason=no-report
+            finish
+            exit 0
+          fi
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}/zip" > heal-decide/report.zip
+          unzip -q heal-decide/report.zip -d heal-decide/report
+          results=$(find heal-decide/report -name results.xml | head -n 1)
+          if [ -z "$results" ]; then
+            echo "Chromium report has no results.xml."
+            reason=no-report
+            finish
+            exit 0
+          fi
+
+          node playwright_automation/scripts/list-failed-tests.mjs \
+            "$results" heal-decide/heal-failures.txt
+          count=$(grep -c . heal-decide/heal-failures.txt || true)
+          if [ "${count:-0}" -eq 0 ]; then
+            echo "No functional test failures."
+            reason=no-test-failures
+            finish
+            exit 0
+          fi
+
+          echo "Functional failures: ${count}"
+          proceed=true
+          reason=heal
+          finish
+
+      - name: Upload the failure list
+        if: steps.gate.outputs.proceed == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: playwright-heal-failures
+          path: heal-decide/heal-failures.txt
+          retention-days: 7
+
+  heal:
+    needs: decide
+    if: needs.decide.outputs.proceed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      changed: ${{ steps.collect.outputs.changed }}
+    steps:
+      - name: Checkout pull request head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.decide.outputs.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fetch base branch
+        run: git fetch origin "${{ needs.decide.outputs.base_ref }}"
+
+      - name: Download the failure list
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: playwright-heal-failures
+          path: playwright_automation/.agent
+
+      - name: Use Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ vars.NODE_VERSION }}
+          cache: npm
+
+      - name: Install Cursor CLI
+        run: |
+          curl https://cursor.com/install -fsS | bash
+          if [ -x "$HOME/.cursor/bin/agent" ]; then
+            echo "$HOME/.cursor/bin" >> "$GITHUB_PATH"
+          elif [ -x "$HOME/.local/bin/agent" ]; then
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          else
+            echo "Cursor CLI did not install an agent binary."
+            exit 1
+          fi
+          mkdir -p "$HOME/.cursor"
+          cat > "$HOME/.cursor/cli-config.json" << 'EOF'
+          {
+            "permissions": {
+              "allow": [
+                "Shell(git)",
+                "Read(src/**)",
+                "Read(playwright_automation/**)",
+                "Write(playwright_automation/tests/**)",
+                "Write(playwright_automation/pages/**)",
+                "Write(playwright_automation/specs/**)",
+                "Write(playwright_automation/assertions/**)",
+                "Write(playwright_automation/fixtures/**)",
+                "Write(playwright_automation/.agent/**)"
+              ],
+              "deny": [
+                "Shell(git:push)",
+                "Shell(git:commit)",
+                "Shell(rm)",
+                "Write(.github/**)",
+                "Write(src/**)",
+                "Write(package.json)",
+                "Write(package-lock.json)"
+              ]
+            }
+          }
+          EOF
+
+      - name: Load the heal prompt from the default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git fetch origin "${DEFAULT_BRANCH}"
+          git show "origin/${DEFAULT_BRANCH}:.github/prompts/playwright-heal.md" > "$RUNNER_TEMP/heal-prompt.md"
+
+      - name: Heal failing tests
+        env:
+          CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+          PR_NUMBER: ${{ needs.decide.outputs.pr }}
+          BASE_SHA: origin/${{ needs.decide.outputs.base_ref }}
+        run: |
+          set -o pipefail
+          agent -p --force --trust --sandbox disabled --model composer-2.5 --output-format text \
+            "$(cat "$RUNNER_TEMP/heal-prompt.md")" | tee "$RUNNER_TEMP/heal.log"
+
+      - name: Collect the heal patch
+        id: collect
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p heal-sync
+          if [ -f playwright_automation/.agent/heal-notes.md ]; then
+            cp playwright_automation/.agent/heal-notes.md heal-sync/notes.md
+          fi
+          rm -f playwright_automation/.agent/heal-notes.md \
+            playwright_automation/.agent/heal-failures.txt
+          git add -- \
+            playwright_automation/tests \
+            playwright_automation/pages \
+            playwright_automation/specs \
+            playwright_automation/assertions \
+            playwright_automation/fixtures
+          disallowed=$(
+            {
+              git diff --name-only
+              git ls-files --others --exclude-standard
+            } | sed '/^$/d' | sort -u
+          )
+          if [ -n "$disallowed" ]; then
+            {
+              echo "The heal edited files outside the Playwright test folders."
+              printf '%s\n' "$disallowed"
+            } > heal-sync/block.txt
+            git reset -q
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git diff --cached --quiet; then
+            echo "No test edits."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git diff --cached -U0 -- '*.spec.ts' | grep -E '^\+.*test\.(skip|fixme|fail)'; then
+            echo "The heal hid a failure with skip, fixme, or fail." > heal-sync/block.txt
+            git reset -q
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --cached --binary > heal-sync/patch.diff
+          git diff --cached --name-only > heal-sync/files.txt
+          git reset -q
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the heal patch
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: playwright-heal-sync
+          path: heal-sync
+          if-no-files-found: ignore
+          retention-days: 7
+
+  verify:
+    needs: [decide, heal]
+    if: needs.heal.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      passed: ${{ steps.test.outputs.passed }}
+    steps:
+      - name: Checkout pull request head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.decide.outputs.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download the heal patch
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: playwright-heal-sync
+          path: heal-sync
+
+      - name: Use Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ vars.NODE_VERSION }}
+          cache: npm
+
+      - name: Install, build, and install Chromium
+        run: |
+          npm ci
+          npm ci --prefix playwright_automation
+          npm run build:ci
+          npx storybook build
+          npm --prefix playwright_automation exec playwright install --with-deps chromium
+
+      - name: Apply the heal and rerun the failed tests
+        id: test
+        env:
+          CI: 'true'
+        run: |
+          set -euo pipefail
+          echo "passed=false" >> "$GITHUB_OUTPUT"
+          git apply --index heal-sync/patch.diff
+          npm --prefix playwright_automation run typecheck
+          files=$(
+            {
+              grep '\.spec\.ts$' heal-sync/files.txt || true
+              git diff --cached --name-only -- '*.spec.ts'
+            } | sed 's|^playwright_automation/||' | sort -u
+          )
+          cd playwright_automation
+          if [ -n "$files" ]; then
+            npx playwright test --project=chromium $files
+          else
+            npx playwright test --project=chromium
+          fi
+          echo "passed=true" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: [decide, heal, verify]
+    if: always() && needs.decide.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      statuses: write
+    steps:
+      - name: Checkout pull request head
+        if: needs.heal.outputs.changed == 'true' && needs.verify.outputs.passed == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.decide.outputs.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download the heal patch
+        if: needs.heal.outputs.changed == 'true' && needs.verify.outputs.passed == 'true'
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: playwright-heal-sync
+          path: heal-sync
+
+      - name: Open a review pull request for the healed tests
+        id: push
+        if: needs.heal.outputs.changed == 'true' && needs.verify.outputs.passed == 'true'
+        env:
+          PUSH_TOKEN: ${{ secrets.BOT_PAT || github.token }}
+          GH_TOKEN: ${{ secrets.BOT_PAT || github.token }}
+          HEAD_REF: ${{ needs.decide.outputs.head_ref }}
+          PR: ${{ needs.decide.outputs.pr }}
+          SHA: ${{ needs.decide.outputs.head_sha }}
+        run: |
+          set -euo pipefail
+          allowed='^playwright_automation/(tests|pages|specs|assertions|fixtures)/[A-Za-z0-9._/-]+$'
+          while IFS= read -r line; do
+            case "$line" in
+              'diff --git '*)
+                if [[ "$line" =~ ^diff\ --git\ a/([^\ ]+)\ b/([^\ ]+)$ ]]; then
+                  for path in "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"; do
+                    if ! [[ "$path" =~ $allowed ]] || [[ "$path" == *..* ]]; then
+                      echo "Path not allowed: $path"
+                      exit 1
+                    fi
+                  done
+                fi
+                ;;
+              *'120000'*|*'160000'*)
+                echo "Symlinks and submodules are not allowed."
+                exit 1
+                ;;
+            esac
+          done < heal-sync/patch.diff
+          short=$(printf '%s' "$SHA" | cut -c1-7)
+          branch="playwright-heal/${PR}-${short}"
+          git apply --index heal-sync/patch.diff
+          git -c core.hooksPath=/dev/null -c user.name='modus-qa-playwright' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "test: heal Playwright failures"
+          git push "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${branch}"
+          heal_url=$(gh pr create --repo "$GITHUB_REPOSITORY" --base "$HEAD_REF" --head "$branch" \
+            --title "test: heal Playwright failures for #${PR}" \
+            --body "The Chromium run failed. These test updates passed a rerun. They are not on the pull request branch. jewel-shajan or Kavin-Trimble should review this diff and merge it before that run can go green.")
+          echo "url=${heal_url}" >> "$GITHUB_OUTPUT"
+          gh pr edit "$heal_url" --add-reviewer jewel-shajan --add-reviewer Kavin-Trimble || true
+
+      - name: Comment and set the heal status
+        if: needs.decide.outputs.pr != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.decide.outputs.pr }}
+          SHA: ${{ needs.decide.outputs.head_sha }}
+          REASON: ${{ needs.decide.outputs.reason }}
+          CHANGED: ${{ needs.heal.outputs.changed }}
+          HEAL_RESULT: ${{ needs.heal.result }}
+          HEAL_URL: ${{ steps.push.outputs.url }}
+          PUSH: ${{ steps.push.outcome }}
+        run: |
+          set -euo pipefail
+          if [ "$PUSH" = "success" ]; then
+            state=pending
+            body="## Playwright heal is waiting for review
+
+          Run 1 failed. The failing tests were updated and the rerun passed. The update is in ${HEAL_URL}. It is not on this pull request. jewel-shajan or Kavin-Trimble reviews that diff. Chromium stays red until it is merged."
+          elif [ "$CHANGED" = "true" ]; then
+            state=failure
+            body="## Playwright heal did not open a review
+
+          Run 1 failed and a test update was attempted. The rerun did not pass, so nothing was published. The original failure still stands."
+          elif [ "$REASON" = "heal" ] && [ "$HEAL_RESULT" != "success" ]; then
+            state=failure
+            body="## Playwright heal did not finish
+
+          Run 1 failed. The heal step did not finish, so no tests were changed."
+          elif [ "$REASON" = "already-healed" ]; then
+            state=failure
+            body="## Playwright heal stopped
+
+          This commit is already a heal attempt. Run 1 failed again, and a second heal was not started."
+          elif [ "$REASON" = "heal" ]; then
+            state=failure
+            body="## Playwright heal left the tests unchanged
+
+          Run 1 failed. The failures still describe the expected behavior, so the tests were not changed. This is a product failure, not a stale test."
+          else
+            state=failure
+            body="## Playwright heal did not change tests
+
+          Run 1 failed before a functional test result was available (${REASON}). No tests were changed. Chromium stays red."
+          fi
+          gh pr comment "$PR" --body "$body"
+          gh api "repos/${GITHUB_REPOSITORY}/statuses/${SHA}" \
+            -f state="$state" \
+            -f context="playwright-heal" \
+            -f description="Playwright autoheal for this commit"

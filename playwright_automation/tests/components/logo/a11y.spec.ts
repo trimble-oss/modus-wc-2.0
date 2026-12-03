@@ -1,13 +1,13 @@
 import { runAxeOnStory } from '../../../fixtures/a11y.js';
-import { expect, test } from '../../../fixtures/test.js';
+import { expect, tc, test } from '../../../fixtures/test.js';
 import { MODUS_THEMES } from '../../../fixtures/themes.js';
 
 test.describe('Logo accessibility', () => {
   for (const theme of MODUS_THEMES) {
-    test(`should pass axe on full wordmark in ${theme}`, async ({
-      logoPage,
-      page,
-    }, testInfo) => {
+    test(
+      `should pass axe on full wordmark in ${theme}`,
+      tc(`logo-a11y-wordmark-${theme}`),
+      async ({ logoPage, page }, testInfo) => {
       await logoPage.gotoDefault({ emblem: false }, theme);
       await logoPage.setName('trimble');
       await logoPage.setEmblem(false);
@@ -17,10 +17,10 @@ test.describe('Logo accessibility', () => {
       });
     });
 
-    test(`should pass axe on emblem variant in ${theme}`, async ({
-      logoPage,
-      page,
-    }, testInfo) => {
+    test(
+      `should pass axe on emblem variant in ${theme}`,
+      tc(`logo-a11y-emblem-${theme}`),
+      async ({ logoPage, page }, testInfo) => {
       await logoPage.gotoDefault({ emblem: true }, theme);
       await logoPage.setName('trimble');
       await logoPage.setEmblem(true);
@@ -31,7 +31,10 @@ test.describe('Logo accessibility', () => {
     });
   }
 
-  test('should match ARIA snapshot for img role', async ({ logoPage }) => {
+  test(
+    'should match ARIA snapshot for img role',
+    tc('logo-a11y-1'),
+    async ({ logoPage }) => {
     await logoPage.gotoDefault({ emblem: true });
     await logoPage.setName('trimble');
     await logoPage.setAlt('Trimble');

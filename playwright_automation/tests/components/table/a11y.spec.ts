@@ -1,12 +1,12 @@
 import { runAxeOnStory } from '../../../fixtures/a11y.js';
-import { expect, test } from '../../../fixtures/test.js';
+import { expect, tc, test } from '../../../fixtures/test.js';
 import { MODUS_THEMES } from '../../../fixtures/themes.js';
 
 test.describe('Table accessibility', () => {
   for (const theme of MODUS_THEMES) {
     test(
       `should pass axe on the default render in ${theme}`,
-      { annotation: { type: 'tc', description: 'table-a11y' } },
+      tc(`table-a11y-${theme}`),
       async ({ tablePage, page }, testInfo) => {
         await tablePage.gotoDefault({}, theme);
         await runAxeOnStory(page, testInfo, {
@@ -19,7 +19,7 @@ test.describe('Table accessibility', () => {
 
   test(
     'should pass axe after a column is sorted',
-    { annotation: { type: 'tc', description: 'table-a11y' } },
+    tc('table-a11y-sorted'),
     async ({ tablePage, page }, testInfo) => {
       // A sortable header gets role="button", which replaces its columnheader
       // role. Once it is sorted it also carries aria-sort, which is not allowed

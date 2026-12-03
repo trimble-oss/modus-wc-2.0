@@ -1,10 +1,10 @@
 import { expectHostEvent } from '../../../assertions/events.js';
-import { expect, test } from '../../../fixtures/test.js';
+import { expect, tc, test } from '../../../fixtures/test.js';
 
 test.describe('Navbar interactions', () => {
   test(
     'should open the user card with the name and email when the profile button is pressed',
-    { annotation: { type: 'tc', description: 'navbar-user-menu' } },
+    tc('navbar-interactions-1'),
     async ({ navbarPage }) => {
       await navbarPage.gotoDefault();
       await expect(navbarPage.userCard).toBeHidden();
@@ -30,7 +30,7 @@ test.describe('Navbar interactions', () => {
 
   test(
     'should emit signOutClick when Sign out is pressed',
-    { annotation: { type: 'tc', description: 'navbar-user-menu' } },
+    tc('navbar-interactions-2'),
     async ({ navbarPage }) => {
       await navbarPage.gotoDefault();
       await navbarPage.buttonFor('user').click();
@@ -43,7 +43,7 @@ test.describe('Navbar interactions', () => {
 
   test(
     'should emit myTrimbleClick when Access MyTrimble is pressed',
-    { annotation: { type: 'tc', description: 'navbar-user-menu' } },
+    tc('navbar-interactions-3'),
     async ({ navbarPage }) => {
       await navbarPage.gotoDefault();
       await navbarPage.buttonFor('user').click();
@@ -58,7 +58,7 @@ test.describe('Navbar interactions', () => {
 
   test(
     'should close the user card and emit false when the page outside the navbar is clicked',
-    { annotation: { type: 'tc', description: 'navbar-user-menu' } },
+    tc('navbar-interactions-4'),
     async ({ navbarPage, page }) => {
       await navbarPage.gotoDefault();
       await navbarPage.buttonFor('user').click();
@@ -77,7 +77,7 @@ test.describe('Navbar interactions', () => {
 
   test(
     'should reveal the search input and emit the debounced value when the search button is pressed',
-    { annotation: { type: 'tc', description: 'navbar-search' } },
+    tc('navbar-interactions-5'),
     async ({ navbarPage }) => {
       await navbarPage.gotoDefault();
       await expect(navbarPage.searchInput).toHaveCount(0);
@@ -102,7 +102,7 @@ test.describe('Navbar interactions', () => {
 
   test(
     'should hide the search input again when the search button is pressed twice',
-    { annotation: { type: 'tc', description: 'navbar-search' } },
+    tc('navbar-interactions-6'),
     async ({ navbarPage }) => {
       await navbarPage.gotoDefault();
       await navbarPage.buttonFor('search').click();
@@ -116,7 +116,7 @@ test.describe('Navbar interactions', () => {
 
   test(
     'should emit trimbleLogoClick when the logo button is pressed',
-    { annotation: { type: 'tc', description: 'navbar-events' } },
+    tc('navbar-interactions-7'),
     async ({ navbarPage }) => {
       await navbarPage.gotoDefault();
 
@@ -128,7 +128,7 @@ test.describe('Navbar interactions', () => {
 
   test(
     'should emit helpClick and aiClick when those buttons are pressed',
-    { annotation: { type: 'tc', description: 'navbar-events' } },
+    tc('navbar-interactions-8'),
     async ({ navbarPage }) => {
       await navbarPage.gotoDefault();
 
@@ -143,7 +143,7 @@ test.describe('Navbar interactions', () => {
 
   test(
     'should open the condensed menu and emit helpClick when its Help item is chosen',
-    { annotation: { type: 'tc', description: 'navbar-condensed' } },
+    tc('navbar-interactions-9'),
     async ({ navbarPage }) => {
       await navbarPage.gotoDefault();
       await navbarPage.setCondensed(true);

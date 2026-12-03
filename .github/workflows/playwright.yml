@@ -65,6 +65,8 @@ jobs:
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           BASE_SHA: origin/${{ github.event.pull_request.base.ref }}
+          # A change to a child (Logo) also runs up to three parents (Navbar).
+          PLAYWRIGHT_SCOPE_PARENTS: '1'
         run: npm run agent:scope
 
       - name: Run tests

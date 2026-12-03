@@ -60,6 +60,37 @@ Nothing here needs a rewrite. Most fixes are small and local.
 | L3 | Low | `expandShowCodeIfCollapsed` always clicks |
 | L4 | Low | Documentation drift |
 
+### Remediation status (1 Dec 2026)
+
+The 20 Nov table below is kept as the record of that pass. The current code is ahead of it. `setProp` writes the DOM property, and one Controls test per component fails when the channel does not apply a change. Performance updates are timed inside the page, stay off the merge gate, and `test:browsers` does not run them. Pull-request scope includes graph parents. Planner behavior is covered by `npm run test:unit`. Every test has its own `tc` id. The Navbar avatar size, the Switch shadow toggle, and the sorted Table header are `test.fail` markers. An outside click that closes the Navbar main menu emits `mainMenuOpenChange`.
+
+| ID | Status | What changed, or what remains |
+| --- | --- | --- |
+| H1 | Done | `setProp` writes the DOM property. `setPropViaControls` is one test per component and has no fallback. Enum URL args are still ignored by the stories. |
+| H2 | Done | Functional tests use 4 CI workers. The update clock is inside the page. Performance is `chromium-perf`, non-blocking, and excluded from `test:browsers`. The story-ready clock still includes navigation and only catches a hang. |
+| H3 | Done | Specs use `toBeChecked`, `toBeDisabled`, and `toHaveAccessibleName`. `expectHostEvent` returns the event and tests read `checked`. |
+| H4 | Done | Shared files force a full run. A changed component with no tests is blocking in QA verify and a warning on the pull-request check. The pull-request check includes up to three graph parents. |
+| H5 | Done | Zero `tsc` errors. `npm run typecheck` runs in both workflows. |
+| H6 | Done | AST removal, strict issue linking, exact sheet matching, `remove` rows, and `NEED CLARIFICATION`. `npm run test:unit` covers those paths. A quoted CSV cell that contains a newline still breaks the row. |
+| M1 | Done | `waitForStoryReady` waits for Storybook, the host, nested Stencil components, images, and fonts. |
+| M2 | Done | `fixtures/test.ts` adds page object fixtures, an error guard, and a stand-in for remote images. |
+| M3 | Done | `expectHostEvent` cleans up its listener, keeps no global, and returns the payload. |
+| M4 | Done | Tags include `wcag22aa`. Axe runs on all six themes. Results are attached. |
+| M5 | Mostly | Role locators. `.first()` remains where a docs page has several stories, on the first Logo accent path, and in `svg-geometry.ts`. |
+| M6 | Done | CI builds and serves a static Storybook. `webServer.url` comes from the base URL. |
+| M7 | Done | Theme tests are independent. The switch radius is read from the stylesheet at runtime. |
+| M8 | Done | `global-setup.ts` checks every story ID against `index.json`. |
+| M9 | Done | No tag filter. Each test has its own `tc` id. |
+| M10 | Done | `run-scoped` skips its default `--project` when one is passed. |
+| M11 | Partly | Keyboard, events, Navbar visibility, and Table interactions are covered. Navbar and Table still have no CSS, shadow-DOM, show-code, or performance specs. Switch size is still `lg` only. The avatar size, the Switch shadow toggle, and the sorted Table header are recorded with `test.fail`. |
+| M12 | Done | `sync` is read-only, `verify` has no secrets and does not push, `publish` holds the write token and does not run the tests. |
+| L1 | Done | Dead and duplicate helpers removed. |
+| L2 | Done | `execFileSync` with argument arrays. |
+| L3 | Done | `expandShowCodeIfCollapsed` only clicks when the panel is closed, then checks it is open. |
+| L4 | Done | README, architecture, the spike report's stale CI and planner sentences, and this table match the code. |
+
+The Switch toggle at 0×0 in `ShadowDomParent` and the sorted Table header `aria-allowed-attr` violation stay as `test.fail` markers. See `ARCHITECTURE.md` §10.
+
 ### Remediation status (20 Nov 2026)
 
 The code changes below were applied and verified: `npm run typecheck` is clean, `npx playwright test --list` shows 68 tests per browser, and the full Chromium suite passes (68 of 68, one of them an intentional `test.fail`) on both the dev server and a static Storybook build. A Navbar flake that this work exposed (about 1 run in 6) was traced to a remote image and fixed; 120 of 120 passed over 30 repeats.

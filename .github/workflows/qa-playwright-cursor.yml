@@ -1,9 +1,10 @@
 name: QA Playwright
 
 # Starts when an allowlisted user comments "ready for QA" on a pull request,
-# and only after required CI is already green on that commit. Cursor CLI syncs
-# graph-scoped Playwright cases, this workflow runs them, and posts the result.
-# It does not approve and it does not merge. QA Approval is a separate check:
+# and only after QA Approval has succeeded on that commit, every review thread
+# is resolved, and required CI is already green. Cursor CLI syncs graph-scoped
+# Playwright cases, this workflow runs them, and posts the result.
+# It does not approve and it does not merge. QA Approval is the earlier check:
 # jewel-shajan or Kavin-Trimble approves the qa-review environment, and a new
 # commit asks for that one approval again.
 #
@@ -145,7 +146,7 @@ jobs:
             echo "Author ${COMMENT_AUTHOR} is not in the request allowlist."
             report=true
             reason=not-allowlisted
-            detail="Comment author \`${COMMENT_AUTHOR}\` is not in \`QA_REQUEST_LOGINS\` (or \`QA_GITHUB_LOGINS\`). The Playwright sync did not start. An allowlisted user can comment \`ready for QA\` after CI is green."
+            detail="Comment author \`${COMMENT_AUTHOR}\` is not in \`QA_REQUEST_LOGINS\` (or \`QA_GITHUB_LOGINS\`). The Playwright sync did not start. An allowlisted user can comment \`ready for QA\` after QA Approval has succeeded and every review thread is resolved."
             finish
           fi
 
@@ -156,17 +157,17 @@ jobs:
             finish
           fi
 
-          # Required CI must already be green. qa-approval and qa-playwright are
-          # the steps this comment starts, so they are not part of this gate.
+          # QA Approval must already have succeeded on this commit. qa-playwright
+          # is the status this workflow sets, so it is not part of this gate.
           gh api --paginate "repos/${GITHUB_REPOSITORY}/commits/${head_sha}/check-runs?per_page=100" \
             --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv' > "$RUNNER_TEMP/checks.tsv"
           blocking=$(
             awk -F '\t' '
               BEGIN {
-                split("merge-gate spellcheck a11y-check chromium", req, " ")
+                split("merge-gate spellcheck a11y-check chromium qa-approval", req, " ")
                 for (i in req) required[req[i]] = 1
               }
-              $1 == "" || $1 == "qa-approval" || $1 == "qa-playwright" { next }
+              $1 == "" || $1 == "qa-playwright" { next }
               seen[$1] { next }
               {
                 seen[$1] = 1
@@ -190,7 +191,68 @@ jobs:
             printf '%s\n' "$blocking"
             report=true
             reason=checks-not-green
-            detail=$(printf '%s\n' "\`ready for QA\` waits until every check on \`${head_sha}\` is green, except \`qa-approval\` and \`qa-playwright\`. These checks are still blocking:" "" "$blocking")
+            detail=$(printf '%s\n' "\`ready for QA\` waits until QA Approval has succeeded on \`${head_sha}\` and every other check is green, except \`qa-playwright\`. These checks are still blocking:" "" "$blocking")
+            finish
+          fi
+
+          # Review conversations must be resolved. A normal pull request comment
+          # is not a thread and does not count.
+          owner="${GITHUB_REPOSITORY%%/*}"
+          repo_name="${GITHUB_REPOSITORY#*/}"
+          unresolved=0
+          cursor=""
+          while true; do
+            if [ -z "$cursor" ]; then
+              if ! page=$(gh api graphql \
+                -f owner="$owner" -f name="$repo_name" -F number="$PR_NUMBER" \
+                -f query='
+                  query($owner:String!, $name:String!, $number:Int!) {
+                    repository(owner:$owner, name:$name) {
+                      pullRequest(number:$number) {
+                        reviewThreads(first:100) {
+                          pageInfo { hasNextPage endCursor }
+                          nodes { isResolved }
+                        }
+                      }
+                    }
+                  }'); then
+                report=true
+                reason=threads
+                detail="Could not read pull request review threads, so the Playwright run did not start."
+                finish
+              fi
+            else
+              if ! page=$(gh api graphql \
+                -f owner="$owner" -f name="$repo_name" -F number="$PR_NUMBER" -f cursor="$cursor" \
+                -f query='
+                  query($owner:String!, $name:String!, $number:Int!, $cursor:String!) {
+                    repository(owner:$owner, name:$name) {
+                      pullRequest(number:$number) {
+                        reviewThreads(first:100, after:$cursor) {
+                          pageInfo { hasNextPage endCursor }
+                          nodes { isResolved }
+                        }
+                      }
+                    }
+                  }'); then
+                report=true
+                reason=threads
+                detail="Could not read pull request review threads, so the Playwright run did not start."
+                finish
+              fi
+            fi
+            unresolved=$((unresolved + $(printf '%s' "$page" | jq '[.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved == false)] | length')))
+            has_next=$(printf '%s' "$page" | jq -r '.data.repository.pullRequest.reviewThreads.pageInfo.hasNextPage')
+            if [ "$has_next" != "true" ]; then
+              break
+            fi
+            cursor=$(printf '%s' "$page" | jq -r '.data.repository.pullRequest.reviewThreads.pageInfo.endCursor')
+          done
+          if [ "$unresolved" -gt 0 ]; then
+            echo "${unresolved} review thread(s) are still open."
+            report=true
+            reason=comments-open
+            detail="\`ready for QA\` waits until every review thread on this pull request is resolved. ${unresolved} thread(s) are still open. Resolve them, then comment \`ready for QA\` again."
             finish
           fi
 

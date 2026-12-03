@@ -166,6 +166,7 @@ function buildComment(options) {
     );
     const fullRunReasons = {
       'shared-files': 'full suite (shared files changed)',
+      'unscoped-paths': 'full suite (a changed file is not tied to one component)',
       'no-component-changes': 'full suite (no component files in the diff)',
     };
     lines.push(
@@ -177,6 +178,9 @@ function buildComment(options) {
     );
     if (scope.fullRunReason === 'shared-files') {
       lines.push(`- Shared files in the diff: ${list(scope.sharedPaths?.slice(0, 10))}`);
+    }
+    if (scope.fullRunReason === 'unscoped-paths') {
+      lines.push(`- Files outside component scope: ${list(scope.unscopedPaths?.slice(0, 10))}`);
     }
     if (scope.blockingMissingTests?.length > 0) {
       lines.push(

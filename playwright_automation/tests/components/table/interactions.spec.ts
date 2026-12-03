@@ -1,5 +1,5 @@
 import { expectHostEvent } from '../../../assertions/events.js';
-import { expect, test } from '../../../fixtures/test.js';
+import { expect, tc, test } from '../../../fixtures/test.js';
 
 /**
  * Each test drives the interaction and asserts the state that changed: the
@@ -8,7 +8,7 @@ import { expect, test } from '../../../fixtures/test.js';
 test.describe('Table interactions', () => {
   test(
     'should sort the rows and set aria-sort when a sortable header is pressed',
-    { annotation: { type: 'tc', description: 'table-sorting' } },
+    tc('table-interactions-1'),
     async ({ tablePage }) => {
       await tablePage.gotoStory({ storyId: tablePage.storyIds.sorting });
       const nameHeader = tablePage.sortHeader('Name');
@@ -37,7 +37,7 @@ test.describe('Table interactions', () => {
 
   test(
     'should clear the sort when a sorted header is pressed a third time',
-    { annotation: { type: 'tc', description: 'table-sorting' } },
+    tc('table-interactions-2'),
     async ({ tablePage }) => {
       await tablePage.gotoStory({ storyId: tablePage.storyIds.sorting });
       const nameHeader = tablePage.sortHeader('Name');
@@ -53,7 +53,7 @@ test.describe('Table interactions', () => {
 
   test(
     'should select one row and mark select-all as partly checked when a row checkbox is checked',
-    { annotation: { type: 'tc', description: 'table-selection' } },
+    tc('table-interactions-3'),
     async ({ tablePage }) => {
       await tablePage.gotoStory({ storyId: tablePage.storyIds.rowSelection });
       await expect(tablePage.rowCheckboxes).toHaveCount(5);
@@ -80,7 +80,7 @@ test.describe('Table interactions', () => {
 
   test(
     'should check every row when select-all is checked and clear them when it is unchecked',
-    { annotation: { type: 'tc', description: 'table-selection' } },
+    tc('table-interactions-4'),
     async ({ tablePage }) => {
       await tablePage.gotoStory({ storyId: tablePage.storyIds.rowSelection });
 
@@ -99,7 +99,7 @@ test.describe('Table interactions', () => {
 
   test(
     'should show the next page of rows when the next page button is pressed',
-    { annotation: { type: 'tc', description: 'table-pagination' } },
+    tc('table-interactions-5'),
     async ({ tablePage }) => {
       await tablePage.gotoStory({ storyId: tablePage.storyIds.pagination });
       const previous = tablePage.pagination.getByRole('button', {
@@ -126,7 +126,7 @@ test.describe('Table interactions', () => {
 
   test(
     'should reveal sub rows and relabel the control when a row is expanded',
-    { annotation: { type: 'tc', description: 'table-expand' } },
+    tc('table-interactions-6'),
     async ({ tablePage }) => {
       await tablePage.gotoStory({
         storyId: tablePage.storyIds.expandableSubrows,

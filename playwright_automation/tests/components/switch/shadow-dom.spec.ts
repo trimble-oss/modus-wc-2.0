@@ -1,11 +1,11 @@
 import { expectHostEvent } from '../../../assertions/events.js';
-import { expect, test } from '../../../fixtures/test.js';
+import { expect, tc, test } from '../../../fixtures/test.js';
 
 test.describe('Switch shadow DOM', () => {
-  test('should mount modus-wc-switch inside open shadow root', async ({
-    page,
-    switchPage,
-  }) => {
+  test(
+    'should mount modus-wc-switch inside open shadow root',
+    tc('switch-shadow-1'),
+    async ({ page, switchPage }) => {
     await switchPage.gotoShadowDomParent({ value: true, label: 'Nested' });
 
     // Locators pierce open shadow roots, so a match proves the root is open.
@@ -17,7 +17,10 @@ test.describe('Switch shadow DOM', () => {
     );
   });
 
-  test('should sync data-theme onto shadow wrapper', async ({ switchPage }) => {
+  test(
+    'should sync data-theme onto shadow wrapper',
+    tc('switch-shadow-2'),
+    async ({ switchPage }) => {
     await switchPage.gotoShadowDomParent({ value: true }, 'modus-modern-dark');
     await expect(switchPage.shadowHost.locator('div[data-theme]')).toHaveAttribute(
       'data-theme',
@@ -25,10 +28,10 @@ test.describe('Switch shadow DOM', () => {
     );
   });
 
-  test('should toggle the switch by keyboard inside shadow boundary', async ({
-    page,
-    switchPage,
-  }) => {
+  test(
+    'should toggle the switch by keyboard inside shadow boundary',
+    tc('switch-shadow-3'),
+    async ({ page, switchPage }) => {
     await switchPage.gotoShadowDomParent({ value: false, disabled: false });
     const innerSwitch = switchPage.shadowHost.locator('modus-wc-switch');
     const innerInput = innerSwitch.getByRole('switch');
@@ -49,9 +52,10 @@ test.describe('Switch shadow DOM', () => {
   // input computes to 0x0, while the light-DOM story renders it at full size.
   // `test.fail` keeps the suite green and turns red once this is fixed, which
   // is the cue to delete the `test.fail` line.
-  test('should render a visible toggle inside the shadow root', async ({
-    switchPage,
-  }) => {
+  test(
+    'should render a visible toggle inside the shadow root',
+    tc('switch-shadow-4'),
+    async ({ switchPage }) => {
     test.fail(
       true,
       'ShadowDomParent story renders the toggle input at 0x0 (not visible)'

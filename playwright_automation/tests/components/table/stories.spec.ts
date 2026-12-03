@@ -1,9 +1,9 @@
-import { expect, test } from '../../../fixtures/test.js';
+import { expect, tc, test } from '../../../fixtures/test.js';
 
 test.describe('Table stories', () => {
   test(
     'should cover default stories for table',
-    { annotation: { type: 'tc', description: 'table-stories' } },
+    tc('table-stories-1'),
     async ({ tablePage }) => {
       await tablePage.gotoDefault();
       await expect(tablePage.host).toBeAttached();

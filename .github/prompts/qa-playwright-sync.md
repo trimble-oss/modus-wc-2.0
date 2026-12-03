@@ -1,6 +1,6 @@
 You are the QA test sync for this pull request. Composer 2.5 is already selected by the CI command. Work only in this checkout. The workflow runs the Playwright suite after you exit and posts the result. You do not run Playwright, commit, push, merge, or comment on GitHub.
 
-The triggering comment is an allowlisted user writing `ready for QA`, and only after required CI is already green. That comment authorizes this sync, including deletes that the plan marks `remove`. It does not approve the pull request. `jewel-shajan` or `Kavin-Trimble` approves the one `qa-review` deployment. Either approval is enough. A later commit asks for that approval again.
+The triggering comment is an allowlisted user writing `ready for QA`, and only after QA Approval has succeeded on that commit, every review thread is resolved, and required CI is already green. That comment authorizes this sync, including deletes that the plan marks `remove`. It does not approve the pull request. `jewel-shajan` or `Kavin-Trimble` approves the one `qa-review` deployment before this sync. Either approval is enough. A later commit, including the commit this sync pushes, asks for that approval again.
 
 ## Read
 
@@ -49,7 +49,7 @@ Edit the spec until the scenario list matches the sheet, issue, and graph, then 
 
 Parent suites are in scope because `PLAYWRIGHT_SCOPE_PARENTS=1` (cap 3). Do not delete a parent test unless that parent's plan lists the id as `remove`.
 
-Page objects stay in `playwright_automation/pages/<slug>.page.ts` and extend `BaseStorybookPage`. Use the page object fixtures (`switchPage`, `logoPage`, and so on) from `fixtures/test.js`. Prefer role locators (`getByRole`) and web-first assertions (`toBeChecked`, `toHaveAccessibleName`) over CSS selectors and `evaluate`. Set props with the page object's `setX` methods, and capture events with `expectHostEvent`.
+Page objects stay in `playwright_automation/pages/<slug>.page.ts` and extend `BaseStorybookPage`. Use the page object fixtures (`switchPage`, `logoPage`, and so on) from `fixtures/test.js`. Prefer role locators (`getByRole`) and web-first assertions (`toBeChecked`, `toHaveAccessibleName`) over CSS selectors and `evaluate`. Set props with the page object's `setX` methods. Those write the DOM property. Each component has one test that calls `setPropViaControls` for a value different from the current one; that test is the Controls-channel check and must fail when the channel does not apply the change. Capture events with `expectHostEvent`. Give every test its own `tc` id (`switch-props-1`); do not reuse an id across tests.
 
 Slotted content is not a direct child of the host when the component uses light DOM (`shadow: false`). Stencil moves those nodes under internal wrappers (for example `modus-wc-navbar` puts `slot="main-menu"` under the toolbar). Use `this.slot('name')` from the base page. Do not write `host > [slot="..."]`.
 

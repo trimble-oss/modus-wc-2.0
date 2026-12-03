@@ -259,6 +259,7 @@ export class ModusWcNavbar {
         !path.includes(menuButton)
       ) {
         this.mainMenuOpen = false;
+        this.mainMenuOpenChange.emit(false);
       }
     }
 

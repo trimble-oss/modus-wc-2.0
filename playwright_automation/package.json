@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test:chromium": "playwright test --project=chromium",
     "test:scoped": "tsx scripts/run-scoped.ts",
-    "test:browsers": "playwright test",
+    "test:browsers": "playwright test --project=chromium --project=firefox --project=webkit",
+    "test:unit": "tsx --test scripts/lib/control-plane.test.ts scripts/list-failed-tests.test.mjs",
     "report:html": "playwright show-report reports",
     "test:perf": "playwright test --project=chromium-perf --no-deps --workers=1"
   },

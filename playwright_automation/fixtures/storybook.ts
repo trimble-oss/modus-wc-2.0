@@ -46,8 +46,8 @@ function buildArgsSegment(args: Record<string, StoryArgValue>): string {
  * URLSearchParams encodes ";" as %3B and can hang the iframe spinner.
  *
  * Only string and boolean args reach the component through the URL. Enum
- * (select) args are ignored by the stories, so use `setPropWithFallback` for
- * those.
+ * (select) args are ignored by the stories. Specs set those with `setHostProp`.
+ * `setPropViaControls` is the one check that the Controls channel applied a change.
  */
 export function storyUrl(options: StoryUrlOptions): string {
   const { storyId, args = {}, theme, viewMode = 'story' } = options;
@@ -134,7 +134,7 @@ export async function waitForStoryReady(
   });
 }
 
-/** Writes a DOM property straight onto the host. Fallback only. */
+/** Writes a DOM property straight onto the host. */
 async function writeHostProperty(
   host: Locator,
   propName: string,
@@ -167,63 +167,72 @@ function toKebabCase(propName: string): string {
 const CONTROLS_SETTLE_MS = 1_000;
 
 /**
- * Sets a component property through the Storybook Controls pipeline.
- *
- * Emits `updateStoryArgs` on Storybook's channel, which is what the Controls
- * panel does, and waits for the host property to change. If it does not change
- * (the Controls wiring is broken for this story, or the channel is missing),
- * it logs a warning and writes the DOM property directly so the test can still
- * proceed.
- *
- * @returns `'controls'` when Storybook applied the change, `'fallback'` when
- * the DOM property had to be written directly.
+ * Writes a component property on the host. Specs use this for prop setup.
+ * It does not go through Storybook, so a broken Controls channel cannot hide
+ * behind a passing component test.
  */
-export async function setPropWithFallback(
+export async function setHostProp(
+  host: Locator,
+  propName: string,
+  value: HostPropValue
+): Promise<void> {
+  await writeHostProperty(host, propName, value);
+}
+
+function samePropValue(left: unknown, right: HostPropValue): boolean {
+  return JSON.stringify(left) === JSON.stringify(right);
+}
+
+/**
+ * Sets one story arg the way the Controls panel does.
+ *
+ * Emits `updateStoryArgs` and waits until the host property equals `propValue`.
+ * The value must differ from the current one, so a property that was already
+ * set cannot pass the check. There is no DOM-write fallback: a missing channel
+ * or a story that ignores the arg fails the test.
+ */
+export async function setPropViaControls(
   page: Page,
   host: Locator,
   storyId: string,
   propName: string,
   propValue: HostPropValue
-): Promise<'controls' | 'fallback'> {
-  const argName = toKebabCase(propName);
-
-  try {
-    await page.evaluate(
-      ({ storyId: id, argName: arg, value }) => {
-        const channel = (
-          window as unknown as {
-            __STORYBOOK_ADDONS_CHANNEL__?: {
-              emit: (event: string, payload: unknown) => void;
-            };
-          }
-        ).__STORYBOOK_ADDONS_CHANNEL__;
-        if (!channel) {
-          throw new Error('Storybook channel is not available in this frame');
-        }
-        channel.emit('updateStoryArgs', {
-          storyId: id,
-          updatedArgs: { [arg]: value },
-        });
-      },
-      { storyId, argName, value: propValue }
+): Promise<void> {
+  const current = await readHostProperty(host, propName);
+  if (samePropValue(current, propValue)) {
+    throw new Error(
+      `setPropViaControls("${propName}") on ${storyId} was given the current value. ` +
+        'Pass a different value so the Controls channel has to apply a change.'
     );
-
-    await expect
-      .poll(() => readHostProperty(host, propName), {
-        timeout: CONTROLS_SETTLE_MS,
-        message: `Storybook Controls should set ${propName}`,
-      })
-      .toEqual(propValue);
-    return 'controls';
-  } catch (error) {
-    console.warn(
-      `[setPropWithFallback] Controls did not set "${propName}" on ${storyId} ` +
-        `(arg "${argName}"): ${error instanceof Error ? error.message.split('\n')[0] : String(error)}. ` +
-        'Writing the DOM property directly.'
-    );
-    await writeHostProperty(host, propName, propValue);
-    return 'fallback';
   }
+
+  const argName = toKebabCase(propName);
+  await page.evaluate(
+    ({ storyId: id, argName: arg, value }) => {
+      const channel = (
+        window as unknown as {
+          __STORYBOOK_ADDONS_CHANNEL__?: {
+            emit: (event: string, payload: unknown) => void;
+          };
+        }
+      ).__STORYBOOK_ADDONS_CHANNEL__;
+      if (!channel) {
+        throw new Error('Storybook channel is not available in this frame');
+      }
+      channel.emit('updateStoryArgs', {
+        storyId: id,
+        updatedArgs: { [arg]: value },
+      });
+    },
+    { storyId, argName, value: propValue }
+  );
+
+  await expect
+    .poll(() => readHostProperty(host, propName), {
+      timeout: CONTROLS_SETTLE_MS,
+      message: `Storybook Controls should set ${propName} on ${storyId}`,
+    })
+    .toEqual(propValue);
 }
 
 export async function getDocumentTheme(page: Page): Promise<string | null> {

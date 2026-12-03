@@ -1,7 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 import {
   resetInteractionState,
-  setPropWithFallback,
+  setHostProp,
+  setPropViaControls as applyControlsArg,
   storyUrl,
   waitForStoryReady,
   type HostPropValue,
@@ -81,18 +82,26 @@ export abstract class BaseStorybookPage {
   }
 
   /**
-   * Sets a component property through Storybook Controls, falling back to a
-   * direct DOM write if the Controls wiring is broken for this story. Call
-   * after a `goto*` method.
+   * Writes a component property on the host. Call after a `goto*` method.
+   * This does not use Storybook Controls. `setPropViaControls` is the check
+   * for that channel.
    */
-  async setProp(
+  async setProp(propName: string, value: HostPropValue): Promise<void> {
+    await setHostProp(this.host, propName, value);
+  }
+
+  /**
+   * Sets a property through the Storybook Controls channel. The value must
+   * differ from the current one. Fails when the channel does not apply it.
+   */
+  async setPropViaControls(
     propName: string,
     value: HostPropValue
-  ): Promise<'controls' | 'fallback'> {
+  ): Promise<void> {
     if (!this.currentStoryId) {
-      throw new Error('Navigate to a story before calling setProp');
+      throw new Error('Navigate to a story before calling setPropViaControls');
     }
-    return setPropWithFallback(
+    await applyControlsArg(
       this.page,
       this.host,
       this.currentStoryId,

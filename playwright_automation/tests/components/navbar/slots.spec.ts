@@ -1,5 +1,5 @@
 import { expectHostEvent } from '../../../assertions/events.js';
-import { expect, test } from '../../../fixtures/test.js';
+import { expect, tc, test } from '../../../fixtures/test.js';
 
 /**
  * The Default story fills the `main-menu`, `notifications` and `apps` slots
@@ -8,7 +8,7 @@ import { expect, test } from '../../../fixtures/test.js';
 test.describe('Navbar slots', () => {
   test(
     'should keep the main-menu slot hidden until the main menu button is pressed',
-    { annotation: { type: 'tc', description: 'navbar-slots' } },
+    tc('navbar-slots-1'),
     async ({ navbarPage }) => {
       await navbarPage.gotoDefault();
 
@@ -30,7 +30,7 @@ test.describe('Navbar slots', () => {
 
   test(
     'should hide the main-menu slot again when the main menu button is pressed twice',
-    { annotation: { type: 'tc', description: 'navbar-slots' } },
+    tc('navbar-slots-2'),
     async ({ navbarPage }) => {
       await navbarPage.gotoDefault();
       await navbarPage.buttonFor('mainMenu').click();
@@ -48,23 +48,28 @@ test.describe('Navbar slots', () => {
   );
 
   test(
-    'should close the main-menu slot when the page outside the navbar is clicked',
-    { annotation: { type: 'tc', description: 'navbar-slots' } },
+    'should close the main-menu slot and emit mainMenuOpenChange when the page outside the navbar is clicked',
+    tc('navbar-slots-3'),
     async ({ navbarPage, page }) => {
       await navbarPage.gotoDefault();
       await navbarPage.buttonFor('mainMenu').click();
       await expect(navbarPage.mainMenuSlot).toBeVisible();
 
-      // Far from the navbar, which sits at the top of the story.
-      await page.mouse.click(640, 600);
+      const closed = await expectHostEvent(
+        navbarPage.host,
+        'mainMenuOpenChange',
+        () => page.mouse.click(640, 600),
+        500
+      );
 
+      expect(closed.detail).toBe(false);
       await expect(navbarPage.mainMenuSlot).toBeHidden();
     }
   );
 
   test(
     'should show the notifications slot and emit events when the notifications button is pressed',
-    { annotation: { type: 'tc', description: 'navbar-slots' } },
+    tc('navbar-slots-4'),
     async ({ navbarPage }) => {
       await navbarPage.gotoDefault();
       await expect(navbarPage.notificationsSlot).toBeHidden();
@@ -85,7 +90,7 @@ test.describe('Navbar slots', () => {
 
   test(
     'should show the apps slot and emit events when the apps button is pressed',
-    { annotation: { type: 'tc', description: 'navbar-slots' } },
+    tc('navbar-slots-5'),
     async ({ navbarPage }) => {
       await navbarPage.gotoDefault();
       await expect(navbarPage.appsSlot).toBeHidden();
@@ -104,7 +109,7 @@ test.describe('Navbar slots', () => {
 
   test(
     'should not render the main-menu slot content when the main menu button is hidden',
-    { annotation: { type: 'tc', description: 'navbar-slots' } },
+    tc('navbar-slots-6'),
     async ({ navbarPage }) => {
       await navbarPage.gotoDefault();
       await navbarPage.setVisibility({ user: true, mainMenu: false });

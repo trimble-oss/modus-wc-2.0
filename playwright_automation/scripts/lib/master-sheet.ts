@@ -76,33 +76,56 @@ function isObsolete(raw: Record<string, string>): boolean {
   });
 }
 
-/** Minimal RFC4180-style CSV line parser (handles quoted fields). */
-function parseCsvLine(line: string): string[] {
-  const fields: string[] = [];
+/**
+ * RFC4180 records. A quoted field may contain commas and line breaks.
+ * A doubled quote inside a quoted field is one quote character.
+ */
+export function parseCsvRecords(text: string): string[][] {
+  const records: string[][] = [];
+  let row: string[] = [];
   let current = '';
   let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const char = line[i];
+
+  const finishRow = () => {
+    row.push(current);
+    current = '';
+    if (row.some((field) => field.length > 0)) {
+      records.push(row);
+    }
+    row = [];
+  };
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
     if (inQuotes) {
-      if (char === '"' && line[i + 1] === '"') {
-        current += '"';
-        i++;
-      } else if (char === '"') {
-        inQuotes = false;
+      if (char === '"') {
+        if (text[i + 1] === '"') {
+          current += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
       } else {
         current += char;
       }
     } else if (char === '"') {
       inQuotes = true;
     } else if (char === ',') {
-      fields.push(current);
+      row.push(current);
       current = '';
+    } else if (char === '\n' || char === '\r') {
+      if (char === '\r' && text[i + 1] === '\n') {
+        i++;
+      }
+      finishRow();
     } else {
       current += char;
     }
   }
-  fields.push(current);
-  return fields;
+  if (current.length > 0 || row.length > 0) {
+    finishRow();
+  }
+  return records;
 }
 
 export function loadMasterSheet(csvPath: string): SheetRow[] {
@@ -110,20 +133,20 @@ export function loadMasterSheet(csvPath: string): SheetRow[] {
     return [];
   }
 
-  const lines = fs.readFileSync(csvPath, 'utf8').split(/\r?\n/).filter(Boolean);
-  if (lines.length < 2) {
+  const records = parseCsvRecords(fs.readFileSync(csvPath, 'utf8'));
+  if (records.length < 2) {
     return [];
   }
 
-  const headers = parseCsvLine(lines[0]);
+  const headers = records[0];
   const componentCol = pickColumn(headers, COMPONENT_KEYS);
   const idCol = pickColumn(headers, ID_KEYS);
   const titleCol = pickColumn(headers, TITLE_KEYS);
   const automateCol = pickColumn(headers, AUTOMATE_KEYS);
 
   const rows: SheetRow[] = [];
-  for (let i = 1; i < lines.length; i++) {
-    const values = parseCsvLine(lines[i]);
+  for (let i = 1; i < records.length; i++) {
+    const values = records[i];
     const raw: Record<string, string> = {};
     headers.forEach((header, idx) => {
       raw[header] = values[idx] ?? '';

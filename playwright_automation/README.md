@@ -4,7 +4,7 @@
 
 Local Playwright against Storybook is the V1 path for component UI tests. Switch, Logo, Navbar, and Table are green on Chromium. PRs can **scope** runs and **plan** create/update/delete via graph + issue + master sheet, with QA `READY` before mechanical apply.
 
-Local run, Chromium, against a static Storybook build: **126 passed, 0 failed, 43 seconds** (121 functional tests in parallel, then 5 performance tests on their own project). Two of them are intentional `test.fail` tests that record known product issues (see below). Switch and Logo are the full suites. Navbar and Table cover props, slots or interactions, and axe on all six themes, but not CSS, shadow-DOM, show-code or performance.
+The suite lists **126** functional tests per browser and **5** performance tests. The functional specs this change touched passed on the dev server, including the Controls checks, and the 5 performance tests passed on one worker. Four tests are intentional `test.fail` markers.
 
 ## What the reviewer asked, and what the spikes showed
 
@@ -13,7 +13,7 @@ Local run, Chromium, against a static Storybook build: **126 passed, 0 failed, 4
 | Was a method recommended before anyone ran it? | Research looked at Jest, bare axe, the QA sheet, Storybook `play` functions, and Chromatic / Argos / Playwright. The recommendation below follows the runs, not the research note. |
 | What was tried, in order? | Jest and `a11y-check.yml` stay (structure and default-state axe). Storybook `play` was dropped so public docs stay free of test code. Playwright on the Storybook iframe is what went green. An always-on generator (RAG, AST scaffold, judge, circuit breaker) was added later and never run against a real PR. That layer is removed. |
 | What does each option cost, and what does it cover? | See the cost table. This package is the $0 row. |
-| Which AI, and what does it cost? | After required CI is green, an allowlisted comment `ready for QA` starts Cursor CLI in GitHub Actions on the QA account, model Composer 2.5. Tokens are spent only for that comment. `jewel-shajan` or `Kavin-Trimble` approves the one `qa-review` deployment, and a later commit asks for that approval again. There is no always-on generator and no laptop run of that sync. |
+| Which AI, and what does it cost? | After QA Approval has succeeded and every review thread is resolved, an allowlisted comment `ready for QA` starts Cursor CLI in GitHub Actions on the QA account, model Composer 2.5. Tokens are spent only for that comment. `jewel-shajan` or `Kavin-Trimble` approves the one `qa-review` deployment before that comment, and a later commit asks for that approval again. There is no always-on generator and no laptop run of that sync. |
 | What changes day to day? | Run the commands below on the component you touched. Jest (`npm test`) and `a11y-check.yml` stay as they are. Pixel baselines are not in this package. |
 
 Public `*.stories.ts` files stay documentation. Tests live here and open the iframe URL (`/iframe.html?id=...`).
@@ -32,7 +32,7 @@ Lane B (screenshots) is not started. If it starts, capture baselines on Ubuntu C
 
 ## Limits (why this is not a full Go)
 
-- Creating, updating, and deleting cases happens in GitHub Actions when an allowlisted user comments `ready for QA` and Merge Gate, spelling, accessibility, Chromium, and every other check except `qa-approval` / `qa-playwright` are already green. Cursor CLI uses the QA account and Composer 2.5. The workflow runs the graph-scoped suite. Merge still waits for the one `qa-review` approval, and a new commit asks for that approval again. See [`.github/workflows/qa-playwright-cursor.yml`](../.github/workflows/qa-playwright-cursor.yml).
+- Creating, updating, and deleting cases happens in GitHub Actions when an allowlisted user comments `ready for QA` after QA Approval has succeeded, every review thread is resolved, and Merge Gate, spelling, accessibility, and Chromium are green. Cursor CLI uses the QA account and Composer 2.5. The workflow runs the graph-scoped suite. The push of those cases is a new commit, so `qa-review` asks for approval again. See [`.github/workflows/qa-playwright-cursor.yml`](../.github/workflows/qa-playwright-cursor.yml).
 - Chromium is the pull-request check. Firefox and WebKit run on the nightly schedule and on a manual workflow run. Turn the check into a required status in branch protection after it is green on `main`.
 - `a11y-check.yml` stays until every component has a real-state axe test here. Axe failures are not skipped.
 - One automatic retry in CI, zero locally. Tests run in parallel (4 workers in CI). Timing tests are in the `chromium-perf` project, which runs on one worker and never blocks a merge.
@@ -66,7 +66,7 @@ specs/<slug>.md  (DRAFT → QA → READY)
 
 Export the master sheet to `playwright_automation/.agent/master-sheet.csv` or set `MASTER_SHEET_CSV`. The Google MCP steps are in the QA Master Sheet section below.
 
-Set `PLAYWRIGHT_SCOPE_PARENTS=1` to include up to three `reverseImpact` parent folders in the scoped run (when specs exist).
+Set `PLAYWRIGHT_SCOPE_PARENTS=1` to include up to three `reverseImpact` parent folders. Pull-request CI and the QA workflow both set it. Compose children are listed on the scope and are not added to the run.
 
 ## Day to day
 
@@ -76,7 +76,9 @@ From the repo root, with Node 20+:
 npm run test:playwright
 ```
 
-That runs every functional test on Chromium in parallel. The five performance tests are a separate project: `npm --prefix playwright_automation run test:perf`. Playwright starts `npm run storybook:start` (Stencil watch plus Storybook) unless something already answers on port 6006, and reuses it when it does. First start can take several minutes.
+`npm --prefix playwright_automation run test:unit` runs the planner checks (removal, plan rows, issue links, sheet matching, missing-test split). Those do not start Storybook.
+
+`npm run test:playwright` runs every functional test on Chromium in parallel. The five performance tests are a separate project: `npm --prefix playwright_automation run test:perf`. Playwright starts `npm run storybook:start` (Stencil watch plus Storybook) unless something already answers on port 6006, and reuses it when it does. First start can take several minutes. `npm run test:playwright:browsers` runs Chromium, Firefox, and WebKit, and does not run the performance project.
 
 Before the run, `global-setup.ts` reads Storybook's `index.json` and fails with the list of missing story IDs if a page object points at a story that no longer exists. That error is clearer than a timeout in the first test.
 
@@ -119,7 +121,9 @@ HTML report: `npm run report:html`.
 
 `.github/workflows/playwright.yml` checks out the branch, runs `npm ci`, type-checks this package, runs `npm run build:ci`, and builds Storybook (`npx storybook build`). With `CI` set, Playwright serves that `storybook-static` folder with a pinned `http-server`. A static build is faster per page and does not compile on demand like the dev server. Local runs still use the dev server. It does not deploy, and it does not write tests.
 
-`.github/workflows/qa-playwright-cursor.yml` is the run that writes tests. It starts when an allowlisted user comments `ready for QA` and required CI is already green on that commit. Cursor CLI (`CURSOR_API_KEY` from the QA account, `--model composer-2.5`) reads the component graph, the pull request, the linked issue, and the master sheet CSV, then creates, updates, or deletes cases. The work is split across three jobs so the code the agent writes never runs next to a write token: `sync` runs the CLI, `verify` runs the graph-scoped Chromium suite (changed component plus up to three `reverseImpact` parents) with a read-only token and no secrets, and `publish` pushes the verified test files and comments `## QA Playwright PASSED` or `## QA Playwright FAILED` with the suite, test name, assertion error, and a link to the HTML report. The Playwright comment is not an approval. [QA Approval](../.github/workflows/qa-approval.yml) is one check on the pull request. `jewel-shajan` or `Kavin-Trimble` approves it, and a new commit asks for that approval again. Older waiting approvals are cancelled so only one is pending.
+If that Chromium run fails on a pull request, `.github/workflows/playwright-heal.yml` starts. It updates a test only when the pull request made the old assertion wrong, reruns that test, and opens a review pull request for `jewel-shajan` or `Kavin-Trimble`. It does not change the pull request branch. A test that still describes the correct behavior stays red, and the heal check is a failure. A commit that is already a heal is not healed again. The prompt is `.github/prompts/playwright-heal.md` on the default branch. This workflow, like `ready for QA`, runs from `main`.
+
+`.github/workflows/qa-playwright-cursor.yml` is the run that writes and runs tests. It starts when an allowlisted user comments `ready for QA` after `qa-approval` has succeeded, every review thread is resolved, and required CI is already green on that commit. Cursor CLI (`CURSOR_API_KEY` from the QA account, `--model composer-2.5`) reads the component graph, the pull request, the linked issue, and the master sheet CSV, then creates, updates, or deletes cases. The work is split across three jobs so the code the agent writes never runs next to a write token: `sync` runs the CLI, `verify` runs the graph-scoped Chromium suite (changed component plus up to three `reverseImpact` parents) with a read-only token and no secrets, and `publish` pushes the verified test files and comments `## QA Playwright PASSED` or `## QA Playwright FAILED` with the suite, test name, assertion error, and a link to the HTML report. The Playwright comment is not an approval. [QA Approval](../.github/workflows/qa-approval.yml) is one check on the pull request. `jewel-shajan` or `Kavin-Trimble` approves it, and a new commit asks for that approval again. Older waiting approvals are cancelled so only one is pending.
 
 Set Actions variable `QA_REQUEST_LOGINS` (or `QA_GITHUB_LOGINS`) and secret `CURSOR_API_KEY`. Optional secret `MASTER_SHEET_CSV` is the sheet export. Secret `BOT_PAT` is the token `publish` uses to push; without it the push uses the default token, which does not start other workflows. The `qa-review` environment required reviewers are `jewel-shajan` and `Kavin-Trimble`. Either one can approve. The prompt file on the default branch is what the CLI follows. `issue_comment` workflows run from the default branch, so this handoff starts after these workflow files are on `main`.
 
@@ -134,7 +138,7 @@ Install browsers once: `npx --prefix playwright_automation playwright install ch
 
 A new component copies `pages/<name>.page.ts` and the spec files under `tests/components/<name>/`: stories, props, a11y, css, shadow-dom, show-code, performance. Every test runs; there is no tag to add. Run Chromium. Fix the product or delete the case. Do not leave a red test in the suite.
 
-`name` on Logo is a Storybook select. The iframe ignores enum and select URL args. The page object's `setName` sends the new value through the Storybook Controls channel, the same path the Controls panel uses, and falls back to writing the DOM property (with a console warning) if the channel does not apply it within a second.
+`name` on Logo is a Storybook select. The iframe ignores enum and select URL args. Page-object `setX` methods write the DOM property. One test per component calls `setPropViaControls` and fails when the Controls channel does not apply a changed value.
 
 ## Conventions
 
