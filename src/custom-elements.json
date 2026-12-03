@@ -8942,6 +8942,12 @@
           "kind": "class",
           "description": "A customizable input component used to create time inputs.",
           "name": "ModusWcTimeInput",
+          "slots": [
+            {
+              "description": "A time zone control associated with the time input.",
+              "name": "timeZone"
+            }
+          ],
           "members": [
             {
               "kind": "field",
@@ -8953,16 +8959,58 @@
             },
             {
               "kind": "method",
+              "name": "focusInput",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "description": "Focus the time input."
+            },
+            {
+              "kind": "method",
               "name": "render"
             }
           ],
           "attributes": [
+            {
+              "name": "allowed-chars-regex",
+              "fieldName": "allowedCharsRegex",
+              "description": "Allowed characters when typing in an explicit `ampm` mode.",
+              "type": {
+                "text": "RegExp | string"
+              }
+            },
+            {
+              "name": "ampm",
+              "fieldName": "ampm",
+              "description": "Force 12-hour (`true`) or 24-hour (`false`) display. When omitted, the browser renders a native time input using its locale.",
+              "type": {
+                "text": "boolean"
+              }
+            },
             {
               "name": "auto-complete",
               "fieldName": "autoComplete",
               "description": "Hint for form autofill feature.",
               "type": {
                 "text": "'on' | 'off'"
+              }
+            },
+            {
+              "name": "auto-focus-input",
+              "fieldName": "autoFocusInput",
+              "description": "Focus the input when the page loads.",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
+              "name": "auto-format",
+              "fieldName": "autoFormat",
+              "description": "Insert separators while typing in an explicit `ampm` mode.",
+              "type": {
+                "text": "boolean"
               }
             },
             {
@@ -8986,7 +9034,7 @@
             {
               "name": "datalist-id",
               "fieldName": "datalistId",
-              "description": "ID of a `<datalist>` element that contains pre-defined time options.\nThe value must be the ID of a `<datalist>` element in the same document.",
+              "description": "ID of a `<datalist>` element that contains pre-defined time options.\nThe value must be the ID of a `<datalist>` element in the same document.\nWhen `ampm` is set, external options must use the visible time format.",
               "type": {
                 "text": "string"
               }
@@ -8998,6 +9046,14 @@
               "description": "The options to display in the time input dropdown. Options must be in `HH:mm` or `HH:mm:ss` format.",
               "type": {
                 "text": "string[]"
+              }
+            },
+            {
+              "name": "disable-validation",
+              "fieldName": "disableValidation",
+              "description": "Skip time validation in an explicit `ampm` mode. Unparseable text still has an empty time value.",
+              "type": {
+                "text": "boolean"
               }
             },
             {
@@ -9066,6 +9122,14 @@
               }
             },
             {
+              "name": "placeholder",
+              "fieldName": "placeholder",
+              "description": "Placeholder for the text field when `ampm` is explicitly set.",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
               "name": "read-only",
               "fieldName": "readOnly",
               "default": "false",
@@ -9087,7 +9151,7 @@
               "name": "show-seconds",
               "fieldName": "showSeconds",
               "default": "false",
-              "description": "Displays the time input format as `HH:mm:ss` if `true`.\nInternally sets the `step` to 1 second.\nIf a `step` value is provided, it will override this attribute.",
+              "description": "Includes seconds in the time display when `true`.\nInternally sets the `step` to 1 second.\nIf a `step` value is provided, it will override this attribute.",
               "type": {
                 "text": "boolean"
               }
@@ -9104,7 +9168,7 @@
             {
               "name": "step",
               "fieldName": "step",
-              "description": "Specifies the granularity that the `value` must adhere to.\nValue of step given in seconds. Default value is 60 seconds.\nOverrides the `seconds` attribute if both are provided.",
+              "description": "Specifies the granularity that the `value` must adhere to.\nValue of step given in seconds. Default value is 60 seconds.\nOverrides `showSeconds` if both are provided.",
               "type": {
                 "text": "number"
               }
