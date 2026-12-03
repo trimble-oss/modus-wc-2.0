@@ -3,75 +3,39 @@
 * Only add styles here that should not be applied by Tailwind, Daisy, or the theme.
 */
 
-/* Connect light toasts only. Alert styles and Connect dark stay unchanged. */
-[data-theme='connect-light'] modus-wc-toast .modus-wc-toast modus-wc-alert {
-  /* Connect fallbacks declared in a CSS layer lose to the OKLCH palette.
-     Read the active Daisy tokens when the browser can, and keep the
-     inherited fallbacks otherwise. */
-  @supports (color: oklch(0% 0 0)) {
-    --fallback-su: oklch(var(--su) / 1);
-    --fallback-suc: oklch(var(--suc) / 1);
-    --fallback-er: oklch(var(--er) / 1);
-    --fallback-erc: oklch(var(--erc) / 1);
-    --fallback-wa: oklch(var(--wa) / 1);
-    --fallback-wac: oklch(var(--wac) / 1);
-    --fallback-in: oklch(var(--in) / 1);
-    --fallback-inc: oklch(var(--inc) / 1);
-  }
-
-  .modus-wc-alert-success,
-  .modus-wc-alert-error,
-  .modus-wc-alert-warning,
-  .modus-wc-alert-info {
-    font-weight: var(--modus-wc-font-weight-bold);
+/* Connect light toasts only. The toast class is on the inner div, not the host. */
+[data-theme='connect-light'] modus-wc-toast .modus-wc-toast {
+  modus-wc-alert .modus-wc-alert.modus-wc-alert-success,
+  modus-wc-alert .modus-wc-alert.modus-wc-alert-error,
+  modus-wc-alert .modus-wc-alert.modus-wc-alert-warning,
+  modus-wc-alert .modus-wc-alert.modus-wc-alert-info {
+    color: var(--modus-wc-color-white);
+    font-weight: 500;
 
     .title,
     .description {
-      font-weight: var(--modus-wc-font-weight-bold);
+      color: var(--modus-wc-color-white);
+      font-weight: 500;
     }
   }
 
-  .modus-wc-alert-success {
-    background-color: var(--fallback-su);
-    border-color: var(--fallback-su);
-    color: var(--fallback-suc);
-
-    .title,
-    .description {
-      color: var(--fallback-suc);
-    }
+  modus-wc-alert .modus-wc-alert.modus-wc-alert-success {
+    background-color: #5e9331;
+    border-color: #5e9331;
   }
 
-  .modus-wc-alert-error {
-    background-color: var(--fallback-er);
-    border-color: var(--fallback-er);
-    color: var(--fallback-erc);
-
-    .title,
-    .description {
-      color: var(--fallback-erc);
-    }
+  modus-wc-alert .modus-wc-alert.modus-wc-alert-error {
+    background-color: #c81922;
+    border-color: #c81922;
   }
 
-  .modus-wc-alert-warning {
-    background-color: var(--fallback-wa);
-    border-color: var(--fallback-wa);
-    color: var(--fallback-wac);
-
-    .title,
-    .description {
-      color: var(--fallback-wac);
-    }
+  modus-wc-alert .modus-wc-alert.modus-wc-alert-warning {
+    background-color: #ffbe00;
+    border-color: #ffbe00;
   }
 
-  .modus-wc-alert-info {
-    background-color: var(--fallback-in);
-    border-color: var(--fallback-in);
-    color: var(--fallback-inc);
-
-    .title,
-    .description {
-      color: var(--fallback-inc);
-    }
+  modus-wc-alert .modus-wc-alert.modus-wc-alert-info {
+    background-color: #363545;
+    border-color: #363545;
   }
 }
