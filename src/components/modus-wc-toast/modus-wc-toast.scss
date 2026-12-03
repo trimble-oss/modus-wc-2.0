@@ -5,7 +5,7 @@
 
 /* Connect light toasts only. Alert styles and Connect dark stay unchanged. */
 [data-theme='connect-light'] modus-wc-toast .modus-wc-toast modus-wc-alert {
-  /* The layered Connect fallbacks lose to the unlayered OKLCH palette.
+  /* Connect fallbacks declared in a CSS layer lose to the OKLCH palette.
      Read the active Daisy tokens when the browser can, and keep the
      inherited fallbacks otherwise. */
   @supports (color: oklch(0% 0 0)) {
