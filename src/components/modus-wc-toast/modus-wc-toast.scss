@@ -4,7 +4,21 @@
 */
 
 /* Connect light toasts only. Alert styles and Connect dark stay unchanged. */
-[data-theme='connect-light'] modus-wc-toast.modus-wc-toast modus-wc-alert {
+[data-theme='connect-light'] modus-wc-toast .modus-wc-toast modus-wc-alert {
+  /* The layered Connect fallbacks lose to the unlayered OKLCH palette.
+     Read the active Daisy tokens when the browser can, and keep the
+     inherited fallbacks otherwise. */
+  @supports (color: oklch(0% 0 0)) {
+    --fallback-su: oklch(var(--su) / 1);
+    --fallback-suc: oklch(var(--suc) / 1);
+    --fallback-er: oklch(var(--er) / 1);
+    --fallback-erc: oklch(var(--erc) / 1);
+    --fallback-wa: oklch(var(--wa) / 1);
+    --fallback-wac: oklch(var(--wac) / 1);
+    --fallback-in: oklch(var(--in) / 1);
+    --fallback-inc: oklch(var(--inc) / 1);
+  }
+
   .modus-wc-alert-success,
   .modus-wc-alert-error,
   .modus-wc-alert-warning,
