@@ -3,8 +3,9 @@
 * Only add styles here that should not be applied by Tailwind, Daisy, or the theme.
 */
 
-/* Connect light toasts only. The toast class is on the inner div, not the host. */
-[data-theme='connect-light'] modus-wc-toast .modus-wc-toast {
+/* Connect light and connect dark toasts share these colors. */
+[data-theme='connect-light'] modus-wc-toast .modus-wc-toast,
+[data-theme='connect-dark'] modus-wc-toast .modus-wc-toast {
   modus-wc-alert .modus-wc-alert.modus-wc-alert-success,
   modus-wc-alert .modus-wc-alert.modus-wc-alert-error,
   modus-wc-alert .modus-wc-alert.modus-wc-alert-warning,
