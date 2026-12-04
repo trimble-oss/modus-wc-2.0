@@ -4,12 +4,14 @@ import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createShadowHostClass } from '../../providers/shadow-dom/shadow-host-helper';
 import { IInputFeedbackProp, ModusSize, WeekStartDay } from '../types';
+import type { ModusWcDate } from './modus-wc-date';
 import { dateRangeSourceCode } from './modus-wc-date.story-source';
 
 interface DateArgs {
   bordered?: boolean;
   'custom-class'?: string;
   disabled?: boolean;
+  disabledDays?: readonly string[];
   'end-value'?: string;
   feedback?: IInputFeedbackProp;
   format?:
@@ -23,6 +25,7 @@ interface DateArgs {
   'hide-overflow-dates'?: boolean;
   'input-id'?: string;
   'input-tab-index'?: number;
+  isDateEnabled?: ModusWcDate['isDateEnabled'];
   label?: string;
   max?: string;
   min?: string;
@@ -52,6 +55,7 @@ const meta: Meta<DateArgs> = {
     'week-start-day': 'sunday',
   },
   argTypes: {
+    isDateEnabled: { control: false },
     feedback: {
       table: {
         type: {
@@ -132,12 +136,14 @@ const Template: Story = {
         ?bordered=${args.bordered}
         custom-class=${ifDefined(args['custom-class'])}
         ?disabled=${args.disabled}
+        .disabledDays=${args.disabledDays}
         end-value=${ifDefined(args['end-value'])}
         .feedback=${args.feedback}
         format=${ifDefined(args.format)}
         .hideOverflowDates=${args['hide-overflow-dates']}
         input-id=${ifDefined(args['input-id'])}
         input-tab-index=${ifDefined(args['input-tab-index'])}
+        .isDateEnabled=${args.isDateEnabled}
         label=${ifDefined(args.label)}
         max=${ifDefined(args.max)}
         min=${ifDefined(args.min)}
@@ -155,6 +161,52 @@ const Template: Story = {
 };
 
 export const Default: Story = { ...Template };
+
+export const WithDisabledDays: Story = {
+  ...Template,
+  args: {
+    label: 'Date',
+    value: '2026-10-19',
+    disabledDays: ['2026-10-20', '2026-10-21'],
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Set `disabledDays` as a JavaScript property with ISO dates (`YYYY-MM-DD`). For computed availability, set `isDateEnabled` to a function, as in Modus 1. Both apply to calendar selection and typed dates.',
+      },
+    },
+  },
+};
+
+export const WithIsDateEnabled: Story = {
+  ...Template,
+  args: {
+    label: 'Weekday appointment',
+    value: '2026-10-19',
+    isDateEnabled: (isoDate) => {
+      const weekday = new Date(isoDate).getDay();
+      return weekday !== 0 && weekday !== 6;
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Use `isDateEnabled` to compute availability. This callback disables Saturdays and Sundays. Use `getDay()` to check the local calendar day.',
+      },
+      source: {
+        code: `<modus-wc-date label="Weekday appointment" value="2026-10-19"></modus-wc-date>
+<script>
+  document.querySelector('modus-wc-date').isDateEnabled = (isoDate) => {
+    const weekday = new Date(isoDate).getDay();
+    return weekday !== 0 && weekday !== 6;
+  };
+</script>`,
+      },
+    },
+  },
+};
 
 const errorFeedback: IInputFeedbackProp = {
   level: 'error',

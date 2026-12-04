@@ -1,4 +1,8 @@
-import { createPopper, Instance as PopperInstance } from '@popperjs/core';
+import {
+  createPopper,
+  type Placement,
+  Instance as PopperInstance,
+} from '@popperjs/core';
 import {
   Component,
   Element,
@@ -120,6 +124,12 @@ export class ModusWcDate {
   /** Whether the form control is disabled. */
   @Prop() disabled?: boolean = false;
 
+  /** Dates that cannot be selected, as ISO date strings (`YYYY-MM-DD`). In range mode, applies to both endpoints. */
+  @Prop({ attribute: null }) disabledDays?: readonly string[];
+
+  /** Custom availability check. Return false to disable a day. Receives the local calendar day as an ISO date-time, as in Modus 1. */
+  @Prop({ attribute: null }) isDateEnabled?: (dateIsoString: string) => boolean;
+
   /** Feedback to render below the input. */
   @Prop() feedback?: IInputFeedbackProp;
 
@@ -140,6 +150,9 @@ export class ModusWcDate {
 
   /** Name of the form control. In range mode, the end input name is `{name}-end`. There is no separate prop for the end input name. */
   @Prop() name?: string;
+
+  /** Preferred placement of the calendar popup. When unset, the end calendar aligns to the end of its input; other calendars align to the start. */
+  @Prop() position?: Placement;
 
   /** Whether the value is editable. */
   @Prop() readOnly?: boolean = false;
@@ -594,8 +607,8 @@ export class ModusWcDate {
 
   private handleInput = (event: InputEvent) => {
     const rawValue = (event.target as HTMLInputElement)?.value ?? '';
-    const parsed = this.parseISODate(rawValue);
-    const isoValue = parsed ? formatISODate(this.clampDate(parsed)) : '';
+    const date = this.parseSelectableInputDate(rawValue);
+    const isoValue = date ? formatISODate(date) : '';
     this.emitInputChange(isoValue, this.isRange ? 'start' : undefined);
   };
 
@@ -618,7 +631,8 @@ export class ModusWcDate {
     calendar: HTMLElement,
     target: 'single' | 'start' | 'end'
   ): void {
-    const placement = target === 'end' ? 'bottom-end' : 'bottom-start';
+    const placement =
+      this.position ?? (target === 'end' ? 'bottom-end' : 'bottom-start');
     const options = createPopperOptions(placement);
 
     if (target === 'single') {
@@ -948,8 +962,8 @@ export class ModusWcDate {
   private handleEndInput = (event: InputEvent) => {
     event.stopPropagation();
     const rawValue = (event.target as HTMLInputElement)?.value ?? '';
-    const parsed = this.parseISODate(rawValue);
-    const isoValue = parsed ? formatISODate(this.clampDate(parsed)) : '';
+    const date = this.parseSelectableInputDate(rawValue);
+    const isoValue = date ? formatISODate(date) : '';
     this.emitInputChange(isoValue, 'end');
   };
 
@@ -1261,50 +1275,34 @@ export class ModusWcDate {
       getCal: () => DatePickerCalendar;
       updateMonth: (year: number, month: number) => void;
     },
-    currentIndex: number,
-    isUp: boolean
-  ): void {
+    options: { direction: -1 | 1; preferredColumn?: number }
+  ): boolean {
     const cal = active.getCal();
-    const currentColumn = currentIndex % 7;
-
-    // Navigate to previous/next month
-    // Date constructor will normalize out-of-bounds months (e.g., -1 → Dec of prev year, 12 → Jan of next year)
-    active.updateMonth(cal.selectedYear, cal.selectedMonth + (isUp ? -1 : 1));
-
-    const updatedCal = active.getCal();
-
-    // Find target date in same column
-    const weekRange = isUp ? [5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5];
-
-    for (const week of weekRange) {
-      const indexInWeek = week * 7 + currentColumn;
-      const date = updatedCal.dates[indexInWeek];
-      if (
-        indexInWeek < updatedCal.dates.length &&
-        date.getMonth() === updatedCal.selectedMonth &&
-        this.isFocusableCalendarIndex(updatedCal, indexInWeek)
-      ) {
-        this.focusedDateIndex = indexInWeek;
-        return;
-      }
+    const adjacentCal = new DatePickerCalendar(this.firstDayOfWeek);
+    adjacentCal.gotoDate(
+      cal.selectedYear,
+      cal.selectedMonth + options.direction
+    );
+    const focusableDays = adjacentCal.dates
+      .map((date, index) => ({ date, index }))
+      .filter(
+        ({ date }) =>
+          date.getMonth() === adjacentCal.selectedMonth &&
+          !this.isDateDisabled(date)
+      );
+    if (options.direction === -1) {
+      focusableDays.reverse();
     }
-
-    // Fallback to first/last focusable current-month date
-    // istanbul ignore next
-    const focusableMonthIndices = updatedCal.dates
-      .map((_date, index) =>
-        updatedCal.dates[index]?.getMonth() === updatedCal.selectedMonth &&
-        this.isFocusableCalendarIndex(updatedCal, index)
-          ? index
-          : -1
-      )
-      .filter((index) => index !== -1);
-
-    // istanbul ignore next
-    this.focusedDateIndex = isUp
-      ? (focusableMonthIndices[focusableMonthIndices.length - 1] ??
-        updatedCal.dates.length - 1)
-      : (focusableMonthIndices[0] ?? 0);
+    const target =
+      focusableDays.find(
+        ({ index }) => index % 7 === options.preferredColumn
+      ) ?? focusableDays[0];
+    if (!target) {
+      return false;
+    }
+    active.updateMonth(adjacentCal.selectedYear, adjacentCal.selectedMonth);
+    this.focusedDateIndex = target.index;
+    return true;
   }
 
   @Listen('keydown')
@@ -1427,61 +1425,15 @@ export class ModusWcDate {
     }
 
     if (crossMonthBoundary) {
-      // Target is outside current calendar, navigate to appropriate month
-      shouldChangeMonth = true;
-
-      if (key === 'ArrowUp') {
-        // Check if we can navigate to previous month
-        const prevMonthDate = new Date(
-          cal.selectedYear,
-          cal.selectedMonth - 1,
-          1
-        );
-        if (!this.isDateDisabled(prevMonthDate)) {
-          this.navigateToAdjacentMonth(active, newIndex, true);
-          shouldChangeMonth = false; // Already handled in helper
-        } else {
-          return;
-        }
-      } else if (key === 'ArrowDown') {
-        // Check if we can navigate to next month
-        const nextMonthDate = new Date(
-          cal.selectedYear,
-          cal.selectedMonth + 1,
-          1
-        );
-        if (!this.isDateDisabled(nextMonthDate)) {
-          this.navigateToAdjacentMonth(active, newIndex, false);
-          shouldChangeMonth = false; // Already handled in helper
-        } else {
-          return;
-        }
-      } else if (key === 'ArrowLeft') {
-        // Go to previous month's last day
-        const prevMonthDate = new Date(
-          cal.selectedYear,
-          cal.selectedMonth - 1,
-          1
-        );
-        targetDate = new Date(
-          prevMonthDate.getFullYear(),
-          prevMonthDate.getMonth() + 1,
-          0
-        ); // Last day of previous month
-
-        // Only navigate if not disabled
-        if (this.isDateDisabled(targetDate)) {
-          return;
-        }
-      } else {
-        // Go to next month's first day
-        targetDate = new Date(cal.selectedYear, cal.selectedMonth + 1, 1); // First day of next month
-
-        // Only navigate if not disabled
-        if (this.isDateDisabled(targetDate)) {
-          return;
-        }
+      const moved = this.navigateToAdjacentMonth(active, {
+        direction: key === 'ArrowUp' || key === 'ArrowLeft' ? -1 : 1,
+        preferredColumn:
+          key === 'ArrowUp' || key === 'ArrowDown' ? newIndex % 7 : undefined,
+      });
+      if (!moved) {
+        return;
       }
+      shouldChangeMonth = false;
     } else {
       // istanbul ignore next
       if (!targetDate) {
@@ -2017,7 +1969,26 @@ export class ModusWcDate {
       return true;
     }
 
-    return false;
+    return this.isDayUnavailable(date);
+  }
+
+  private isDayUnavailable(date: Date): boolean {
+    return (
+      this.disabledDays?.includes(formatISODate(date)) === true ||
+      this.isDateEnabled?.(date.toISOString()) === false
+    );
+  }
+
+  private parseSelectableInputDate(value: string): Date | undefined {
+    const parsed = this.parseISODate(value);
+    if (!parsed || this.isDayUnavailable(parsed)) {
+      return undefined;
+    }
+
+    const clamped = this.clampDate(parsed);
+    return compareDate(parsed, clamped) !== 0 && this.isDayUnavailable(clamped)
+      ? undefined
+      : clamped;
   }
 
   private ensureValueWithinBounds() {
@@ -2109,16 +2080,15 @@ export class ModusWcDate {
       return;
     }
 
-    const parsed = this.parseISODate(value);
+    const date = this.parseSelectableInputDate(value);
 
-    if (!parsed) {
+    if (!date) {
       ref.value = getDisplayValue();
       return;
     }
 
-    const clamped = this.clampDate(parsed);
-    setValue(formatISODate(clamped));
-    ref.value = this.formatForDisplay(clamped);
+    setValue(formatISODate(date));
+    ref.value = this.formatForDisplay(date);
   }
 
   private syncValueFromInput() {
