@@ -9,7 +9,8 @@
 <script type="module" src="./modus-wc/modus-wc.esm.js"></script>
 <script>
   // Load Modus styles in the manager context
-  const isLocal = window.location.hostname.includes('localhost');
+  // Treat all loopback hosts as local (localhost, 127.0.0.1, [::1]) so the dev CSS path is used
+  const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
   const cssPath = isLocal ? '../src/styles/output.css' : 'public/output.css';
   const link = document.createElement('link');
   link.rel = 'stylesheet';
