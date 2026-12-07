@@ -188,6 +188,45 @@ describe('modus-wc-side-navigation', () => {
     expect(content.style.marginLeft).toBe('4rem');
   });
 
+  it('should not query or set margin when targetContent is empty', async () => {
+    const content = document.createElement('main');
+    content.id = 'empty-target-main';
+    document.body.appendChild(content);
+
+    const page = await newSpecPage({
+      components: [ModusWcSideNavigation],
+      html: '<modus-wc-side-navigation mode="push" max-width="256px"></modus-wc-side-navigation>',
+    });
+    const component = page.rootInstance;
+
+    component.expanded = true;
+    component.mode = 'overlay';
+    component.targetContent = '   ';
+    await page.waitForChanges();
+
+    expect(content.style.marginLeft).toBe('');
+  });
+
+  it('should clear a previously applied margin when targetContent becomes empty', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcSideNavigation],
+      html: `<div>
+          <modus-wc-side-navigation mode="push" target-content="#cleared-target" max-width="256px"></modus-wc-side-navigation>
+          <main id="cleared-target"></main>
+        </div>`,
+    });
+    const component = page.rootInstance;
+    const content = page.body.querySelector('#cleared-target') as HTMLElement;
+
+    component.expanded = true;
+    await page.waitForChanges();
+    expect(content.style.marginLeft).toBe('256px');
+
+    component.targetContent = '';
+    await page.waitForChanges();
+    expect(content.style.marginLeft).toBe('');
+  });
+
   it('calls setTargetContentMargin when targetContent changes via handleTargetContentChange', async () => {
     const page = await newSpecPage({
       components: [ModusWcSideNavigation],
