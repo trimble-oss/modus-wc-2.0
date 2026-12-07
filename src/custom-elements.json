@@ -3246,7 +3246,7 @@
             {
               "name": "is-date-enabled",
               "fieldName": "isDateEnabled",
-              "description": "Custom availability check. Return false to disable a day. Receives the local calendar day as an ISO date-time, as in Modus 1.",
+              "description": "Custom availability check. Return false to disable a day. Receives the local calendar day as an ISO date-time.",
               "type": {
                 "text": "(dateIsoString: string) => boolean"
               }

@@ -11,7 +11,7 @@ interface DateArgs {
   bordered?: boolean;
   'custom-class'?: string;
   disabled?: boolean;
-  disabledDays?: readonly string[];
+  'disabled-days'?: readonly string[];
   'end-value'?: string;
   feedback?: IInputFeedbackProp;
   format?:
@@ -25,7 +25,7 @@ interface DateArgs {
   'hide-overflow-dates'?: boolean;
   'input-id'?: string;
   'input-tab-index'?: number;
-  isDateEnabled?: ModusWcDate['isDateEnabled'];
+  'is-date-enabled'?: ModusWcDate['isDateEnabled'];
   label?: string;
   max?: string;
   min?: string;
@@ -55,7 +55,8 @@ const meta: Meta<DateArgs> = {
     'week-start-day': 'sunday',
   },
   argTypes: {
-    isDateEnabled: { control: false },
+    'disabled-days': { control: { type: 'object' } },
+    'is-date-enabled': { control: false },
     feedback: {
       table: {
         type: {
@@ -136,14 +137,14 @@ const Template: Story = {
         ?bordered=${args.bordered}
         custom-class=${ifDefined(args['custom-class'])}
         ?disabled=${args.disabled}
-        .disabledDays=${args.disabledDays}
+        .disabledDays=${args['disabled-days']}
         end-value=${ifDefined(args['end-value'])}
         .feedback=${args.feedback}
         format=${ifDefined(args.format)}
         .hideOverflowDates=${args['hide-overflow-dates']}
         input-id=${ifDefined(args['input-id'])}
         input-tab-index=${ifDefined(args['input-tab-index'])}
-        .isDateEnabled=${args.isDateEnabled}
+        .isDateEnabled=${args['is-date-enabled']}
         label=${ifDefined(args.label)}
         max=${ifDefined(args.max)}
         min=${ifDefined(args.min)}
@@ -167,13 +168,13 @@ export const WithDisabledDays: Story = {
   args: {
     label: 'Date',
     value: '2026-10-19',
-    disabledDays: ['2026-10-20', '2026-10-21'],
+    'disabled-days': ['2026-10-20', '2026-10-21'],
   },
   parameters: {
     docs: {
       description: {
         story:
-          'Set `disabledDays` as a JavaScript property with ISO dates (`YYYY-MM-DD`). For computed availability, set `isDateEnabled` to a function, as in Modus 1. Both apply to calendar selection and typed dates.',
+          'Set `disabledDays` as a JavaScript property with ISO dates (`YYYY-MM-DD`). For computed availability, set `isDateEnabled` to a function. Both apply to calendar selection and typed dates.',
       },
     },
   },
@@ -184,7 +185,7 @@ export const WithIsDateEnabled: Story = {
   args: {
     label: 'Weekday appointment',
     value: '2026-10-19',
-    isDateEnabled: (isoDate) => {
+    'is-date-enabled': (isoDate) => {
       const weekday = new Date(isoDate).getDay();
       return weekday !== 0 && weekday !== 6;
     },
@@ -281,12 +282,14 @@ Range mode uses \`value\` as the **start date** and \`end-value\` as the **end d
             ?bordered=${args.bordered}
             custom-class=${ifDefined(args['custom-class'])}
             ?disabled=${args.disabled}
+            .disabledDays=${args['disabled-days']}
             end-value=${ifDefined(args['end-value'])}
             .feedback=${args.feedback}
             format=${ifDefined(args.format)}
             .hideOverflowDates=${args['hide-overflow-dates']}
             input-id=${ifDefined(args['input-id'])}
             input-tab-index=${ifDefined(args['input-tab-index'])}
+            .isDateEnabled=${args['is-date-enabled']}
             label=${ifDefined(args.label)}
             max=${ifDefined(args.max)}
             min=${ifDefined(args.min)}
@@ -321,6 +324,7 @@ export const ShadowDomParent: Story = {
             bordered: boolean;
             customClass: string;
             disabled: boolean;
+            disabledDays?: readonly string[];
             feedback: IInputFeedbackProp;
             format?:
               | 'yyyy-mm-dd'
@@ -333,6 +337,7 @@ export const ShadowDomParent: Story = {
             hideOverflowDates: boolean;
             inputId: string;
             inputTabIndex: number;
+            isDateEnabled?: ModusWcDate['isDateEnabled'];
             label: string;
             max: string;
             min: string;
@@ -347,12 +352,14 @@ export const ShadowDomParent: Story = {
           dateEl.bordered = Boolean(v.bordered);
           dateEl.customClass = v['custom-class'] || '';
           dateEl.disabled = Boolean(v.disabled);
+          dateEl.disabledDays = v['disabled-days'];
           dateEl.format = v.format;
           if (v['hide-overflow-dates'] !== undefined) {
             dateEl.hideOverflowDates = v['hide-overflow-dates'];
           }
           dateEl.inputId = v['input-id'] ?? '';
           dateEl.inputTabIndex = v['input-tab-index'] ?? 0;
+          dateEl.isDateEnabled = v['is-date-enabled'];
           dateEl.label = v.label ?? '';
           dateEl.max = v.max ?? '';
           dateEl.min = v.min ?? '';

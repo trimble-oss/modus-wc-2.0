@@ -127,7 +127,7 @@ export class ModusWcDate {
   /** Dates that cannot be selected, as ISO date strings (`YYYY-MM-DD`). In range mode, applies to both endpoints. */
   @Prop({ attribute: null }) disabledDays?: readonly string[];
 
-  /** Custom availability check. Return false to disable a day. Receives the local calendar day as an ISO date-time, as in Modus 1. */
+  /** Custom availability check. Return false to disable a day. Receives the local calendar day as an ISO date-time. */
   @Prop({ attribute: null }) isDateEnabled?: (dateIsoString: string) => boolean;
 
   /** Feedback to render below the input. */
