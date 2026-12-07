@@ -47,7 +47,7 @@ export class ModusWcSideNavigation {
   /** Mode to make side navigation either overlay or push the content for the selector specified in targetContent */
   @Prop() mode: 'overlay' | 'push' = 'overlay';
 
-  /** (optional) Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode. */
+  /** Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode. */
   @Prop() targetContent: string = '';
 
   /** Event emitted when the expanded state changes (expanded/collapsed). */
