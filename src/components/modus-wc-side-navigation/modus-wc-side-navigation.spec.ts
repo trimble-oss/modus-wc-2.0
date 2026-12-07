@@ -198,13 +198,56 @@ describe('modus-wc-side-navigation', () => {
       html: '<modus-wc-side-navigation mode="push" max-width="256px"></modus-wc-side-navigation>',
     });
     const component = page.rootInstance;
+    const root = component.el.getRootNode() as Document | ShadowRoot;
+    const rootQuery = jest.spyOn(root, 'querySelector');
+    const documentQuery =
+      root === document ? rootQuery : jest.spyOn(document, 'querySelector');
 
     component.expanded = true;
     component.mode = 'overlay';
+    component.targetContent = '';
     component.targetContent = '   ';
+    component.setTargetContentMargin(true, 'push', undefined);
     await page.waitForChanges();
 
+    const selectors = [
+      ...rootQuery.mock.calls,
+      ...documentQuery.mock.calls,
+    ].map(([selector]) => selector);
+    expect(selectors).not.toContain('');
+    expect(selectors).not.toContain('   ');
     expect(content.style.marginLeft).toBe('');
+
+    rootQuery.mockRestore();
+    if (documentQuery !== rootQuery) documentQuery.mockRestore();
+  });
+
+  it('should restore the previous target margin when targetContent switches', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcSideNavigation],
+      html: `<div>
+          <modus-wc-side-navigation mode="push" target-content="#target-a" max-width="256px"></modus-wc-side-navigation>
+          <main id="target-a" style="margin-left: 10px"></main>
+          <main id="target-b" style="margin-left: 20px"></main>
+        </div>`,
+    });
+    const component = page.rootInstance;
+    const targetA = page.body.querySelector('#target-a') as HTMLElement;
+    const targetB = page.body.querySelector('#target-b') as HTMLElement;
+
+    component.expanded = true;
+    await page.waitForChanges();
+    expect(targetA.style.marginLeft).toBe('256px');
+    expect(targetB.style.marginLeft).toBe('20px');
+
+    component.targetContent = '#target-b';
+    await page.waitForChanges();
+    expect(targetA.style.marginLeft).toBe('10px');
+    expect(targetB.style.marginLeft).toBe('256px');
+
+    component.targetContent = '#missing-target';
+    await page.waitForChanges();
+    expect(targetB.style.marginLeft).toBe('256px');
   });
 
   it('should clear a previously applied margin when targetContent becomes empty', async () => {
@@ -223,6 +266,13 @@ describe('modus-wc-side-navigation', () => {
     expect(content.style.marginLeft).toBe('256px');
 
     component.targetContent = '';
+    await page.waitForChanges();
+    expect(content.style.marginLeft).toBe('');
+
+    content.style.marginLeft = '12px';
+    component.targetContentEl = content;
+    component.previousMarginLeft = undefined;
+    component.targetContent = ' ';
     await page.waitForChanges();
     expect(content.style.marginLeft).toBe('');
   });
