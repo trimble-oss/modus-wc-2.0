@@ -6269,13 +6269,16 @@ describe('date availability', () => {
     );
     const root = page.root!;
     component.disabledDays = ['2025-10-16'];
-    const excludedDate = new Date(2025, 9, 17).toISOString();
-    component.isDateEnabled = (day) => day !== excludedDate;
+    const isDateEnabled = jest.fn(
+      (day: string) => day.slice(0, 10) !== '2025-10-17'
+    );
+    component.isDateEnabled = isDateEnabled;
     await page.waitForChanges();
     root
       .querySelector('modus-wc-button[aria-label="Open calendar"]')!
       .dispatchEvent(new CustomEvent('buttonClick'));
     await page.waitForChanges();
+    expect(isDateEnabled).toHaveBeenCalledWith('2025-10-17T00:00:00');
 
     const cell = (date: string) =>
       root.querySelector<HTMLElement>(
@@ -6359,4 +6362,99 @@ describe('date availability', () => {
       ).toBe('2025-11-02');
     }
   );
+
+  it.each([
+    { start: '2025-10-31', key: 'ArrowRight', expected: '2025-12-01' },
+    { start: '2025-12-01', key: 'ArrowLeft', expected: '2025-10-31' },
+  ])(
+    'skips fully disabled months with $key ($start -> $expected)',
+    async ({ start, key, expected }) => {
+      const { page, component } = await createDatePage(
+        `<modus-wc-date value="${start}"></modus-wc-date>`
+      );
+      const root = page.root!;
+      component.isDateEnabled = (isoDate) => !isoDate.startsWith('2025-11-');
+      root
+        .querySelector('modus-wc-button[aria-label="Open calendar"]')!
+        .dispatchEvent(new CustomEvent('buttonClick'));
+      await page.waitForChanges();
+
+      root
+        .querySelector(`[role="gridcell"][data-iso-date="${start}"]`)!
+        .dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      await page.waitForChanges();
+
+      expect(
+        root
+          .querySelector('[role="gridcell"][tabindex="0"]')
+          ?.getAttribute('data-iso-date')
+      ).toBe(expected);
+    }
+  );
+
+  it('stops cross-month arrow search at min/max bounds and finite search limit', async () => {
+    const { page: maxPage, component: maxComponent } = await createDatePage(
+      '<modus-wc-date value="2025-10-31" min="2025-10-01" max="2025-11-30"></modus-wc-date>'
+    );
+    const maxRoot = maxPage.root!;
+    maxComponent.isDateEnabled = (isoDate) => !isoDate.startsWith('2025-11-');
+    maxRoot
+      .querySelector('modus-wc-button[aria-label="Open calendar"]')!
+      .dispatchEvent(new CustomEvent('buttonClick'));
+    await maxPage.waitForChanges();
+    maxRoot
+      .querySelector('[role="gridcell"][data-iso-date="2025-10-31"]')!
+      .dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })
+      );
+    await maxPage.waitForChanges();
+    expect(
+      maxRoot
+        .querySelector('[role="gridcell"][tabindex="0"]')
+        ?.getAttribute('data-iso-date')
+    ).toBe('2025-10-31');
+
+    const { page: minPage, component: minComponent } = await createDatePage(
+      '<modus-wc-date value="2025-10-01" min="2025-09-01" max="2025-10-31"></modus-wc-date>'
+    );
+    const minRoot = minPage.root!;
+    minComponent.isDateEnabled = (isoDate) => !isoDate.startsWith('2025-09-');
+    minRoot
+      .querySelector('modus-wc-button[aria-label="Open calendar"]')!
+      .dispatchEvent(new CustomEvent('buttonClick'));
+    await minPage.waitForChanges();
+    minRoot
+      .querySelector('[role="gridcell"][data-iso-date="2025-10-01"]')!
+      .dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })
+      );
+    await minPage.waitForChanges();
+    expect(
+      minRoot
+        .querySelector('[role="gridcell"][tabindex="0"]')
+        ?.getAttribute('data-iso-date')
+    ).toBe('2025-10-01');
+
+    const { page: limitPage, component: limitComponent } = await createDatePage(
+      '<modus-wc-date value="2025-10-31"></modus-wc-date>'
+    );
+    const limitRoot = limitPage.root!;
+    limitComponent.isDateEnabled = (isoDate) =>
+      isoDate.startsWith('2025-10-31');
+    limitRoot
+      .querySelector('modus-wc-button[aria-label="Open calendar"]')!
+      .dispatchEvent(new CustomEvent('buttonClick'));
+    await limitPage.waitForChanges();
+    limitRoot
+      .querySelector('[role="gridcell"][data-iso-date="2025-10-31"]')!
+      .dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })
+      );
+    await limitPage.waitForChanges();
+    expect(
+      limitRoot
+        .querySelector('[role="gridcell"][tabindex="0"]')
+        ?.getAttribute('data-iso-date')
+    ).toBe('2025-10-31');
+  });
 });

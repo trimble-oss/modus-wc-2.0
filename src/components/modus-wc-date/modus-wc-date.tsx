@@ -127,7 +127,7 @@ export class ModusWcDate {
   /** Dates that cannot be selected, as ISO date strings (`YYYY-MM-DD`). In range mode, applies to both endpoints. */
   @Prop({ attribute: null }) disabledDays?: readonly string[];
 
-  /** Custom availability check. Return false to disable a day. Receives the local calendar day as an ISO date-time. */
+  /** Custom availability check. Return false to disable a day. Receives the local calendar day as an ISO date-time (`YYYY-MM-DDT00:00:00`). */
   @Prop({ attribute: null }) isDateEnabled?: (dateIsoString: string) => boolean;
 
   /** Feedback to render below the input. */
@@ -1277,32 +1277,56 @@ export class ModusWcDate {
     },
     options: { direction: -1 | 1; preferredColumn?: number }
   ): boolean {
+    const maxMonthSearch = 120;
     const cal = active.getCal();
-    const adjacentCal = new DatePickerCalendar(this.firstDayOfWeek);
-    adjacentCal.gotoDate(
-      cal.selectedYear,
-      cal.selectedMonth + options.direction
-    );
-    const focusableDays = adjacentCal.dates
-      .map((date, index) => ({ date, index }))
-      .filter(
-        ({ date }) =>
-          date.getMonth() === adjacentCal.selectedMonth &&
-          !this.isDateDisabled(date)
+    const minMonthIndex = this.minDate
+      ? this.minDate.getFullYear() * 12 + this.minDate.getMonth()
+      : undefined;
+    const maxMonthIndex = this.maxDate
+      ? this.maxDate.getFullYear() * 12 + this.maxDate.getMonth()
+      : undefined;
+
+    for (let step = 1; step <= maxMonthSearch; step++) {
+      const adjacentCal = new DatePickerCalendar(this.firstDayOfWeek);
+      adjacentCal.gotoDate(
+        cal.selectedYear,
+        cal.selectedMonth + options.direction * step
       );
-    if (options.direction === -1) {
-      focusableDays.reverse();
+      const candidateMonthIndex =
+        adjacentCal.selectedYear * 12 + adjacentCal.selectedMonth;
+      if (
+        (options.direction === 1 &&
+          maxMonthIndex !== undefined &&
+          candidateMonthIndex > maxMonthIndex) ||
+        (options.direction === -1 &&
+          minMonthIndex !== undefined &&
+          candidateMonthIndex < minMonthIndex)
+      ) {
+        return false;
+      }
+
+      const focusableDays = adjacentCal.dates
+        .map((date, index) => ({ date, index }))
+        .filter(
+          ({ date }) =>
+            date.getMonth() === adjacentCal.selectedMonth &&
+            !this.isDateDisabled(date)
+        );
+      if (options.direction === -1) {
+        focusableDays.reverse();
+      }
+      const target =
+        focusableDays.find(
+          ({ index }) => index % 7 === options.preferredColumn
+        ) ?? focusableDays[0];
+      if (target) {
+        active.updateMonth(adjacentCal.selectedYear, adjacentCal.selectedMonth);
+        this.focusedDateIndex = target.index;
+        return true;
+      }
     }
-    const target =
-      focusableDays.find(
-        ({ index }) => index % 7 === options.preferredColumn
-      ) ?? focusableDays[0];
-    if (!target) {
-      return false;
-    }
-    active.updateMonth(adjacentCal.selectedYear, adjacentCal.selectedMonth);
-    this.focusedDateIndex = target.index;
-    return true;
+
+    return false;
   }
 
   @Listen('keydown')
@@ -1973,9 +1997,10 @@ export class ModusWcDate {
   }
 
   private isDayUnavailable(date: Date): boolean {
+    const isoDate = formatISODate(date);
     return (
-      this.disabledDays?.includes(formatISODate(date)) === true ||
-      this.isDateEnabled?.(date.toISOString()) === false
+      this.disabledDays?.includes(isoDate) === true ||
+      this.isDateEnabled?.(`${isoDate}T00:00:00`) === false
     );
   }
 
