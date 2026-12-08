@@ -6,6 +6,7 @@ import {
   IBottomSheetHeader,
   TBottomSheetDisplayMode,
 } from './modus-wc-bottom-sheet';
+import { createShadowHostClass } from '../../providers/shadow-dom/shadow-host-helper';
 
 interface BottomSheetArgs {
   'custom-class'?: string;
@@ -463,5 +464,83 @@ export const ContentOnly: Story = {
         </modus-wc-bottom-sheet>
       </div>
     `;
+  },
+};
+
+export const ShadowDomParent: Story = {
+  render: (args) => {
+    if (!customElements.get('bottom-sheet-shadow-host')) {
+      const BottomSheetShadowHost = createShadowHostClass<BottomSheetArgs>({
+        componentTag: 'modus-wc-bottom-sheet',
+        propsMapper: (v: BottomSheetArgs, el: HTMLElement) => {
+          const sheetEl = el as unknown as {
+            customClass: string;
+            displayMode: string;
+            dragStepThreshold: number;
+            header?: IBottomSheetHeader;
+            visible: boolean;
+          };
+          sheetEl.customClass = v['custom-class'] || '';
+          sheetEl.displayMode = v['display-mode'] || 'default';
+          sheetEl.dragStepThreshold = v['drag-step-threshold'] ?? 0.4;
+          sheetEl.header = v.header;
+          sheetEl.visible = Boolean(v.visible);
+          el.style.width = '600px';
+
+          const shadowRoot = el.getRootNode();
+          if (
+            shadowRoot instanceof ShadowRoot &&
+            !shadowRoot.querySelector('#bottom-sheet-shadow-style')
+          ) {
+            const style = document.createElement('style');
+            style.id = 'bottom-sheet-shadow-style';
+            style.textContent = `
+              .modus-wc-panel {
+                max-height: 480px;
+              }
+
+              .modus-wc-bottom-sheet-footer-actions {
+                align-items: center;
+                display: flex;
+                gap: var(--modus-wc-spacing-sm);
+                justify-content: flex-end;
+                width: 100%;
+              }
+            `;
+            shadowRoot.appendChild(style);
+          }
+
+          if (!el.hasChildNodes()) {
+            // The sheet is a dialog and reads its accessible name once, on load.
+            el.setAttribute('aria-label', 'Bottom sheet');
+            el.innerHTML = `
+              <div slot="content">
+                <modus-wc-typography
+                  hierarchy="p"
+                  size="md"
+                  label="Main content area for forms, lists, or other components."
+                ></modus-wc-typography>
+              </div>
+              <div slot="footer">
+                <div class="modus-wc-bottom-sheet-footer-actions">
+                  <modus-wc-button color="tertiary" size="sm" variant="outlined">
+                    Cancel
+                  </modus-wc-button>
+                  <modus-wc-button color="primary" size="sm" variant="filled">
+                    Save
+                  </modus-wc-button>
+                </div>
+              </div>
+            `;
+          }
+        },
+      });
+      customElements.define('bottom-sheet-shadow-host', BottomSheetShadowHost);
+    }
+
+    return html`<bottom-sheet-shadow-host
+      style="display: block; border: 1px dashed var(--modus-wc-color-base-content-low-contrast); contain: layout paint; height: 520px; width: 100%;"
+      .props=${{ ...args }}
+    ></bottom-sheet-shadow-host>`;
   },
 };
