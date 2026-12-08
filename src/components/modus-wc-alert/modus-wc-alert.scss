@@ -4,7 +4,13 @@
 */
 
 modus-wc-alert .modus-wc-alert {
-  align-items: flex-start;
+  align-content: center;
+  align-items: center;
+
+  &.modus-wc-alert--expandable {
+    align-items: flex-start;
+  }
+
   backdrop-filter: blur(var(--modus-wc-spacing-lg));
   background-color: var(--modus-wc-color-base-page);
   border-color: var(--modus-wc-color-base-200);
@@ -14,22 +20,6 @@ modus-wc-alert .modus-wc-alert {
   color: var(--modus-wc-color-base-content);
   display: flex;
   text-align: start;
-
-  // The md glyph is already --modus-wc-size-xs. Collapse its line box so it
-  // sits on the first line instead of below it.
-  .modus-wc-alert-icon,
-  .modus-wc-alert-close-icon {
-    line-height: 1;
-  }
-
-  // The sm square button is taller than the icon. Match --modus-wc-size-xs.
-  .modus-wc-alert-dismiss {
-    block-size: var(--modus-wc-size-xs);
-    inline-size: var(--modus-wc-size-xs);
-    min-block-size: var(--modus-wc-size-xs);
-    min-inline-size: var(--modus-wc-size-xs);
-    padding: 0;
-  }
 
   .modus-wc-alert-content {
     flex: auto;

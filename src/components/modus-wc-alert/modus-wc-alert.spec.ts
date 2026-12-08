@@ -113,9 +113,6 @@ describe('modus-wc-alert', () => {
 
     const dismissButton = page.root?.querySelector('modus-wc-button button');
     expect(dismissButton?.classList.contains('modus-wc-btn-square')).toBe(true);
-    expect(dismissButton?.classList.contains('modus-wc-alert-dismiss')).toBe(
-      true
-    );
 
     const button = page.root?.querySelector('button');
     expect(button).not.toBeNull();
