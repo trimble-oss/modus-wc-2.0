@@ -1,18 +1,18 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`modus-wc-textarea renders with default props 1`] = `
-<modus-wc-textarea value=""><textarea aria-placeholder="" class="modus-wc-textarea modus-wc-textarea-bordered modus-wc-textarea-md modus-wc-w-full" id="mwc_id_0" placeholder="" value=""></textarea>
+<modus-wc-textarea value=""><textarea aria-placeholder="" class="modus-wc-textarea modus-wc-textarea-bordered modus-wc-textarea-md modus-wc-w-full moduswc:textarea moduswc:textarea-md moduswc:w-full" id="mwc_id_0" placeholder="" value=""></textarea>
 </modus-wc-textarea>
 `;
 
 exports[`modus-wc-textarea should render with custom props 1`] = `
 <modus-wc-textarea bordered="false" custom-class="test-class" disabled="true" input-aria-invalid="grammar" input-id="custom-id" input-spellcheck="true" input-tab-index="1" label="Test label" max-length="100" min-length="5" name="test-name" placeholder="Test placeholder" readonly="true" required="true" rows="5" size="lg" value="Test value">
-  <modus-wc-input-label forid="custom-id" labeltext="Test label" required="" size="lg"></modus-wc-input-label><textarea aria-describedby="description" aria-label="Test textarea" aria-placeholder="Test placeholder" aria-required="" class="modus-wc-textarea modus-wc-textarea-lg modus-wc-w-full test-class" disabled="" id="custom-id" maxlength="100" minlength="5" name="test-name" placeholder="Test placeholder" readonly="" required="" rows="5" tabindex="1" value="Test value"></textarea>
+  <modus-wc-input-label forid="custom-id" labeltext="Test label" required="" size="lg"></modus-wc-input-label><textarea aria-describedby="description" aria-label="Test textarea" aria-placeholder="Test placeholder" aria-required="" class="modus-wc-textarea modus-wc-textarea-lg modus-wc-w-full moduswc:textarea moduswc:textarea-ghost moduswc:textarea-lg moduswc:w-full test-class" disabled="" id="custom-id" maxlength="100" minlength="5" name="test-name" placeholder="Test placeholder" readonly="" required="" rows="5" tabindex="1" value="Test value"></textarea>
 </modus-wc-textarea>
 `;
 
 exports[`modus-wc-textarea should render with error feedback 1`] = `
-<modus-wc-textarea value=""><textarea aria-describedby="mwc_id_2-feedback" aria-invalid="true" aria-label="Error input" aria-placeholder="" class="modus-wc-input--error modus-wc-textarea modus-wc-textarea-bordered modus-wc-textarea-md modus-wc-w-full" id="mwc_id_2" placeholder="" value=""></textarea>
+<modus-wc-textarea value=""><textarea aria-describedby="mwc_id_2-feedback" aria-invalid="true" aria-label="Error input" aria-placeholder="" class="modus-wc-input--error modus-wc-textarea modus-wc-textarea-bordered modus-wc-textarea-md modus-wc-w-full moduswc:textarea moduswc:textarea-md moduswc:w-full" id="mwc_id_2" placeholder="" value=""></textarea>
   <modus-wc-input-feedback>
     <div class="modus-wc-input-feedback modus-wc-input-feedback--error modus-wc-input-feedback--md">
       <svg aria-hidden="true" class="mi-outline mi-warning modus-wc-input-feedback-icon" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

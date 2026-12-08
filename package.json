@@ -102,6 +102,7 @@
     "format": "wireit",
     "prettier": "prettier --write \"src/**/*.{ts,tsx,js,jsx,css,scss,json,md,mdx,html}\"",
     "start": "wireit",
+    "storybook": "wireit",
     "test": "stencil test --spec",
     "test:coverage": "stencil test --spec --coverage",
     "test:update-snapshot": "stencil test --spec --update-snapshot",
@@ -114,6 +115,9 @@
     "measure:css-bundle": "node scripts/measure-css-bundle.mjs",
     "measure:css-bundle:v3": "node scripts/measure-css-bundle.mjs --v3-baseline",
     "check:shadow-property": "node scripts/shadow-property-check.mjs",
+    "check:shadow-injection-dedup": "node scripts/shadow-injection-dedup.mjs",
+    "check:list-cascade": "node scripts/list-cascade-check.mjs",
+    "check:consumer-styles": "node scripts/consumer-styles-smoke.mjs",
     "generate:icon-data": "wireit",
     "generate:svg-assets": "wireit",
     "stencil:build:blazor": "wireit",
@@ -204,7 +208,10 @@
     "immutable": "5.1.8",
     "sharp": "0.35.5",
     "esbuild": "^0.28.1",
-    "uuid": "11.1.1"
+    "uuid": "11.1.1",
+    "stencil-tailwind-plugin": {
+      "cssnano": "^5.1.12"
+    }
   },
   "optionalDependencies": {
     "@rollup/rollup-linux-x64-gnu": "4.60.1",
@@ -296,6 +303,11 @@
         "lint"
       ]
     },
+    "storybook": {
+      "dependencies": [
+        "storybook:start"
+      ]
+    },
     "stencil:build": {
       "command": "stencil build --docs --prod",
       "dependencies": [
@@ -360,12 +372,16 @@
       "dependencies": [
         "build:cem-json",
         "tailwind:watch",
+        "embed:watch",
         "generate:svg-assets",
         "generate:icon-data"
       ],
       "files": [
         "src/**/*.{css,scss,ts,tsx}",
         "src/custom-elements.json",
+        "src/providers/theme/css-content.ts",
+        "src/providers/theme/component-css-content.ts",
+        "src/styles/output.css",
         "!src/components.d.ts",
         "stencil.config.ts",
         "tsconfig.json",
@@ -383,6 +399,8 @@
         "src/",
         ".storybook",
         "dist/",
+        "dist/modus-wc-styles.css",
+        "src/styles/output.css",
         "stencil.config.ts"
       ],
       "output": [
@@ -514,6 +532,32 @@
         "src/styles/generated/daisyui-themes.css",
         "src/styles/variables.css",
         "src/styles/assets/fonts/**"
+      ]
+    },
+    "embed:watch": {
+      "command": "node scripts/embed-watch.mjs",
+      "service": {
+        "readyWhen": {
+          "lineMatches": "CSS content embedded successfully!"
+        }
+      },
+      "dependencies": [
+        "tailwind:build",
+        "tailwind:watch",
+        "generate:icon-data"
+      ],
+      "files": [
+        "src/styles/output.css",
+        "src/styles/global.css",
+        "src/styles/variables.css",
+        "src/styles/fonts.css",
+        "src/styles/modus-icons-2-base.css",
+        "src/components/**/*.scss",
+        "src/styles/mixins.scss",
+        "scripts/embed-watch.mjs",
+        "scripts/embed-css.js",
+        "scripts/embed-component-css.js",
+        "scripts/generate-variables-css.js"
       ]
     }
   },

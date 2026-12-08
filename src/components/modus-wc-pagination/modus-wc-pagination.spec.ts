@@ -3,6 +3,20 @@ import { ModusWcPagination } from './modus-wc-pagination';
 import { convertPropsToClasses } from './modus-wc-pagination.tailwind';
 import { ModusWcTooltip } from '../modus-wc-tooltip/modus-wc-tooltip';
 
+type PaginationHost = HTMLElement & {
+  page?: number;
+  count?: number;
+  ariaLabelValues?: {
+    firstPage?: string;
+    lastPage?: string;
+    nextPage?: string;
+    page?: string;
+    previousPage?: string;
+  };
+  prevButtonText?: string;
+  nextButtonText?: string;
+};
+
 const getPageButton = (root: HTMLElement, pageNumber: number) =>
   Array.from(root.querySelectorAll('button.modus-wc-pagination-page-btn')).find(
     (button) => {
@@ -175,8 +189,7 @@ describe('modus-wc-pagination', () => {
       ></modus-wc-pagination>`,
     });
 
-    // eslint-disable-next-line no-undef
-    const pagination = page.root as HTMLModusWcPaginationElement;
+    const pagination = page.root as PaginationHost;
     const pageChangeSpy = jest.fn();
     pagination.addEventListener('pageChange', pageChangeSpy);
 
@@ -201,8 +214,7 @@ describe('modus-wc-pagination', () => {
       ></modus-wc-pagination>`,
     });
 
-    // eslint-disable-next-line no-undef
-    const pagination = page.root as HTMLModusWcPaginationElement;
+    const pagination = page.root as PaginationHost;
     const pageChangeSpy = jest.fn();
     pagination.addEventListener('pageChange', pageChangeSpy);
 
@@ -224,8 +236,7 @@ describe('modus-wc-pagination', () => {
       ></modus-wc-pagination>`,
     });
 
-    // eslint-disable-next-line no-undef
-    const pagination = page.root as HTMLModusWcPaginationElement;
+    const pagination = page.root as PaginationHost;
     const pageChangeSpy = jest.fn();
     pagination.addEventListener('pageChange', pageChangeSpy);
 
@@ -252,8 +263,7 @@ describe('modus-wc-pagination', () => {
       ></modus-wc-pagination>`,
     });
 
-    // eslint-disable-next-line no-undef
-    const pagination = page.root as HTMLModusWcPaginationElement;
+    const pagination = page.root as PaginationHost;
     const pageChangeSpy = jest.fn();
     pagination.addEventListener('pageChange', pageChangeSpy);
 
@@ -282,8 +292,7 @@ describe('modus-wc-pagination', () => {
       ></modus-wc-pagination>`,
     });
 
-    // eslint-disable-next-line no-undef
-    const pagination = page.root as HTMLModusWcPaginationElement;
+    const pagination = page.root as PaginationHost;
     const pageChangeSpy = jest.fn();
     pagination.addEventListener('pageChange', pageChangeSpy);
 
@@ -310,8 +319,7 @@ describe('modus-wc-pagination', () => {
       ></modus-wc-pagination>`,
     });
 
-    // eslint-disable-next-line no-undef
-    const pagination = page.root as HTMLModusWcPaginationElement;
+    const pagination = page.root as PaginationHost;
     const pageChangeSpy = jest.fn();
     pagination.addEventListener('pageChange', pageChangeSpy);
 
@@ -336,8 +344,7 @@ describe('modus-wc-pagination', () => {
     });
 
     // Get the component instance and set custom aria labels
-    // eslint-disable-next-line no-undef
-    const pagination = page.root as HTMLModusWcPaginationElement;
+    const pagination = page.root as PaginationHost;
 
     pagination.ariaLabelValues = {
       firstPage: 'Go to first',
@@ -416,8 +423,7 @@ describe('modus-wc-pagination', () => {
     });
 
     // Get the component instance and set custom text for the previous button
-    // eslint-disable-next-line no-undef
-    const pagination = page.root as HTMLModusWcPaginationElement;
+    const pagination = page.root as PaginationHost;
 
     pagination.prevButtonText = 'Go Back';
     await page.waitForChanges();
@@ -439,8 +445,7 @@ describe('modus-wc-pagination', () => {
     });
 
     // Get the component instance and set custom text for the next button
-    // eslint-disable-next-line no-undef
-    const pagination = page.root as HTMLModusWcPaginationElement;
+    const pagination = page.root as PaginationHost;
 
     pagination.nextButtonText = 'Go Forward';
     await page.waitForChanges();
@@ -573,8 +578,7 @@ describe('modus-wc-pagination', () => {
       ></modus-wc-pagination>`,
     });
 
-    // eslint-disable-next-line no-undef
-    const pagination = page.root as HTMLModusWcPaginationElement;
+    const pagination = page.root as PaginationHost;
     const pageChangeSpy = jest.fn();
     pagination.addEventListener('pageChange', pageChangeSpy);
 

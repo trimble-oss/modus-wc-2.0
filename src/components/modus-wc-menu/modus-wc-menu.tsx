@@ -116,9 +116,9 @@ export class ModusWcMenu {
   }
 
   private getMenuItems(): HTMLElement[] {
-    return Array.from(this.el.querySelectorAll('modus-wc-menu-item')).filter(
-      (item) => item.closest('modus-wc-menu') === this.el
-    );
+    return Array.from(
+      this.el.querySelectorAll<HTMLElement>('modus-wc-menu-item')
+    ).filter((item) => item.closest('modus-wc-menu') === this.el);
   }
 
   @Listen('itemSelect')

@@ -48,7 +48,7 @@ modus-wc-checkbox.modus-wc-checkbox-host {
     position: relative;
     vertical-align: middle;
 
-  // Match pre-migration Daisy default checkbox scale (md ≈ 1.5rem).
+    // Match pre-migration Daisy default checkbox scale (md ≈ 1.5rem).
     &.modus-wc-checkbox-sm {
       --modus-wc-checkbox-check-stroke: var(--modus-wc-border-width-sm);
 
@@ -79,7 +79,8 @@ modus-wc-checkbox.modus-wc-checkbox-host {
     &:checked:not(:indeterminate)::after,
     &[aria-checked='true']:not(:indeterminate)::after {
       border: solid var(--modus-wc-color-primary-content);
-      border-width: 0 var(--modus-wc-checkbox-check-stroke, var(--modus-wc-border-width-md))
+      border-width: 0
+        var(--modus-wc-checkbox-check-stroke, var(--modus-wc-border-width-md))
         var(--modus-wc-checkbox-check-stroke, var(--modus-wc-border-width-md)) 0;
       box-sizing: border-box;
       content: '';

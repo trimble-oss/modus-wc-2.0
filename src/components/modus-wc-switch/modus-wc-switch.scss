@@ -38,11 +38,13 @@ modus-wc-switch .modus-wc-toggle {
     pointer-events: none;
     position: absolute;
     top: var(--modus-wc-toggle-padding);
-    translate: var(--handleoffsetcalculator) 0;
     transition:
       translate 0.2s ease,
       background-color 0.15s ease;
-    width: calc(100% - var(--handleoffset) - var(--modus-wc-toggle-padding) * 2);
+    translate: var(--handleoffsetcalculator) 0;
+    width: calc(
+      100% - var(--handleoffset) - var(--modus-wc-toggle-padding) * 2
+    );
   }
 
   &:checked:not(:indeterminate),
@@ -285,8 +287,9 @@ modus-wc-switch .modus-wc-toggle {
   .modus-wc-toggle {
     background-color: var(--modus-wc-color-white);
     border: none;
-    box-shadow: 0 0 0 var(--modus-wc-border-width-xs) var(--modus-wc-color-base-200)
-      inset;
+    box-shadow: 0 0 0 var(--modus-wc-border-width-xs)
+      var(--modus-wc-color-base-200) inset;
+
     --modus-wc-toggle-thumb: var(--modus-wc-color-gray-0);
 
     &:indeterminate {
@@ -302,6 +305,7 @@ modus-wc-switch .modus-wc-toggle {
 
     &:checked {
       background-color: var(--modus-wc-color-primary);
+
       --modus-wc-toggle-thumb: var(--modus-wc-color-white);
     }
 
@@ -366,6 +370,10 @@ modus-wc-switch .modus-wc-toggle {
   &:disabled:not(:checked) {
     --modus-wc-toggle-thumb: var(--modus-wc-color-base-300);
   }
+
+  &:checked {
+    box-shadow: none;
+  }
 }
 
 [data-theme='modus-modern-dark'] modus-wc-switch {
@@ -374,13 +382,15 @@ modus-wc-switch .modus-wc-toggle {
   }
 
   .modus-wc-toggle {
-    box-shadow: 0 0 0 var(--modus-wc-border-width-xs) var(--modus-wc-color-base-300)
-      inset;
+    box-shadow: 0 0 0 var(--modus-wc-border-width-xs)
+      var(--modus-wc-color-base-300) inset;
+
     --modus-wc-toggle-thumb: var(--modus-wc-color-gray-9);
 
     &:checked {
       background-color: var(--modus-wc-color-primary);
       box-shadow: none;
+
       --modus-wc-toggle-thumb: var(--modus-wc-color-white);
     }
 
@@ -389,11 +399,5 @@ modus-wc-switch .modus-wc-toggle {
 
       opacity: 0.8;
     }
-  }
-}
-
-[data-theme='modus-modern-light'] modus-wc-switch .modus-wc-toggle {
-  &:checked {
-    box-shadow: none;
   }
 }
