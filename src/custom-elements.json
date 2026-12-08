@@ -7198,7 +7198,7 @@
               "name": "target-content",
               "fieldName": "targetContent",
               "default": "''",
-              "description": "(optional) Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode.",
+              "description": "Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode.",
               "type": {
                 "text": "string"
               }

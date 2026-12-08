@@ -2042,7 +2042,7 @@ export namespace Components {
          */
         "mode": 'overlay' | 'push';
         /**
-          * (optional) Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode.
+          * Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode.
           * @default ''
          */
         "targetContent": string;
@@ -6721,7 +6721,7 @@ declare namespace LocalJSX {
          */
         "onExpandedChange"?: (event: ModusWcSideNavigationCustomEvent<boolean>) => void;
         /**
-          * (optional) Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode.
+          * Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode.
           * @default ''
          */
         "targetContent"?: string;
