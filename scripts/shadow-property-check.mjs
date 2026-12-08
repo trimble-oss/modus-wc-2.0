@@ -59,13 +59,17 @@ const result = await page.evaluate(() => {
 await browser.close();
 
 const shadowOk =
-  result.boxShadow && result.boxShadow !== 'none' && result.boxShadow.length > 3;
+  result.boxShadow &&
+  result.boxShadow !== 'none' &&
+  result.boxShadow.length > 3;
 const ringOk = result.outlineWidth && result.outlineWidth !== '0px';
 const transformOk = result.transform && result.transform !== 'none';
 
 console.log('Shadow root computed styles:', result);
 if (shadowOk || ringOk) {
-  console.log('PASS: shadow or ring utility applied inside adopted stylesheet.');
+  console.log(
+    'PASS: shadow or ring utility applied inside adopted stylesheet.'
+  );
   process.exit(0);
 }
 

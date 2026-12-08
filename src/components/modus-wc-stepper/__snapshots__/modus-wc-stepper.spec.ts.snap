@@ -2,8 +2,8 @@
 
 exports[`modus-wc-stepper should render with custom props 1`] = `
 <modus-wc-stepper custom-class="custom-class" orientation="vertical">
-  <ul class="custom-class modus-wc-steps modus-wc-steps-vertical">
-    <li class="modus-wc-step modus-wc-step-primary">
+  <ul class="custom-class modus-wc-steps modus-wc-steps-vertical moduswc:steps moduswc:steps-vertical">
+    <li class="modus-wc-step modus-wc-step-primary moduswc:step moduswc:step-primary">
       <div class="modus-wc-stepper-step-text">
         <span class="modus-wc-stepper-step-label">
           Scale
@@ -13,21 +13,21 @@ exports[`modus-wc-stepper should render with custom props 1`] = `
         </span>
       </div>
     </li>
-    <li class="custom-class modus-wc-step modus-wc-step-primary">
+    <li class="custom-class modus-wc-step modus-wc-step-primary moduswc:step moduswc:step-primary">
       <div class="modus-wc-stepper-step-text">
         <span class="modus-wc-stepper-step-label">
           Belong
         </span>
       </div>
     </li>
-    <li class="modus-wc-step modus-wc-step-warning">
+    <li class="modus-wc-step modus-wc-step-warning moduswc:step moduswc:step-warning">
       <div class="modus-wc-stepper-step-text">
         <span class="modus-wc-stepper-step-label">
           Grow
         </span>
       </div>
     </li>
-    <li class="modus-wc-step" data-content="🚀">
+    <li class="modus-wc-step moduswc:step" data-content="🚀">
       <div class="modus-wc-stepper-step-text">
         <span class="modus-wc-stepper-step-label">
           Innovate
@@ -40,8 +40,8 @@ exports[`modus-wc-stepper should render with custom props 1`] = `
 
 exports[`modus-wc-stepper should render with default props 1`] = `
 <modus-wc-stepper>
-  <ul class="modus-wc-steps">
-    <li class="modus-wc-step modus-wc-step-primary">
+  <ul class="modus-wc-steps moduswc:steps">
+    <li class="modus-wc-step modus-wc-step-primary moduswc:step moduswc:step-primary">
       <div class="modus-wc-stepper-step-text">
         <span class="modus-wc-stepper-step-label">
           Scale
@@ -51,21 +51,21 @@ exports[`modus-wc-stepper should render with default props 1`] = `
         </span>
       </div>
     </li>
-    <li class="custom-class modus-wc-step modus-wc-step-primary">
+    <li class="custom-class modus-wc-step modus-wc-step-primary moduswc:step moduswc:step-primary">
       <div class="modus-wc-stepper-step-text">
         <span class="modus-wc-stepper-step-label">
           Belong
         </span>
       </div>
     </li>
-    <li class="modus-wc-step modus-wc-step-warning">
+    <li class="modus-wc-step modus-wc-step-warning moduswc:step moduswc:step-warning">
       <div class="modus-wc-stepper-step-text">
         <span class="modus-wc-stepper-step-label">
           Grow
         </span>
       </div>
     </li>
-    <li class="modus-wc-step" data-content="🚀">
+    <li class="modus-wc-step moduswc:step" data-content="🚀">
       <div class="modus-wc-stepper-step-text">
         <span class="modus-wc-stepper-step-label">
           Innovate

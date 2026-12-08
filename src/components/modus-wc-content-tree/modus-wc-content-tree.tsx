@@ -807,9 +807,9 @@ export class ModusWcContentTree {
   }
 
   private findTreeItem(id: string): HTMLElement | undefined {
-    return Array.from(this.el.querySelectorAll('modus-wc-tree-item')).find(
-      (item) => (item as HTMLElement & { value?: string }).value === id
-    );
+    return Array.from(
+      this.el.querySelectorAll<HTMLElement>('modus-wc-tree-item')
+    ).find((item) => (item as HTMLElement & { value?: string }).value === id);
   }
 
   // Handle description (referenced by aria-describedby) and the live region

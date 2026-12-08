@@ -18,11 +18,19 @@ graph LR
     build --> storybook_build
     build:ci --> stencil_build
     stencil_build --> tailwind_build
+    stencil_build --> embed_css
+    stencil_build --> embed_component_css
+    tailwind_build --> generate_daisyui_themes
+    embed_css --> tailwind_build
+    embed_component_css --> tailwind_build
     stencil_build --> build_cem_json
     storybook_build --> stencil_build
     storybook_start --> stencil_watch
     stencil_watch --> build_cem_json
     stencil_watch --> tailwind_w
+    stencil_watch --> embed_w
+    tailwind_w --> generate_daisyui_themes
+    embed_w --> tailwind_w
     format --> format_prettier
     format --> format_eslint
     lint --> lint_prettier
@@ -70,9 +78,25 @@ graph LR
             **storybook:start**
             Starts Storybook in development mode.
         `"]
+        generate_daisyui_themes["`
+            **generate:daisyui-themes**
+            Emits DaisyUI 5 @plugin themes CSS from TS sources.
+        `"]
         tailwind_build["`
             **tailwind:build**
-            Generates the Tailwind CSS files.
+            Tailwind v4 CLI: tailwind-v4.css → output.css
+        `"]
+        embed_css["`
+            **embed:css**
+            Embeds output.css into css-content.ts and variables.
+        `"]
+        embed_component_css["`
+            **embed:component-css**
+            Embeds compiled component SCSS for shadow injection.
+        `"]
+        embed_w["`
+            **embed:watch**
+            Re-embeds when output.css or SCSS changes (npm start).
         `"]
         tailwind_w["`
             **tailwind:watch**

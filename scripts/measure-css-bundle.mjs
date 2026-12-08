@@ -101,17 +101,15 @@ const lines = ['# CSS bundle measurements', ''];
 
 lines.push('## Locked v3 baseline (origin/main @ d02eeeed7)');
 lines.push(formatRow('output.css', v3BaselineLocked.outputCss));
-lines.push(formatRow('adopted (output+global+icons)', v3BaselineLocked.adopted));
+lines.push(
+  formatRow('adopted (output+global+icons)', v3BaselineLocked.adopted)
+);
 lines.push('');
 
 if (existsSync(v3Output)) {
   lines.push('## Rebuilt v3 from src/styles/tailwind.css');
   lines.push(formatRow('output.css', measureFile(v3Output)));
-  const v3Adopted = measureConcat([
-    v3Output,
-    globalCss,
-    iconsCss,
-  ]);
+  const v3Adopted = measureConcat([v3Output, globalCss, iconsCss]);
   lines.push(formatRow('adopted (output+global+icons)', v3Adopted));
   lines.push('');
 }
@@ -120,9 +118,13 @@ lines.push('## Current v4 spike (src/styles/output.css after tailwind:build)');
 const v4Out = measureFile(outputV4);
 lines.push(formatRow('output.css', v4Out, GATES.outputCss));
 const v4Adopted = measureConcat([outputV4, globalCss, iconsCss]);
-lines.push(formatRow('adopted (output+global+icons)', v4Adopted, GATES.adopted));
+lines.push(
+  formatRow('adopted (output+global+icons)', v4Adopted, GATES.adopted)
+);
 lines.push('');
-lines.push('§6 ceilings: output ≤ 185,789 / 25,753 gzip; adopted ≤ 194,573 / 27,307 gzip');
+lines.push(
+  '§6 ceilings: output ≤ 185,789 / 25,753 gzip; adopted ≤ 194,573 / 27,307 gzip'
+);
 
 const report = lines.join('\n');
 console.log(report);

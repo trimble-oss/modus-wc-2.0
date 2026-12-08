@@ -3,7 +3,7 @@
 exports[`modus-wc-typography - label prop should render with label prop 1`] = `
 <modus-wc-typography label="Label text">
   <!---->
-  <p class="modus-wc-text-md modus-wc-typography modus-wc-typography-weight-normal">
+  <p class="modus-wc-text-md modus-wc-typography modus-wc-typography-weight-normal moduswc:text-md">
     <slot-fb>
       Label text
     </slot-fb>
@@ -14,7 +14,7 @@ exports[`modus-wc-typography - label prop should render with label prop 1`] = `
 exports[`modus-wc-typography should render headings 1`] = `
 <modus-wc-typography hierarchy="h1" label="Test content">
   <!---->
-  <h1 class="modus-wc-text-md modus-wc-typography modus-wc-typography-weight-normal">
+  <h1 class="modus-wc-text-md modus-wc-typography modus-wc-typography-weight-normal moduswc:text-md">
     <slot-fb>
       Test content
     </slot-fb>
@@ -25,7 +25,7 @@ exports[`modus-wc-typography should render headings 1`] = `
 exports[`modus-wc-typography should render with custom props 1`] = `
 <modus-wc-typography custom-class="test-class" hierarchy="p" label="Test content" size="sm" weight="bold">
   <!---->
-  <p class="modus-wc-text-sm modus-wc-typography modus-wc-typography-weight-bold test-class">
+  <p class="modus-wc-text-sm modus-wc-typography modus-wc-typography-weight-bold moduswc:text-sm test-class">
     <slot-fb>
       Test content
     </slot-fb>
@@ -36,7 +36,7 @@ exports[`modus-wc-typography should render with custom props 1`] = `
 exports[`modus-wc-typography should render with default props 1`] = `
 <modus-wc-typography label="Test content">
   <!---->
-  <p class="modus-wc-text-md modus-wc-typography modus-wc-typography-weight-normal">
+  <p class="modus-wc-text-md modus-wc-typography modus-wc-typography-weight-normal moduswc:text-md">
     <slot-fb>
       Test content
     </slot-fb>

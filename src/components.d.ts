@@ -229,6 +229,11 @@ export namespace Components {
          */
         "leaveMenuOpen"?: boolean;
         /**
+          * Accessible name of the suggestion listbox. Host `aria-label` names the combobox, not this popup.
+          * @default 'Suggestions'
+         */
+        "listboxLabel"?: string;
+        /**
           * Maximum number of chips to display. When exceeded, shows expand/collapse button. Set to -1 to disable limit.
           * @default -1
          */
@@ -430,6 +435,14 @@ export namespace Components {
      */
     interface ModusWcButton {
         /**
+          * Maps to the inner button's aria-controls attribute.
+         */
+        "buttonAriaControls"?: string;
+        /**
+          * Maps to the inner button's aria-expanded attribute.
+         */
+        "buttonAriaExpanded"?: string;
+        /**
           * Maps to the inner button's aria-label attribute.
          */
         "buttonAriaLabel"?: string;
@@ -557,7 +570,8 @@ export namespace Components {
         "padding"?: 'compact' | 'comfortable';
     }
     /**
-     * A customizable checkbox component
+     * A customizable checkbox component.
+     * Group related checkboxes in a fieldset with a legend so the set has an accessible name.
      */
     interface ModusWcCheckbox {
         /**
@@ -1051,6 +1065,7 @@ export namespace Components {
     /**
      * File dropzone component that allows users to drag and drop files for upload.
      * The component supports a `<slot>` called 'dropzone' for adding custom content such as progress indicators or additional instructions within the dropzone area.
+     * The dropzone is a focusable control. Give it an accessible name with `instructions`, visible `dropzone` slot text, or `aria-label`. If none of those are set, the control is unnamed.
      */
     interface ModusWcFileDropzone {
         /**
@@ -1296,6 +1311,11 @@ export namespace Components {
          */
         "customClass"?: string;
         /**
+          * Whether to disable the icon
+          * @default false
+         */
+        "disableIcon"?: boolean;
+        /**
           * The Modus icon to use instead of the pre-defined icons.
           * @default ''
          */
@@ -1309,6 +1329,10 @@ export namespace Components {
           * @default ''
          */
         "message"?: string;
+        /**
+          * Id of the message element, referenced by aria-describedby on the related field.
+         */
+        "messageId"?: string;
         /**
           * The size of the feedback component.
           * @default 'md'
@@ -1426,7 +1450,7 @@ export namespace Components {
      */
     interface ModusWcLogo {
         /**
-          * The alt text for accessibility. If not provided, defaults to the logo name.
+          * The alt text for accessibility. If not provided, defaults to the logo name followed by "logo".
          */
         "alt"?: string;
         /**
@@ -1434,6 +1458,11 @@ export namespace Components {
           * @default ''
          */
         "customClass"?: string;
+        /**
+          * Indicates that the logo is decorative. When true, sets aria-hidden to hide the logo from screen readers.
+          * @default false
+         */
+        "decorative"?: boolean;
         /**
           * Show emblem version (icon only) instead of full logo
           * @default false
@@ -1463,10 +1492,24 @@ export namespace Components {
          */
         "isSubMenu"?: boolean;
         /**
+          * Id applied to the list element when `popupRole` is `listbox`.
+         */
+        "listboxId"?: string;
+        /**
+          * Sets `aria-multiselectable` when `popupRole` is `listbox`.
+          * @default false
+         */
+        "multiselectable"?: boolean;
+        /**
           * The orientation of the menu.
           * @default 'vertical'
          */
         "orientation"?: Orientation;
+        /**
+          * `menu` keeps menubar/menu semantics. `listbox` is the autocomplete popup. Host `role` is inherited, but this prop also skips menu arrow-key focus moves and `aria-orientation`, which a host role alone does not.
+          * @default 'menu'
+         */
+        "popupRole"?: 'menu' | 'listbox';
         /**
           * The selection mode of the menu.
           * @default 'single'
@@ -1515,6 +1558,10 @@ export namespace Components {
          */
         "label": string;
         /**
+          * Id of the option element when this item is inside a listbox popup.
+         */
+        "optionId"?: string;
+        /**
           * The selected state of the menu item.
          */
         "selected"?: boolean;
@@ -1545,6 +1592,20 @@ export namespace Components {
     /**
      * A customizable modal component used to display content in a dialog.
      * This component supports 'header', 'content', and 'footer' `<slot>` elements for inserting custom HTML.
+     * Open the inner dialog with `showModal()` on the element identified by `modal-id`.
+     * The browser traps focus inside the dialog and restores the element focused before
+     * `showModal()` when the dialog closes, including Escape (WCAG 2.4.3).
+     * This component leaves that behavior to the browser. If your app needs a specific
+     * return target, or the previously focused element is hidden or removed, use a
+     * `close` listener on the inner dialog to focus a logical control, for example:
+     * `dialog.addEventListener('close', () => returnTarget.focus())`.
+     * If the dialog itself is removed, restore focus as part of that removal.
+     * When `aria-label` and `aria-labelledby` are omitted, the dialog name is the header
+     * slot (WCAG 4.1.2). That reference stays on the header, so a title that appears
+     * later is included without rendering the modal again. An `aria-label` or
+     * `aria-labelledby` set on the modal is kept. Put the title in that slot. When the
+     * slot also contains an icon or extra buttons, set `aria-label` or `aria-labelledby`
+     * so the dialog name stays the title.
      */
     interface ModusWcModal {
         /**
@@ -1864,6 +1925,7 @@ export namespace Components {
     }
     /**
      * A customizable radio button component.
+     * Group related radios in a fieldset with a legend so the set has an accessible name.
      */
     interface ModusWcRadio {
         /**
@@ -2371,6 +2433,14 @@ export namespace Components {
      */
     interface ModusWcTextInput {
         /**
+          * Sets `aria-activedescendant` on the native input when provided. This, `ariaControls`, and `comboboxExpanded` change while the popup is open. `inheritAriaAttributes` copies host ARIA once in `componentWillLoad` and removes it, so these stay props. Static combobox ARIA is inherited instead.
+         */
+        "ariaActiveDescendant"?: string;
+        /**
+          * Sets `aria-controls` on the native input when provided.
+         */
+        "ariaControls"?: string;
+        /**
           * Controls automatic capitalization in inputted text.
          */
         "autoCapitalize"?: | 'off'
@@ -2398,10 +2468,18 @@ export namespace Components {
          */
         "clearAriaLabel"?: string;
         /**
+          * Sets `aria-expanded` on the native input when provided (`"true"` or `"false"`). Leave unset so non-combobox inputs do not expose the attribute. Named `comboboxExpanded` so the host does not shadow `HTMLElement.ariaExpanded`.
+         */
+        "comboboxExpanded"?: string;
+        /**
           * Custom CSS class to apply to the input.
           * @default ''
          */
         "customClass"?: string;
+        /**
+          * Ids appended to the input's aria-describedby. Use when feedback is rendered outside this component.
+         */
+        "describedBy"?: string;
         /**
           * Whether the form control is disabled.
           * @default false
@@ -2431,6 +2509,10 @@ export namespace Components {
           * @default false
          */
         "includeSearch"?: boolean;
+        /**
+          * Sets aria-invalid on the input. Error feedback overrides this with "true".
+         */
+        "inputAriaInvalid"?: string;
         /**
           * The ID of the input element.
          */
@@ -3339,7 +3421,8 @@ declare global {
         "inputFocus": FocusEvent;
     }
     /**
-     * A customizable checkbox component
+     * A customizable checkbox component.
+     * Group related checkboxes in a fieldset with a legend so the set has an accessible name.
      */
     interface HTMLModusWcCheckboxElement extends Components.ModusWcCheckbox, HTMLStencilElement {
         addEventListener<K extends keyof HTMLModusWcCheckboxElementEventMap>(type: K, listener: (this: HTMLModusWcCheckboxElement, ev: ModusWcCheckboxCustomEvent<HTMLModusWcCheckboxElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -3556,6 +3639,7 @@ declare global {
     /**
      * File dropzone component that allows users to drag and drop files for upload.
      * The component supports a `<slot>` called 'dropzone' for adding custom content such as progress indicators or additional instructions within the dropzone area.
+     * The dropzone is a focusable control. Give it an accessible name with `instructions`, visible `dropzone` slot text, or `aria-label`. If none of those are set, the control is unnamed.
      */
     interface HTMLModusWcFileDropzoneElement extends Components.ModusWcFileDropzone, HTMLStencilElement {
         addEventListener<K extends keyof HTMLModusWcFileDropzoneElementEventMap>(type: K, listener: (this: HTMLModusWcFileDropzoneElement, ev: ModusWcFileDropzoneCustomEvent<HTMLModusWcFileDropzoneElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -3751,6 +3835,20 @@ declare global {
     /**
      * A customizable modal component used to display content in a dialog.
      * This component supports 'header', 'content', and 'footer' `<slot>` elements for inserting custom HTML.
+     * Open the inner dialog with `showModal()` on the element identified by `modal-id`.
+     * The browser traps focus inside the dialog and restores the element focused before
+     * `showModal()` when the dialog closes, including Escape (WCAG 2.4.3).
+     * This component leaves that behavior to the browser. If your app needs a specific
+     * return target, or the previously focused element is hidden or removed, use a
+     * `close` listener on the inner dialog to focus a logical control, for example:
+     * `dialog.addEventListener('close', () => returnTarget.focus())`.
+     * If the dialog itself is removed, restore focus as part of that removal.
+     * When `aria-label` and `aria-labelledby` are omitted, the dialog name is the header
+     * slot (WCAG 4.1.2). That reference stays on the header, so a title that appears
+     * later is included without rendering the modal again. An `aria-label` or
+     * `aria-labelledby` set on the modal is kept. Put the title in that slot. When the
+     * slot also contains an icon or extra buttons, set `aria-label` or `aria-labelledby`
+     * so the dialog name stays the title.
      */
     interface HTMLModusWcModalElement extends Components.ModusWcModal, HTMLStencilElement {
     }
@@ -3879,6 +3977,7 @@ declare global {
     }
     /**
      * A customizable radio button component.
+     * Group related radios in a fieldset with a legend so the set has an accessible name.
      */
     interface HTMLModusWcRadioElement extends Components.ModusWcRadio, HTMLStencilElement {
         addEventListener<K extends keyof HTMLModusWcRadioElementEventMap>(type: K, listener: (this: HTMLModusWcRadioElement, ev: ModusWcRadioCustomEvent<HTMLModusWcRadioElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4575,6 +4674,11 @@ declare namespace LocalJSX {
          */
         "leaveMenuOpen"?: boolean;
         /**
+          * Accessible name of the suggestion listbox. Host `aria-label` names the combobox, not this popup.
+          * @default 'Suggestions'
+         */
+        "listboxLabel"?: string;
+        /**
           * Maximum number of chips to display. When exceeded, shows expand/collapse button. Set to -1 to disable limit.
           * @default -1
          */
@@ -4818,6 +4922,14 @@ declare namespace LocalJSX {
      */
     interface ModusWcButton {
         /**
+          * Maps to the inner button's aria-controls attribute.
+         */
+        "buttonAriaControls"?: string;
+        /**
+          * Maps to the inner button's aria-expanded attribute.
+         */
+        "buttonAriaExpanded"?: string;
+        /**
           * Maps to the inner button's aria-label attribute.
          */
         "buttonAriaLabel"?: string;
@@ -4962,7 +5074,8 @@ declare namespace LocalJSX {
         "padding"?: 'compact' | 'comfortable';
     }
     /**
-     * A customizable checkbox component
+     * A customizable checkbox component.
+     * Group related checkboxes in a fieldset with a legend so the set has an accessible name.
      */
     interface ModusWcCheckbox {
         /**
@@ -5596,6 +5709,7 @@ declare namespace LocalJSX {
     /**
      * File dropzone component that allows users to drag and drop files for upload.
      * The component supports a `<slot>` called 'dropzone' for adding custom content such as progress indicators or additional instructions within the dropzone area.
+     * The dropzone is a focusable control. Give it an accessible name with `instructions`, visible `dropzone` slot text, or `aria-label`. If none of those are set, the control is unnamed.
      */
     interface ModusWcFileDropzone {
         /**
@@ -5852,6 +5966,11 @@ declare namespace LocalJSX {
          */
         "customClass"?: string;
         /**
+          * Whether to disable the icon
+          * @default false
+         */
+        "disableIcon"?: boolean;
+        /**
           * The Modus icon to use instead of the pre-defined icons.
           * @default ''
          */
@@ -5865,6 +5984,10 @@ declare namespace LocalJSX {
           * @default ''
          */
         "message"?: string;
+        /**
+          * Id of the message element, referenced by aria-describedby on the related field.
+         */
+        "messageId"?: string;
         /**
           * The size of the feedback component.
           * @default 'md'
@@ -5982,7 +6105,7 @@ declare namespace LocalJSX {
      */
     interface ModusWcLogo {
         /**
-          * The alt text for accessibility. If not provided, defaults to the logo name.
+          * The alt text for accessibility. If not provided, defaults to the logo name followed by "logo".
          */
         "alt"?: string;
         /**
@@ -5990,6 +6113,11 @@ declare namespace LocalJSX {
           * @default ''
          */
         "customClass"?: string;
+        /**
+          * Indicates that the logo is decorative. When true, sets aria-hidden to hide the logo from screen readers.
+          * @default false
+         */
+        "decorative"?: boolean;
         /**
           * Show emblem version (icon only) instead of full logo
           * @default false
@@ -6019,6 +6147,15 @@ declare namespace LocalJSX {
          */
         "isSubMenu"?: boolean;
         /**
+          * Id applied to the list element when `popupRole` is `listbox`.
+         */
+        "listboxId"?: string;
+        /**
+          * Sets `aria-multiselectable` when `popupRole` is `listbox`.
+          * @default false
+         */
+        "multiselectable"?: boolean;
+        /**
           * Event emitted when the menu loses focus.
          */
         "onMenuFocusout"?: (event: ModusWcMenuCustomEvent<FocusEvent>) => void;
@@ -6033,6 +6170,11 @@ declare namespace LocalJSX {
           * @default 'vertical'
          */
         "orientation"?: Orientation;
+        /**
+          * `menu` keeps menubar/menu semantics. `listbox` is the autocomplete popup. Host `role` is inherited, but this prop also skips menu arrow-key focus moves and `aria-orientation`, which a host role alone does not.
+          * @default 'menu'
+         */
+        "popupRole"?: 'menu' | 'listbox';
         /**
           * The selection mode of the menu.
           * @default 'single'
@@ -6084,6 +6226,10 @@ declare namespace LocalJSX {
     selected?: boolean;
   }>) => void;
         /**
+          * Id of the option element when this item is inside a listbox popup.
+         */
+        "optionId"?: string;
+        /**
           * The selected state of the menu item.
          */
         "selected"?: boolean;
@@ -6114,6 +6260,20 @@ declare namespace LocalJSX {
     /**
      * A customizable modal component used to display content in a dialog.
      * This component supports 'header', 'content', and 'footer' `<slot>` elements for inserting custom HTML.
+     * Open the inner dialog with `showModal()` on the element identified by `modal-id`.
+     * The browser traps focus inside the dialog and restores the element focused before
+     * `showModal()` when the dialog closes, including Escape (WCAG 2.4.3).
+     * This component leaves that behavior to the browser. If your app needs a specific
+     * return target, or the previously focused element is hidden or removed, use a
+     * `close` listener on the inner dialog to focus a logical control, for example:
+     * `dialog.addEventListener('close', () => returnTarget.focus())`.
+     * If the dialog itself is removed, restore focus as part of that removal.
+     * When `aria-label` and `aria-labelledby` are omitted, the dialog name is the header
+     * slot (WCAG 4.1.2). That reference stays on the header, so a title that appears
+     * later is included without rendering the modal again. An `aria-label` or
+     * `aria-labelledby` set on the modal is kept. Put the title in that slot. When the
+     * slot also contains an icon or extra buttons, set `aria-label` or `aria-labelledby`
+     * so the dialog name stays the title.
      */
     interface ModusWcModal {
         /**
@@ -6517,6 +6677,7 @@ declare namespace LocalJSX {
     }
     /**
      * A customizable radio button component.
+     * Group related radios in a fieldset with a legend so the set has an accessible name.
      */
     interface ModusWcRadio {
         /**
@@ -7125,6 +7286,14 @@ declare namespace LocalJSX {
      */
     interface ModusWcTextInput {
         /**
+          * Sets `aria-activedescendant` on the native input when provided. This, `ariaControls`, and `comboboxExpanded` change while the popup is open. `inheritAriaAttributes` copies host ARIA once in `componentWillLoad` and removes it, so these stay props. Static combobox ARIA is inherited instead.
+         */
+        "ariaActiveDescendant"?: string;
+        /**
+          * Sets `aria-controls` on the native input when provided.
+         */
+        "ariaControls"?: string;
+        /**
           * Controls automatic capitalization in inputted text.
          */
         "autoCapitalize"?: | 'off'
@@ -7152,10 +7321,18 @@ declare namespace LocalJSX {
          */
         "clearAriaLabel"?: string;
         /**
+          * Sets `aria-expanded` on the native input when provided (`"true"` or `"false"`). Leave unset so non-combobox inputs do not expose the attribute. Named `comboboxExpanded` so the host does not shadow `HTMLElement.ariaExpanded`.
+         */
+        "comboboxExpanded"?: string;
+        /**
           * Custom CSS class to apply to the input.
           * @default ''
          */
         "customClass"?: string;
+        /**
+          * Ids appended to the input's aria-describedby. Use when feedback is rendered outside this component.
+         */
+        "describedBy"?: string;
         /**
           * Whether the form control is disabled.
           * @default false
@@ -7185,6 +7362,10 @@ declare namespace LocalJSX {
           * @default false
          */
         "includeSearch"?: boolean;
+        /**
+          * Sets aria-invalid on the input. Error feedback overrides this with "true".
+         */
+        "inputAriaInvalid"?: string;
         /**
           * The ID of the input element.
          */
@@ -7874,7 +8055,8 @@ declare module "@stencil/core" {
              */
             "modus-wc-card": LocalJSX.ModusWcCard & JSXBase.HTMLAttributes<HTMLModusWcCardElement>;
             /**
-             * A customizable checkbox component
+             * A customizable checkbox component.
+             * Group related checkboxes in a fieldset with a legend so the set has an accessible name.
              */
             "modus-wc-checkbox": LocalJSX.ModusWcCheckbox & JSXBase.HTMLAttributes<HTMLModusWcCheckboxElement>;
             /**
@@ -7921,6 +8103,7 @@ declare module "@stencil/core" {
             /**
              * File dropzone component that allows users to drag and drop files for upload.
              * The component supports a `<slot>` called 'dropzone' for adding custom content such as progress indicators or additional instructions within the dropzone area.
+             * The dropzone is a focusable control. Give it an accessible name with `instructions`, visible `dropzone` slot text, or `aria-label`. If none of those are set, the control is unnamed.
              */
             "modus-wc-file-dropzone": LocalJSX.ModusWcFileDropzone & JSXBase.HTMLAttributes<HTMLModusWcFileDropzoneElement>;
             /**
@@ -7989,6 +8172,20 @@ declare module "@stencil/core" {
             /**
              * A customizable modal component used to display content in a dialog.
              * This component supports 'header', 'content', and 'footer' `<slot>` elements for inserting custom HTML.
+             * Open the inner dialog with `showModal()` on the element identified by `modal-id`.
+             * The browser traps focus inside the dialog and restores the element focused before
+             * `showModal()` when the dialog closes, including Escape (WCAG 2.4.3).
+             * This component leaves that behavior to the browser. If your app needs a specific
+             * return target, or the previously focused element is hidden or removed, use a
+             * `close` listener on the inner dialog to focus a logical control, for example:
+             * `dialog.addEventListener('close', () => returnTarget.focus())`.
+             * If the dialog itself is removed, restore focus as part of that removal.
+             * When `aria-label` and `aria-labelledby` are omitted, the dialog name is the header
+             * slot (WCAG 4.1.2). That reference stays on the header, so a title that appears
+             * later is included without rendering the modal again. An `aria-label` or
+             * `aria-labelledby` set on the modal is kept. Put the title in that slot. When the
+             * slot also contains an icon or extra buttons, set `aria-label` or `aria-labelledby`
+             * so the dialog name stays the title.
              */
             "modus-wc-modal": LocalJSX.ModusWcModal & JSXBase.HTMLAttributes<HTMLModusWcModalElement>;
             /**
@@ -8016,6 +8213,7 @@ declare module "@stencil/core" {
             "modus-wc-progress": LocalJSX.ModusWcProgress & JSXBase.HTMLAttributes<HTMLModusWcProgressElement>;
             /**
              * A customizable radio button component.
+             * Group related radios in a fieldset with a legend so the set has an accessible name.
              */
             "modus-wc-radio": LocalJSX.ModusWcRadio & JSXBase.HTMLAttributes<HTMLModusWcRadioElement>;
             /**

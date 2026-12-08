@@ -1,6 +1,11 @@
 import { newSpecPage } from '@stencil/core/testing';
 import { ModusWcRating } from './modus-wc-rating';
 
+type RatingHost = HTMLElement & {
+  value?: number;
+  disabled?: boolean;
+};
+
 describe('modus-wc-rating', () => {
   // Basic rendering tests
   it('should render with default props', async () => {
@@ -96,8 +101,7 @@ describe('modus-wc-rating', () => {
       ></modus-wc-rating>`,
     });
 
-    // eslint-disable-next-line no-undef
-    const rating = page.root as HTMLModusWcRatingElement;
+    const rating = page.root as RatingHost;
     const ratingChangeSpy = jest.fn();
     rating.addEventListener('ratingChange', ratingChangeSpy);
 
@@ -131,8 +135,7 @@ describe('modus-wc-rating', () => {
     zeroRatingItem.dispatchEvent(new Event('change', { bubbles: true }));
     await page.waitForChanges();
 
-    // eslint-disable-next-line no-undef
-    const rating = page.root as HTMLModusWcRatingElement;
+    const rating = page.root as RatingHost;
     expect(rating.value).toBe(0);
   });
 });

@@ -256,7 +256,7 @@ export class ModusWcHelpMenu {
     const target = event.target as Element | null;
     if (!target || typeof target.closest !== 'function') return null;
 
-    const item = target.closest('modus-wc-menu-item');
+    const item = target.closest('modus-wc-menu-item') as HTMLElement | null;
     if (!item || !this.el.contains(item)) return null;
 
     const index = this.buildIndex();
@@ -303,17 +303,19 @@ export class ModusWcHelpMenu {
 
   private buildIndex(): MenuIndex {
     const index: MenuIndex = { root: [], byPanel: new Map() };
-    this.el.querySelectorAll('modus-wc-menu-item').forEach((item) => {
-      if (item.classList.contains('modus-wc-help-menu-back')) return;
-      const panel = this.owningPanel(item);
-      if (!panel) {
-        index.root.push(item);
-        return;
-      }
-      const items = index.byPanel.get(panel);
-      if (items) items.push(item);
-      else index.byPanel.set(panel, [item]);
-    });
+    this.el
+      .querySelectorAll<HTMLElement>('modus-wc-menu-item')
+      .forEach((item) => {
+        if (item.classList.contains('modus-wc-help-menu-back')) return;
+        const panel = this.owningPanel(item);
+        if (!panel) {
+          index.root.push(item);
+          return;
+        }
+        const items = index.byPanel.get(panel);
+        if (items) items.push(item);
+        else index.byPanel.set(panel, [item]);
+      });
     return index;
   }
 

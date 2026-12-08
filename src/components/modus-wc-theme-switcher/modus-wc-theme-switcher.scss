@@ -47,10 +47,10 @@ modus-wc-theme-switcher {
       pointer-events: none;
       position: absolute;
       top: var(--modus-wc-toggle-padding);
-      translate: var(--handleoffsetcalculator) 0;
       transition:
         translate 0.2s ease,
         background-color 0.15s ease;
+      translate: var(--handleoffsetcalculator) 0;
       width: calc(
         100% - var(--handleoffset) - var(--modus-wc-toggle-padding) * 2
       );
@@ -70,8 +70,8 @@ modus-wc-theme-switcher {
   .modus-wc-theme-switcher-icon {
     grid-row: 1;
     height: 0.875rem;
-    pointer-events: none;
     place-self: center;
+    pointer-events: none;
     width: 0.875rem;
     z-index: 1;
   }
@@ -126,8 +126,7 @@ modus-wc-theme-switcher {
     stroke: var(--modus-wc-color-gray-10);
   }
 
-  .modus-wc-theme-switcher-toggle:checked
-    ~ .modus-wc-theme-switcher-icon-moon {
+  .modus-wc-theme-switcher-toggle:checked ~ .modus-wc-theme-switcher-icon-moon {
     fill: var(--modus-wc-color-gray-9);
     stroke: var(--modus-wc-color-white);
   }

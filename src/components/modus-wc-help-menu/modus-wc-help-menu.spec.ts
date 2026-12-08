@@ -246,7 +246,9 @@ describe('modus-wc-help-menu', () => {
       components,
       html: `<modus-wc-menu size="sm">${markup}</modus-wc-menu>`,
     });
-    const helpHost = page.root!.querySelector('modus-wc-help-menu')!;
+    const helpHost = page.root!.querySelector(
+      'modus-wc-help-menu'
+    )! as HTMLElement;
     rowButton(itemByLabel(helpHost, 'Help')).click();
     await page.waitForChanges();
 

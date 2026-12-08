@@ -10,6 +10,12 @@ import {
   ModusSize,
 } from '../types';
 
+type AutocompleteStoryHost = HTMLElement & {
+  items?: IAutocompleteItem[];
+  value?: string;
+  showSpinner?: boolean;
+};
+
 // Updated items array includes an optional "focused" property.
 const items: IAutocompleteItem[] = [
   {
@@ -2111,7 +2117,7 @@ export const DynamicOptions: Story = {
 
       const autocomplete = (e.target as HTMLInputElement).closest(
         'modus-wc-autocomplete'
-      );
+      ) as AutocompleteStoryHost | null;
 
       if (autocomplete) {
         const input = e.detail.target as HTMLInputElement;
@@ -2140,7 +2146,7 @@ export const DynamicOptions: Story = {
     const handleItemSelect = (e: CustomEvent<IAutocompleteItem>) => {
       const autocomplete = (e.target as HTMLInputElement).closest(
         'modus-wc-autocomplete'
-      );
+      ) as AutocompleteStoryHost | null;
 
       if (autocomplete) {
         const label = e.detail.label;

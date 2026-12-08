@@ -109,14 +109,12 @@ modus-wc-table .modus-wc-overflow-x-auto {
 
   th {
     background-color: var(--modus-wc-color-base-100) !important;
-    border: var(--modus-wc-border-width-xs) solid
-      var(--modus-wc-color-base-200) !important;
+    border: var(--modus-wc-border-width-xs) solid var(--modus-wc-color-base-200) !important;
     color: var(--modus-wc-color-base-content-low-contrast) !important;
   }
 
   td {
-    border: var(--modus-wc-border-width-xs) solid
-      var(--modus-wc-color-base-200) !important;
+    border: var(--modus-wc-border-width-xs) solid var(--modus-wc-color-base-200) !important;
   }
 
   .modus-wc-table.modus-wc-table-hover tbody tr:hover {

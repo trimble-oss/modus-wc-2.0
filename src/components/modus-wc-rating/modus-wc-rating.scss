@@ -27,14 +27,13 @@ modus-wc-rating.modus-wc-rating-container {
       --modus-wc-rating-item-size: 1.75rem;
     }
 
-    &.modus-wc-rating-half
-      .modus-wc-rating-item:not(.modus-wc-rating-hidden) {
+    &.modus-wc-rating-half .modus-wc-rating-item:not(.modus-wc-rating-hidden) {
       width: calc(var(--modus-wc-rating-item-size, 1.5rem) * 0.5);
     }
 
     .modus-wc-rating-hidden {
       border: 0;
-      clip: rect(0, 0, 0, 0);
+      clip-path: inset(50%);
       height: 1px;
       margin: -1px;
       opacity: 0;

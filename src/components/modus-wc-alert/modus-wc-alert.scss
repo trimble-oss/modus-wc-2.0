@@ -14,10 +14,7 @@ modus-wc-alert .modus-wc-alert {
   backdrop-filter: blur(var(--modus-wc-spacing-lg));
   background-color: var(--modus-wc-color-base-page);
   border-color: var(--modus-wc-color-base-200);
-  border-radius: var(
-    --alert-border-radius,
-    var(--modus-wc-border-radius-md)
-  );
+  border-radius: var(--alert-border-radius, var(--modus-wc-border-radius-md));
   border-style: solid;
   border-width: var(--alert-border-width, var(--modus-wc-border-width-xs));
   border-left-width: var(--alert-border-left-width, 0.5rem);

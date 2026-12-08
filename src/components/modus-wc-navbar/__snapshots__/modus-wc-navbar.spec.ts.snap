@@ -5,13 +5,13 @@ exports[`modus-wc-navbar should render with custom props and slots 1`] = `
   <!---->
   <modus-wc-toolbar>
     <!---->
-    <div class="modus-wc-navbar">
-      <div class="modus-wc-navbar-start">
+    <div class="modus-wc-navbar moduswc:navbar">
+      <div class="modus-wc-navbar-start moduswc:navbar-start">
         <div slot="start">
           <modus-wc-button aria-label="Trimble logo">
             <!---->
             <button aria-label="Trimble logo" class="logo modus-wc-btn modus-wc-btn-borderless modus-wc-btn-primary modus-wc-btn-sm moduswc:btn moduswc:btn-primary moduswc:btn-sm" tabindex="0" type="button">
-              <modus-wc-logo name="trimble"></modus-wc-logo>
+              <modus-wc-logo decorative="" name="trimble"></modus-wc-logo>
             </button>
           </modus-wc-button>
           <div slot="start">
@@ -19,14 +19,14 @@ exports[`modus-wc-navbar should render with custom props and slots 1`] = `
           </div>
         </div>
       </div>
-      <div class="modus-wc-navbar-center">
+      <div class="modus-wc-navbar-center moduswc:navbar-center">
         <div slot="center">
           <div slot="center">
             Center
           </div>
         </div>
       </div>
-      <div class="modus-wc-navbar-end">
+      <div class="modus-wc-navbar-end moduswc:navbar-end">
         <div slot="end">
           <div slot="end">
             End
@@ -37,7 +37,7 @@ exports[`modus-wc-navbar should render with custom props and slots 1`] = `
               <modus-wc-avatar alt="" size="sm"></modus-wc-avatar>
             </button>
           </modus-wc-button>
-          <div class="hidden user">
+          <div class="hidden moduswc:hidden user">
             <modus-wc-card>
               <div slot="header">
                 <modus-wc-avatar alt=""></modus-wc-avatar>
@@ -74,21 +74,21 @@ exports[`modus-wc-navbar should render with no props 1`] = `
   <!---->
   <modus-wc-toolbar>
     <!---->
-    <div class="modus-wc-navbar">
-      <div class="modus-wc-navbar-start">
+    <div class="modus-wc-navbar moduswc:navbar">
+      <div class="modus-wc-navbar-start moduswc:navbar-start">
         <div slot="start">
           <modus-wc-button aria-label="Trimble logo">
             <!---->
             <button aria-label="Trimble logo" class="logo modus-wc-btn modus-wc-btn-borderless modus-wc-btn-primary modus-wc-btn-sm moduswc:btn moduswc:btn-primary moduswc:btn-sm" tabindex="0" type="button">
-              <modus-wc-logo name="trimble"></modus-wc-logo>
+              <modus-wc-logo decorative="" name="trimble"></modus-wc-logo>
             </button>
           </modus-wc-button>
         </div>
       </div>
-      <div class="modus-wc-navbar-center">
+      <div class="modus-wc-navbar-center moduswc:navbar-center">
         <div slot="center"></div>
       </div>
-      <div class="modus-wc-navbar-end">
+      <div class="modus-wc-navbar-end moduswc:navbar-end">
         <div slot="end">
           <modus-wc-button aria-label="User profile">
             <!---->
@@ -96,7 +96,7 @@ exports[`modus-wc-navbar should render with no props 1`] = `
               <modus-wc-avatar alt="" size="sm"></modus-wc-avatar>
             </button>
           </modus-wc-button>
-          <div class="hidden user">
+          <div class="hidden moduswc:hidden user">
             <modus-wc-card>
               <div slot="header">
                 <modus-wc-avatar alt=""></modus-wc-avatar>

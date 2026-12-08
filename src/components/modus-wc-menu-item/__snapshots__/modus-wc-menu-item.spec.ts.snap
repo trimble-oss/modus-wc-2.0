@@ -23,7 +23,7 @@ exports[`modus-wc-menu-item should render with a start-icon slot 1`] = `
   <li class="modus-wc-menu-item modus-wc-menu-item-md" role="menuitem" tabindex="0">
     <button tabindex="-1" type="button">
       <div class="modus-wc-menu-item-content">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center" name="check" slot="start-icon">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center" name="check" slot="start-icon">
           <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
             check
           </i>

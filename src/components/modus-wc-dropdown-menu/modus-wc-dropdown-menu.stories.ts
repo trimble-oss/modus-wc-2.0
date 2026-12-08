@@ -109,7 +109,7 @@ const Template: Story = {
       const dropdownMenu = event.target as HTMLElement;
       const dropdownMenuElement = dropdownMenu.closest(
         'modus-wc-dropdown-menu'
-      );
+      ) as (HTMLElement & { menuVisible?: boolean }) | null;
       if (dropdownMenuElement) {
         dropdownMenuElement.menuVisible = false;
       }
