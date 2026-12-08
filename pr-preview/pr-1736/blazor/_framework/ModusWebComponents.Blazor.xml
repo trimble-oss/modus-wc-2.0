@@ -2961,7 +2961,7 @@
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcSideNavigation.TargetContent">
             <summary>
-            (optional) Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode.
+            Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode.
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcSideNavigation.ChildContent">
