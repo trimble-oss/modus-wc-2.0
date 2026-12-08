@@ -511,6 +511,8 @@ export const ShadowDomParent: Story = {
           }
 
           if (!el.hasChildNodes()) {
+            // The sheet is a dialog and reads its accessible name once, on load.
+            el.setAttribute('aria-label', 'Bottom sheet');
             el.innerHTML = `
               <div slot="content">
                 <modus-wc-typography

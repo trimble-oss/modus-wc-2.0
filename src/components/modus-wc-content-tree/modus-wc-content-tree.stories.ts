@@ -1158,70 +1158,113 @@ export const LazyLoading: Story = {
 export const ShadowDomParent: Story = {
   render: (args) => {
     if (!customElements.get('content-tree-shadow-host')) {
-      const treeState = new WeakMap<
-        HTMLElement,
-        { expandedNodeIds: string[]; selectedNodeId: string }
-      >();
+      interface ShadowTreeState {
+        checkedNodeIds: string[];
+        expandedNodeIds: string[];
+        nodes: ITreeNode[];
+        selectedNodeId: string;
+      }
+
+      const treeState = new WeakMap<HTMLElement, ShadowTreeState>();
+
+      const sync = (treeEl: ContentTreeElement, state: ShadowTreeState) => {
+        treeEl.nodes = state.nodes;
+        treeEl.selectedNodeId = state.selectedNodeId;
+        syncExpandedNodeIds(treeEl, state.expandedNodeIds);
+        treeEl.checkedNodeIds = [...state.checkedNodeIds];
+      };
+
+      // Runs once per tree: the tree is controlled, so every event updates the
+      // story state and writes it back.
+      const initTree = (treeEl: ContentTreeElement): ShadowTreeState => {
+        const state: ShadowTreeState = {
+          checkedNodeIds: [],
+          expandedNodeIds: ['1'],
+          // A private copy so deletes and moves never mutate the shared sampleNodes.
+          nodes: structuredClone(sampleNodes),
+          selectedNodeId: '1-1',
+        };
+        treeState.set(treeEl, state);
+
+        // The tree reads its accessible name once, on load.
+        treeEl.setAttribute('aria-label', 'Content tree');
+
+        const on = <T>(name: string, update: (detail: T) => void) => {
+          treeEl.addEventListener(
+            name,
+            withStoryAction(name, (e: CustomEvent<T>) => {
+              update(e.detail);
+              sync(treeEl, state);
+            }) as EventListener
+          );
+        };
+
+        on<{ id: string }>('nodeSelect', ({ id }) => {
+          state.selectedNodeId = id;
+        });
+        on<{ id: string; expanded: boolean }>(
+          'nodeExpandChange',
+          ({ expanded, id }) => {
+            state.expandedNodeIds = expanded
+              ? [...new Set([...state.expandedNodeIds, id])]
+              : state.expandedNodeIds.filter((nodeId) => nodeId !== id);
+          }
+        );
+        on<{ id: string; checked: boolean }>(
+          'nodeCheckChange',
+          ({ checked, id }) => {
+            state.checkedNodeIds = setNodeChecked(
+              state.nodes,
+              state.checkedNodeIds,
+              id,
+              checked
+            );
+          }
+        );
+        on<{ expanded: boolean }>('expandAllChange', ({ expanded }) => {
+          state.expandedNodeIds = expanded
+            ? getExpandableNodeIds(state.nodes)
+            : [];
+        });
+        on<{ ids: string[] }>('nodesDelete', ({ ids }) => {
+          state.nodes = deleteNodes(state.nodes, ids);
+          state.checkedNodeIds = state.checkedNodeIds.filter(
+            (id) => !!findNode(state.nodes, id)
+          );
+        });
+        on<{
+          id: string;
+          targetId: string;
+          position: 'before' | 'after' | 'inside';
+        }>('nodeMove', ({ id, position, targetId }) => {
+          state.nodes = moveNodeRelative(state.nodes, id, targetId, position);
+          if (
+            position === 'inside' &&
+            !state.expandedNodeIds.includes(targetId)
+          ) {
+            state.expandedNodeIds = [...state.expandedNodeIds, targetId];
+          }
+        });
+
+        return state;
+      };
 
       const ContentTreeShadowHost = createShadowHostClass<ContentTreeArgs>({
         componentTag: 'modus-wc-content-tree',
         propsMapper: (v: ContentTreeArgs, el: HTMLElement) => {
           const treeEl = el as ContentTreeElement & {
-            ariaLabel: string;
             bordered: boolean;
             customClass: string;
             selectionMode: string;
             size: string;
           };
-          treeEl.ariaLabel = 'Content tree';
           treeEl.bordered = Boolean(v.bordered);
           treeEl.customClass = v['custom-class'] || '';
           treeEl.selectionMode = v['selection-mode'] || 'single';
           treeEl.size = v.size || 'md';
+          applyControlArgs(treeEl, v);
 
-          if (!treeState.has(el)) {
-            const state = {
-              expandedNodeIds: ['1'],
-              selectedNodeId: '1-1',
-            };
-            treeState.set(el, state);
-
-            const sync = () => {
-              treeEl.nodes = sampleNodes;
-              treeEl.selectedNodeId = state.selectedNodeId;
-              syncExpandedNodeIds(treeEl, state.expandedNodeIds);
-            };
-
-            el.addEventListener(
-              'nodeSelect',
-              withStoryAction(
-                'nodeSelect',
-                (e: CustomEvent<{ id: string }>) => {
-                  state.selectedNodeId = e.detail.id;
-                  sync();
-                }
-              ) as EventListener
-            );
-            el.addEventListener(
-              'nodeExpandChange',
-              withStoryAction(
-                'nodeExpandChange',
-                (e: CustomEvent<{ id: string; expanded: boolean }>) => {
-                  const { expanded, id } = e.detail;
-                  state.expandedNodeIds = expanded
-                    ? [...state.expandedNodeIds, id]
-                    : state.expandedNodeIds.filter((nodeId) => nodeId !== id);
-                  sync();
-                }
-              ) as EventListener
-            );
-          }
-
-          const state = treeState.get(el);
-          if (!state) return;
-          treeEl.nodes = sampleNodes;
-          treeEl.selectedNodeId = state.selectedNodeId;
-          syncExpandedNodeIds(treeEl, state.expandedNodeIds);
+          sync(treeEl, treeState.get(el) ?? initTree(treeEl));
         },
       });
       customElements.define('content-tree-shadow-host', ContentTreeShadowHost);
