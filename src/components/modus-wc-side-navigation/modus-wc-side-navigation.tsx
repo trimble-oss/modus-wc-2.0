@@ -26,6 +26,8 @@ export class ModusWcSideNavigation {
   private inheritedAttributes: Attributes = {};
   private minWidth = '4rem';
   private navRef?: HTMLElement;
+  private targetContentEl?: HTMLElement;
+  private previousMarginLeft?: string;
 
   /** Reference to the host element */
   @Element() el!: HTMLElement;
@@ -45,7 +47,7 @@ export class ModusWcSideNavigation {
   /** Mode to make side navigation either overlay or push the content for the selector specified in targetContent */
   @Prop() mode: 'overlay' | 'push' = 'overlay';
 
-  /** (optional) Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode. */
+  /** Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode. */
   @Prop() targetContent: string = '';
 
   /** Event emitted when the expanded state changes (expanded/collapsed). */
@@ -107,15 +109,36 @@ export class ModusWcSideNavigation {
     }
   };
 
+  private clearTargetContentMargin() {
+    if (!this.targetContentEl) return;
+
+    this.targetContentEl.style.marginLeft = this.previousMarginLeft ?? '';
+    this.targetContentEl = undefined;
+    this.previousMarginLeft = undefined;
+  }
+
   private setTargetContentMargin(isExpanded, mode, target) {
+    if (typeof target !== 'string' || target.trim() === '') {
+      this.clearTargetContentMargin();
+      return;
+    }
+
     const root = this.el.getRootNode() as ShadowRoot | Document;
     const content =
       (root instanceof ShadowRoot ? root : document).querySelector(target) ??
       document.querySelector(target);
-    if (content && 'style' in content) {
-      (content as HTMLElement).style.marginLeft =
-        isExpanded && mode === 'push' ? this.maxWidth : this.minWidth;
+    if (!(content && 'style' in content)) return;
+
+    const element = content as HTMLElement;
+    if (this.targetContentEl && this.targetContentEl !== element) {
+      this.clearTargetContentMargin();
     }
+    if (this.targetContentEl !== element) {
+      this.previousMarginLeft = element.style.marginLeft;
+      this.targetContentEl = element;
+    }
+    element.style.marginLeft =
+      isExpanded && mode === 'push' ? this.maxWidth : this.minWidth;
   }
 
   render() {
