@@ -13,18 +13,11 @@ interface StepperArgs {
 }
 
 interface IStepperItem {
-  color?:
-    | 'primary'
-    | 'secondary'
-    | 'accent'
-    | 'info'
-    | 'success'
-    | 'warning'
-    | 'error'
-    | 'neutral';
+  connector?: boolean;
   content?: string;
   customClass?: string;
   label?: string;
+  state?: 'completed' | 'active' | 'pending';
   subLabel?: string;
 }
 
@@ -34,10 +27,10 @@ const meta: Meta<StepperArgs> = {
   args: {
     interactive: false,
     steps: [
-      { label: 'Scale', color: 'primary' },
-      { label: 'Belong', color: 'primary' },
-      { label: 'Grow', color: 'warning' },
-      { label: 'Innovate', content: '🚀' },
+      { label: 'Scale', state: 'completed' },
+      { label: 'Belong', state: 'active' },
+      { label: 'Grow', state: 'pending' },
+      { label: 'Innovate', content: '🚀', connector: false },
     ],
   },
   decorators: [withActions],
@@ -59,7 +52,8 @@ const meta: Meta<StepperArgs> = {
           detail: `
             Interface: IStepperItem
             Properties:
-            - color ('primary' | 'secondary' | 'accent' | 'info' | 'success' | 'warning' | 'error' | 'neutral', optional): The color theme of the step
+            - connector (boolean, optional): Draws the line after this step. Defaults to true.
+            - state ('completed' | 'active' | 'pending', optional): Step progress. Defaults to pending.
             - content (string, optional): Custom content to display in the step indicator
             - customClass (string, optional): Custom CSS class to apply to the step
             - label (string, optional): Text label for the step
@@ -94,9 +88,9 @@ const Template: Story = {
 <script>
 // Adding this block to show how to set stepper steps via JS.    
 // const steps = [
-//   { label: 'Scale', color: 'primary' },
-//   { label: 'Belong', color: 'primary' },
-//   { label: 'Grow', color: 'warning' },
+//   { label: 'Scale', state: 'completed' },
+//   { label: 'Belong', state: 'active' },
+//   { label: 'Grow', state: 'pending' },
 //   { label: 'Innovate', content: '🚀' }
 //   ];      
 // const stepper = document.querySelector('modus-wc-stepper');  
@@ -112,9 +106,9 @@ export const WithSubLabels: Story = {
   ...Template,
   args: {
     steps: [
-      { label: 'Scale', subLabel: 'Team details', color: 'primary' },
-      { label: 'Belong', subLabel: 'Invite team members', color: 'primary' },
-      { label: 'Grow', subLabel: 'Review progress', color: 'warning' },
+      { label: 'Scale', subLabel: 'Team details', state: 'completed' },
+      { label: 'Belong', subLabel: 'Invite team members', state: 'active' },
+      { label: 'Grow', subLabel: 'Review progress', state: 'pending' },
       { label: 'Innovate', subLabel: 'Share results', content: '🚀' },
     ],
   },
@@ -144,7 +138,11 @@ export const Interactive: Story = {
 
   const getSteps = (selectedIndex) =>
     steps.map((step, index) =>
-      index <= selectedIndex ? { ...step, color: 'primary' } : { ...step }
+      index < selectedIndex
+        ? { ...step, state: 'completed' }
+        : index === selectedIndex
+          ? { ...step, state: 'active' }
+          : { ...step, state: 'pending' }
     );
 
   const stepper = document.getElementById('interactive-stepper');
@@ -170,7 +168,11 @@ export const Interactive: Story = {
 
     const getInteractiveSteps = (activeIndex: number): IStepperItem[] =>
       interactiveSteps.map((step, index) =>
-        index <= activeIndex ? { ...step, color: 'primary' } : { ...step }
+        index < activeIndex
+          ? { ...step, state: 'completed' }
+          : index === activeIndex
+            ? { ...step, state: 'active' }
+            : { ...step, state: 'pending' }
       );
 
     const handleInteractiveStepClick = (

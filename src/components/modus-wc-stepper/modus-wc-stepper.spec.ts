@@ -7,9 +7,9 @@ type IPrivateStepperMethods = {
 
 describe('modus-wc-stepper', () => {
   const defaultSteps: IStepperItem[] = [
-    { label: 'Scale', subLabel: 'Confirm details', color: 'primary' },
-    { label: 'Belong', color: 'primary', customClass: 'custom-class' },
-    { label: 'Grow', color: 'warning' },
+    { label: 'Scale', subLabel: 'Confirm details', state: 'completed' },
+    { label: 'Belong', state: 'active', customClass: 'custom-class' },
+    { label: 'Grow', state: 'pending' },
     { label: 'Innovate', content: '🚀' },
   ];
   it('should render with default props', async () => {
@@ -166,6 +166,25 @@ describe('modus-wc-stepper', () => {
     const stepsWithoutSublabel =
       page.root!.querySelectorAll('li.modus-wc-step')[1];
     expect(stepsWithoutSublabel.textContent?.trim()).toBe('Belong');
+  });
+
+  it('should hide the connector after a step when connector is false', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcStepper],
+      html: '<modus-wc-stepper></modus-wc-stepper>',
+    });
+
+    const component = page.rootInstance as ModusWcStepper;
+    component.steps = [
+      { label: 'Scale', state: 'completed' },
+      { label: 'Belong', state: 'active', connector: false },
+    ];
+
+    await page.waitForChanges();
+
+    const steps = page.root!.querySelectorAll('li.modus-wc-step');
+    expect(steps[0]).not.toHaveClass('modus-wc-step-no-connector');
+    expect(steps[1]).toHaveClass('modus-wc-step-no-connector');
   });
 
   it('should include the sublabel in the interactive step aria-label', async () => {

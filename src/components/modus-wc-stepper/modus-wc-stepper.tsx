@@ -13,22 +13,16 @@ import { Orientation } from '../types';
 import { Attributes, inheritAriaAttributes } from '../utils';
 
 export interface IStepperItem {
-  /** The color theme of the step */
-  color?:
-    | 'primary'
-    | 'secondary'
-    | 'accent'
-    | 'info'
-    | 'success'
-    | 'warning'
-    | 'error'
-    | 'neutral';
+  /** When false, hides the connector drawn after this step. Shown by default. */
+  connector?: boolean;
   /** Custom content to display in the step indicator */
   content?: string;
   /** Custom CSS class to apply to the step */
   customClass?: string;
   /** Text label for the step */
   label?: string;
+  /** Step progress. Defaults to pending. */
+  state?: 'completed' | 'active' | 'pending';
   /** Secondary text rendered beneath the step label */
   subLabel?: string;
 }
@@ -100,7 +94,8 @@ export class ModusWcStepper {
     const classList = ['modus-wc-step'];
 
     // The order CSS classes are added matters to CSS specificity
-    if (step.color) classList.push(`modus-wc-step-${step.color}`);
+    classList.push(`modus-wc-step-${step.state ?? 'pending'}`);
+    if (step.connector === false) classList.push('modus-wc-step-no-connector');
     if (step.customClass) classList.push(step.customClass);
 
     return classList.join(' ');
@@ -126,7 +121,11 @@ export class ModusWcStepper {
               <li
                 class={this.getClassesForStep(step)}
                 key={index}
-                data-content={step.content}
+                data-content={
+                  step.state === 'completed' && !step.content
+                    ? '✓'
+                    : step.content
+                }
               >
                 {isInteractive && (
                   <button
