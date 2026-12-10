@@ -187,6 +187,73 @@ describe('modus-wc-stepper', () => {
     expect(steps[1]).toHaveClass('modus-wc-step-no-connector');
   });
 
+  it('should set aria-current on the active step when not interactive', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcStepper],
+      html: '<modus-wc-stepper></modus-wc-stepper>',
+    });
+
+    const component = page.rootInstance as ModusWcStepper;
+    component.steps = defaultSteps;
+
+    await page.waitForChanges();
+
+    const steps = page.root!.querySelectorAll('li.modus-wc-step');
+    expect(steps[0].hasAttribute('aria-current')).toBe(false);
+    expect(steps[1].getAttribute('aria-current')).toBe('step');
+    expect(steps[2].hasAttribute('aria-current')).toBe(false);
+  });
+
+  it('should set aria-current on the active step button when interactive', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcStepper],
+      html: '<modus-wc-stepper interactive></modus-wc-stepper>',
+    });
+
+    const component = page.rootInstance as ModusWcStepper;
+    component.steps = defaultSteps;
+
+    await page.waitForChanges();
+
+    const steps = page.root!.querySelectorAll('li.modus-wc-step');
+    const buttons = page.root!.querySelectorAll(
+      'button.modus-wc-stepper-step-button'
+    );
+
+    expect(steps[1].hasAttribute('aria-current')).toBe(false);
+    expect(buttons[0].hasAttribute('aria-current')).toBe(false);
+    expect(buttons[1].getAttribute('aria-current')).toBe('step');
+  });
+
+  it('should render a check icon when a completed step has no content', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcStepper],
+      html: '<modus-wc-stepper></modus-wc-stepper>',
+    });
+
+    const component = page.rootInstance as ModusWcStepper;
+    component.steps = [
+      { label: 'Scale', state: 'completed' },
+      { label: 'Belong', state: 'completed', content: 'A' },
+      { label: 'Grow', state: 'active' },
+    ];
+
+    await page.waitForChanges();
+
+    const steps = page.root!.querySelectorAll('li.modus-wc-step');
+    const icon = steps[0].querySelector('modus-wc-icon');
+
+    expect(icon?.getAttribute('name')).toBe('check');
+    expect(steps[0].getAttribute('data-content')).toBe('');
+
+    // Custom content replaces the check
+    expect(steps[1].querySelector('modus-wc-icon')).toBeNull();
+    expect(steps[1].getAttribute('data-content')).toBe('A');
+
+    expect(steps[2].querySelector('modus-wc-icon')).toBeNull();
+    expect(steps[2].hasAttribute('data-content')).toBe(false);
+  });
+
   it('should include the sublabel in the interactive step aria-label', async () => {
     const steps: IStepperItem[] = [
       { label: 'Scale', subLabel: 'Confirm details' },

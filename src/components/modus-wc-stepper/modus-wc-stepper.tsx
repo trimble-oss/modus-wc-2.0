@@ -116,21 +116,31 @@ export class ModusWcStepper {
         <ul class={this.getClasses()} {...this.inheritedAttributes}>
           {this.steps.map((step, index) => {
             const stepLabel = this.getStepLabel(step);
+            const ariaCurrent = step.state === 'active' ? 'step' : undefined;
+            const showCheck = step.state === 'completed' && !step.content;
 
             return (
               <li
+                // Interactive steps mark the current step on the focusable button.
+                aria-current={isInteractive ? undefined : ariaCurrent}
                 class={this.getClassesForStep(step)}
                 key={index}
-                data-content={
-                  step.state === 'completed' && !step.content
-                    ? '✓'
-                    : step.content
-                }
+                // An empty value clears the step number behind the check icon.
+                data-content={showCheck ? '' : step.content}
               >
+                {showCheck && (
+                  <modus-wc-icon
+                    class="modus-wc-stepper-step-icon"
+                    decorative
+                    name="check"
+                    size="xs"
+                  ></modus-wc-icon>
+                )}
                 {isInteractive && (
                   <button
                     type="button"
                     class="modus-wc-stepper-step-button"
+                    aria-current={ariaCurrent}
                     aria-label={this.getStepAriaLabel(step, index)}
                     onClick={() => this.handleStepActivate(index)}
                   ></button>

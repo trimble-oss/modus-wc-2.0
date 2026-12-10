@@ -10,14 +10,17 @@ modus-wc-stepper .modus-wc-steps {
 modus-wc-stepper .modus-wc-steps .modus-wc-step {
   --fallback-b3: var(--modus-wc-color-base-200);
 
-  grid-template-rows: 3.25rem 1fr;
   overflow: visible;
 }
 
-/* Connector starts at the indicator and runs only toward the next step. */
-modus-wc-stepper .modus-wc-steps .modus-wc-step::before,
-modus-wc-stepper .modus-wc-steps .modus-wc-step:first-child::before,
-modus-wc-stepper .modus-wc-steps-horizontal .modus-wc-step::before {
+modus-wc-stepper .modus-wc-steps:not(.modus-wc-steps-vertical) .modus-wc-step {
+  grid-template-rows: 3.25rem 1fr;
+}
+
+/* Horizontal connector starts at the indicator and runs toward the next step. */
+modus-wc-stepper
+  .modus-wc-steps:not(.modus-wc-steps-vertical)
+  .modus-wc-step::before {
   align-self: center;
   content: '';
   height: 2px;
@@ -29,18 +32,31 @@ modus-wc-stepper .modus-wc-steps-horizontal .modus-wc-step::before {
   width: 100%;
 }
 
-modus-wc-stepper .modus-wc-steps-vertical .modus-wc-step::before,
-modus-wc-stepper .modus-wc-steps-vertical .modus-wc-step:first-child::before {
+/* Vertical connector is centered on the indicator and runs downward. */
+modus-wc-stepper .modus-wc-steps.modus-wc-steps-vertical {
+  padding-block-start: 6px;
+}
+
+modus-wc-stepper
+  .modus-wc-steps.modus-wc-steps-vertical
+  .modus-wc-step::before {
+  align-self: start;
+  content: '';
   height: 100%;
-  inset-inline-start: 50%;
+  inset-inline-start: auto;
   justify-self: center;
   margin-inline-start: 0;
-  top: 50%;
-  transform: translateX(-50%);
+  position: relative;
+  top: 1rem;
+  transform: none;
   width: 2px;
 }
 
-modus-wc-stepper .modus-wc-steps .modus-wc-step-no-connector::before {
+/* No connector after the last step, or after a step that opts out. */
+modus-wc-stepper .modus-wc-steps .modus-wc-step:last-child::before,
+modus-wc-stepper
+  .modus-wc-steps
+  .modus-wc-step.modus-wc-step-no-connector::before {
   content: none;
 }
 
@@ -88,54 +104,35 @@ modus-wc-stepper .modus-wc-steps .modus-wc-stepper-step-sublabel {
 
 /* ::before is the connector. ::after is the step indicator. */
 modus-wc-stepper .modus-wc-steps .modus-wc-step-completed::before {
-  background-color: var(--modus-wc-color-trimble-blue);
+  background-color: var(--modus-wc-color-primary);
 }
 
-modus-wc-stepper .modus-wc-steps .modus-wc-step-completed::after {
-  background-color: var(--modus-wc-color-trimble-blue);
-  color: var(--modus-wc-color-white);
-}
-
-modus-wc-stepper
-  .modus-wc-steps
-  .modus-wc-step-completed
-  .modus-wc-stepper-step-text {
-  color: var(--modus-wc-color-gray-10);
-}
-
-modus-wc-stepper .modus-wc-steps .modus-wc-step-active::before {
-  background-color: var(--modus-wc-color-gray-02);
-  box-shadow: none;
+modus-wc-stepper .modus-wc-steps .modus-wc-step-completed::after,
+modus-wc-stepper .modus-wc-steps .modus-wc-step-active::after {
+  background-color: var(--modus-wc-color-primary);
+  color: var(--modus-wc-color-primary-content);
 }
 
 modus-wc-stepper .modus-wc-steps .modus-wc-step-active::after {
-  background-color: var(--modus-wc-color-trimble-blue);
-  box-shadow: 0 0 0 6px #c5e1f599;
-  color: var(--modus-wc-color-white);
-  z-index: 1;
+  box-shadow: 0 0 0 6px var(--modus-wc-color-primary-pale);
 }
 
 modus-wc-stepper
   .modus-wc-steps
   .modus-wc-step-active
   .modus-wc-stepper-step-text {
-  color: var(--modus-wc-color-trimble-blue);
+  color: var(--modus-wc-color-primary);
 }
 
-modus-wc-stepper .modus-wc-steps .modus-wc-step-pending::before {
-  background-color: var(--modus-wc-color-gray-02);
-}
-
-modus-wc-stepper .modus-wc-steps .modus-wc-step-pending::after {
-  background-color: var(--modus-wc-color-gray-02);
-  color: var(--modus-wc-color-gray-10);
-}
-
-modus-wc-stepper
-  .modus-wc-steps
-  .modus-wc-step-pending
-  .modus-wc-stepper-step-text {
-  color: var(--modus-wc-color-gray-10);
+// The completed check sits on top of the indicator, below the step button.
+modus-wc-stepper .modus-wc-steps .modus-wc-stepper-step-icon {
+  block-size: var(--modus-wc-size-sm);
+  color: var(--modus-wc-color-primary-content);
+  grid-column-start: 1;
+  grid-row-start: 1;
+  place-self: center;
+  position: relative;
+  z-index: 2;
 }
 
 modus-wc-stepper .modus-wc-steps-vertical .modus-wc-step {
@@ -143,7 +140,8 @@ modus-wc-stepper .modus-wc-steps-vertical .modus-wc-step {
 }
 
 modus-wc-stepper .modus-wc-steps-vertical .modus-wc-step::after,
-modus-wc-stepper .modus-wc-steps-vertical .modus-wc-stepper-step-button {
+modus-wc-stepper .modus-wc-steps-vertical .modus-wc-stepper-step-button,
+modus-wc-stepper .modus-wc-steps-vertical .modus-wc-stepper-step-icon {
   align-self: start;
   justify-self: center;
 }

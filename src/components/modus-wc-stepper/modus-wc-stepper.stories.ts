@@ -30,7 +30,7 @@ const meta: Meta<StepperArgs> = {
       { label: 'Scale', state: 'completed' },
       { label: 'Belong', state: 'active' },
       { label: 'Grow', state: 'pending' },
-      { label: 'Innovate', content: '🚀', connector: false },
+      { label: 'Innovate', content: '🚀' },
     ],
   },
   decorators: [withActions],
@@ -52,7 +52,7 @@ const meta: Meta<StepperArgs> = {
           detail: `
             Interface: IStepperItem
             Properties:
-            - connector (boolean, optional): Draws the line after this step. Defaults to true.
+            - connector (boolean, optional): Draws the line after this step. Defaults to true. The last step never draws one.
             - state ('completed' | 'active' | 'pending', optional): Step progress. Defaults to pending.
             - content (string, optional): Custom content to display in the step indicator
             - customClass (string, optional): Custom CSS class to apply to the step
@@ -136,14 +136,17 @@ export const Interactive: Story = {
     { label: 'Innovate', content: '🚀' },
   ];
 
+  const getState = (index, selectedIndex) => {
+    if (index < selectedIndex) return 'completed';
+    if (index === selectedIndex) return 'active';
+    return 'pending';
+  };
+
   const getSteps = (selectedIndex) =>
-    steps.map((step, index) =>
-      index < selectedIndex
-        ? { ...step, state: 'completed' }
-        : index === selectedIndex
-          ? { ...step, state: 'active' }
-          : { ...step, state: 'pending' }
-    );
+    steps.map((step, index) => ({
+      ...step,
+      state: getState(index, selectedIndex),
+    }));
 
   const stepper = document.getElementById('interactive-stepper');
   stepper.steps = getSteps(activeIndex);
@@ -166,14 +169,20 @@ export const Interactive: Story = {
       { label: 'Innovate', content: '🚀' },
     ];
 
+    const getState = (
+      index: number,
+      activeIndex: number
+    ): IStepperItem['state'] => {
+      if (index < activeIndex) return 'completed';
+      if (index === activeIndex) return 'active';
+      return 'pending';
+    };
+
     const getInteractiveSteps = (activeIndex: number): IStepperItem[] =>
-      interactiveSteps.map((step, index) =>
-        index < activeIndex
-          ? { ...step, state: 'completed' }
-          : index === activeIndex
-            ? { ...step, state: 'active' }
-            : { ...step, state: 'pending' }
-      );
+      interactiveSteps.map((step, index) => ({
+        ...step,
+        state: getState(index, activeIndex),
+      }));
 
     const handleInteractiveStepClick = (
       event: CustomEvent<{ index: number }>,
