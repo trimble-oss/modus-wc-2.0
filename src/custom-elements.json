@@ -3187,6 +3187,14 @@
               }
             },
             {
+              "name": "disabled-days",
+              "fieldName": "disabledDays",
+              "description": "Dates that cannot be selected, as ISO date strings (`YYYY-MM-DD`). In range mode, applies to both endpoints.",
+              "type": {
+                "text": "readonly string[]"
+              }
+            },
+            {
               "name": "end-value",
               "fieldName": "endValue",
               "default": "''",
@@ -3236,6 +3244,14 @@
               }
             },
             {
+              "name": "is-date-enabled",
+              "fieldName": "isDateEnabled",
+              "description": "Custom availability check. Return false to disable a day. Receives the local calendar day as an ISO date-time.",
+              "type": {
+                "text": "(dateIsoString: string) => boolean"
+              }
+            },
+            {
               "name": "label",
               "fieldName": "label",
               "description": "The text to display within the label.",
@@ -3265,6 +3281,14 @@
               "description": "Name of the form control. In range mode, the end input name is `{name}-end`. There is no separate prop for the end input name.",
               "type": {
                 "text": "string"
+              }
+            },
+            {
+              "name": "position",
+              "fieldName": "position",
+              "description": "Preferred placement of the calendar popup. When unset, the end calendar aligns to the end of its input; other calendars align to the start.",
+              "type": {
+                "text": "Placement"
               }
             },
             {
