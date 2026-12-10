@@ -3,6 +3,7 @@ import { Meta, StoryObj } from '@storybook/web-components';
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { ref } from 'lit/directives/ref.js';
+import { createShadowHostClass } from '../../providers/shadow-dom/shadow-host-helper';
 import {
   IContentTreeToolbar,
   ITreeNode,
@@ -1151,5 +1152,126 @@ export const LazyLoading: Story = {
       @nodeExpandChange=${handleExpandChange}
       @nodeLoadChildren=${handleLoadChildren}
     ></modus-wc-content-tree>`;
+  },
+};
+
+export const ShadowDomParent: Story = {
+  render: (args) => {
+    if (!customElements.get('content-tree-shadow-host')) {
+      interface ShadowTreeState {
+        checkedNodeIds: string[];
+        expandedNodeIds: string[];
+        nodes: ITreeNode[];
+        selectedNodeId: string;
+      }
+
+      const treeState = new WeakMap<HTMLElement, ShadowTreeState>();
+
+      const sync = (treeEl: ContentTreeElement, state: ShadowTreeState) => {
+        treeEl.nodes = state.nodes;
+        treeEl.selectedNodeId = state.selectedNodeId;
+        syncExpandedNodeIds(treeEl, state.expandedNodeIds);
+        treeEl.checkedNodeIds = [...state.checkedNodeIds];
+      };
+
+      // Runs once per tree: the tree is controlled, so every event updates the
+      // story state and writes it back.
+      const initTree = (treeEl: ContentTreeElement): ShadowTreeState => {
+        const state: ShadowTreeState = {
+          checkedNodeIds: [],
+          expandedNodeIds: ['1'],
+          // A private copy so deletes and moves never mutate the shared sampleNodes.
+          nodes: structuredClone(sampleNodes),
+          selectedNodeId: '1-1',
+        };
+        treeState.set(treeEl, state);
+
+        // The tree reads its accessible name once, on load.
+        treeEl.setAttribute('aria-label', 'Content tree');
+
+        const on = <T>(name: string, update: (detail: T) => void) => {
+          treeEl.addEventListener(
+            name,
+            withStoryAction(name, (e: CustomEvent<T>) => {
+              update(e.detail);
+              sync(treeEl, state);
+            }) as EventListener
+          );
+        };
+
+        on<{ id: string }>('nodeSelect', ({ id }) => {
+          state.selectedNodeId = id;
+        });
+        on<{ id: string; expanded: boolean }>(
+          'nodeExpandChange',
+          ({ expanded, id }) => {
+            state.expandedNodeIds = expanded
+              ? [...new Set([...state.expandedNodeIds, id])]
+              : state.expandedNodeIds.filter((nodeId) => nodeId !== id);
+          }
+        );
+        on<{ id: string; checked: boolean }>(
+          'nodeCheckChange',
+          ({ checked, id }) => {
+            state.checkedNodeIds = setNodeChecked(
+              state.nodes,
+              state.checkedNodeIds,
+              id,
+              checked
+            );
+          }
+        );
+        on<{ expanded: boolean }>('expandAllChange', ({ expanded }) => {
+          state.expandedNodeIds = expanded
+            ? getExpandableNodeIds(state.nodes)
+            : [];
+        });
+        on<{ ids: string[] }>('nodesDelete', ({ ids }) => {
+          state.nodes = deleteNodes(state.nodes, ids);
+          state.checkedNodeIds = state.checkedNodeIds.filter(
+            (id) => !!findNode(state.nodes, id)
+          );
+        });
+        on<{
+          id: string;
+          targetId: string;
+          position: 'before' | 'after' | 'inside';
+        }>('nodeMove', ({ id, position, targetId }) => {
+          state.nodes = moveNodeRelative(state.nodes, id, targetId, position);
+          if (
+            position === 'inside' &&
+            !state.expandedNodeIds.includes(targetId)
+          ) {
+            state.expandedNodeIds = [...state.expandedNodeIds, targetId];
+          }
+        });
+
+        return state;
+      };
+
+      const ContentTreeShadowHost = createShadowHostClass<ContentTreeArgs>({
+        componentTag: 'modus-wc-content-tree',
+        propsMapper: (v: ContentTreeArgs, el: HTMLElement) => {
+          const treeEl = el as ContentTreeElement & {
+            bordered: boolean;
+            customClass: string;
+            selectionMode: string;
+            size: string;
+          };
+          treeEl.bordered = Boolean(v.bordered);
+          treeEl.customClass = v['custom-class'] || '';
+          treeEl.selectionMode = v['selection-mode'] || 'single';
+          treeEl.size = v.size || 'md';
+          applyControlArgs(treeEl, v);
+
+          sync(treeEl, treeState.get(el) ?? initTree(treeEl));
+        },
+      });
+      customElements.define('content-tree-shadow-host', ContentTreeShadowHost);
+    }
+
+    return html`<content-tree-shadow-host
+      .props=${{ ...args }}
+    ></content-tree-shadow-host>`;
   },
 };
