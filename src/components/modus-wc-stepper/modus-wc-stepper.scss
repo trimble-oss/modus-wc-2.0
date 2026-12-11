@@ -14,12 +14,14 @@ modus-wc-stepper .modus-wc-steps .modus-wc-step {
 }
 
 modus-wc-stepper .modus-wc-steps:not(.modus-wc-steps-vertical) .modus-wc-step {
+  /* stylelint-disable scss/operator-no-newline-after */
   grid-template-rows:
     calc(
-      var(--modus-wc-size-sm) + var(--modus-wc-spacing-lg)
-        + var(--modus-wc-spacing-xs)
+      var(--modus-wc-size-sm) + var(--modus-wc-spacing-lg) +
+        var(--modus-wc-spacing-xs)
     )
     1fr;
+  /* stylelint-enable scss/operator-no-newline-after */
 }
 
 /* Horizontal connector starts at the indicator and runs toward the next step. */
