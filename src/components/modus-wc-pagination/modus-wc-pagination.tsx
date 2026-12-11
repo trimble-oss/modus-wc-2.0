@@ -3,6 +3,7 @@ import {
   Element,
   Event,
   EventEmitter,
+  FunctionalComponent,
   h,
   Prop,
   State,
@@ -15,7 +16,6 @@ import { ChevronRightSolidIcon } from '../../icons/chevron-right-solid.icon';
 import { handleShadowDOMStyles } from '../base-component';
 import { ModusSize } from '../types';
 import { Attributes, inheritAriaAttributes } from '../utils';
-import { convertPropsToClasses } from './modus-wc-pagination.tailwind';
 
 /** Aria label values for pagination buttons */
 export interface IAriaLabelValues {
@@ -113,40 +113,12 @@ export class ModusWcPagination {
     this.inheritedAttributes = inheritAriaAttributes(this.el);
   }
 
-  private getClasses(): {
-    paginationClasses: string;
-    iconButtonClasses: string;
-    pageButtonClasses: string;
-  } {
-    const sharedButtonClasses = [
-      'modus-wc-pagination-btn',
-      'modus-wc-join-item',
-      'modus-wc-btn',
-    ];
-
+  private getPaginationClasses(): string {
     const paginationClassList = ['modus-wc-pagination', 'modus-wc-join'];
 
     if (this.customClass) paginationClassList.push(this.customClass);
-    const paginationClasses = paginationClassList.join(' ');
 
-    const sizeClass = convertPropsToClasses({ size: this.size });
-
-    const iconButtonClassList = [...sharedButtonClasses, 'modus-wc-btn-square'];
-    const pageButtonClassList = [
-      ...sharedButtonClasses,
-      'modus-wc-pagination-page-btn',
-    ];
-
-    if (sizeClass) {
-      iconButtonClassList.push(sizeClass);
-      pageButtonClassList.push(sizeClass);
-    }
-
-    return {
-      paginationClasses,
-      iconButtonClasses: iconButtonClassList.join(' '),
-      pageButtonClasses: pageButtonClassList.join(' '),
-    };
+    return paginationClassList.join(' ');
   }
 
   private handlePageClick = (newPage: number) => {
@@ -158,6 +130,13 @@ export class ModusWcPagination {
     this.page = newPage;
   };
 
+  // The inner buttons are an implementation detail, so their buttonClick
+  // stays inside. Consumers listen for pageChange.
+  private handleButtonClick = (event: Event, newPage: number) => {
+    event.stopPropagation();
+    this.handlePageClick(newPage);
+  };
+
   private isTruncatedPage(page: number): boolean {
     return page !== this.page && page.toString().length > this.maxPageDigits;
   }
@@ -167,11 +146,18 @@ export class ModusWcPagination {
     return `...${pageStr.slice(-this.truncatedSuffixLength)}`;
   }
 
-  private renderPageButton(
-    page: number,
-    buttonClasses: string,
-    pageAriaLabel: string
-  ) {
+  private controlClass(customClass?: string, current?: boolean): string {
+    const classNames = ['modus-wc-pagination-btn'];
+
+    if (customClass) classNames.push(customClass);
+    if (current) {
+      classNames.push('modus-wc-btn-active', 'modus-wc-pagination-page-active');
+    }
+
+    return classNames.join(' ');
+  }
+
+  private renderPageButton(page: number, pageAriaLabel: string) {
     const isCurrentPage = this.page === page;
     const pageStr = page.toString();
     const isTruncated = this.isTruncatedPage(page);
@@ -184,10 +170,16 @@ export class ModusWcPagination {
     );
 
     return (
-      <button
+      <modus-wc-button
         aria-current={isCurrentPage ? 'page' : undefined}
-        class={`${buttonClasses} ${isCurrentPage ? 'modus-wc-btn-active modus-wc-pagination-page-active' : ''}`}
-        onClick={() => this.handlePageClick(page)}
+        class="modus-wc-join-item"
+        color="tertiary"
+        customClass={this.controlClass(
+          'modus-wc-pagination-page-btn',
+          isCurrentPage
+        )}
+        onButtonClick={(event) => this.handleButtonClick(event, page)}
+        size={this.size}
       >
         <span class="modus-wc-sr-only">{pageAriaLabel}</span>
         {isTruncated ? (
@@ -197,13 +189,45 @@ export class ModusWcPagination {
         ) : (
           pageLabel
         )}
-      </button>
+      </modus-wc-button>
+    );
+  }
+
+  // First, previous, next and last controls. The target page is read on
+  // click so it always follows the current page.
+  private renderNavButton(
+    Icon: FunctionalComponent<{ className?: string }>,
+    ariaLabel: string,
+    disabled: boolean,
+    getTargetPage: () => number,
+    text?: string
+  ) {
+    return (
+      <modus-wc-button
+        aria-label={text ? undefined : ariaLabel}
+        class="modus-wc-join-item"
+        color="tertiary"
+        customClass={this.controlClass(
+          text ? 'modus-wc-pagination-button-text' : undefined
+        )}
+        disabled={disabled}
+        onButtonClick={(event) =>
+          this.handleButtonClick(event, getTargetPage())
+        }
+        shape={text ? 'rectangle' : 'square'}
+        size={this.size}
+      >
+        {text ? (
+          <span>{text}</span>
+        ) : (
+          <Icon className="modus-wc-pagination-icon" />
+        )}
+      </modus-wc-button>
     );
   }
 
   render() {
-    const { paginationClasses, iconButtonClasses, pageButtonClasses } =
-      this.getClasses();
+    const paginationClasses = this.getPaginationClasses();
     const isFirstPage = this.page === 1;
     const isLastPage = this.page === this.count;
     const shouldShowFirstLastButtons = this.count > this.maxVisibleButtons;
@@ -219,61 +243,44 @@ export class ModusWcPagination {
 
     return (
       <div class={paginationClasses} {...this.inheritedAttributes}>
-        {shouldShowFirstLastButtons && (
-          <button
-            aria-label={ariaLabels.firstPage}
-            class={iconButtonClasses}
-            disabled={isFirstPage}
-            onClick={() => this.handlePageClick(1)}
-          >
-            <ChevronDoubleLeftSolidIcon className="modus-wc-pagination-icon" />
-          </button>
-        )}
-
-        <button
-          aria-label={this.prevButtonText ? undefined : ariaLabels.previousPage}
-          class={`${iconButtonClasses} ${this.prevButtonText ? 'modus-wc-pagination-button-text' : ''}`}
-          disabled={isFirstPage}
-          onClick={() => this.handlePageClick(this.page - 1)}
-        >
-          {this.prevButtonText ? (
-            <span>{this.prevButtonText}</span>
-          ) : (
-            <ChevronLeftSolidIcon className="modus-wc-pagination-icon" />
+        {shouldShowFirstLastButtons &&
+          this.renderNavButton(
+            ChevronDoubleLeftSolidIcon,
+            ariaLabels.firstPage,
+            isFirstPage,
+            () => 1
           )}
-        </button>
+
+        {this.renderNavButton(
+          ChevronLeftSolidIcon,
+          ariaLabels.previousPage,
+          isFirstPage,
+          () => this.page - 1,
+          this.prevButtonText
+        )}
 
         {this.visiblePages.map((page) =>
           this.renderPageButton(
             page,
-            pageButtonClasses,
             ariaLabels.page.replace('{0}', page.toString())
           )
         )}
 
-        <button
-          aria-label={this.nextButtonText ? undefined : ariaLabels.nextPage}
-          class={`${iconButtonClasses} ${this.nextButtonText ? 'modus-wc-pagination-button-text' : ''}`}
-          disabled={isLastPage}
-          onClick={() => this.handlePageClick(this.page + 1)}
-        >
-          {this.nextButtonText ? (
-            <span>{this.nextButtonText}</span>
-          ) : (
-            <ChevronRightSolidIcon className="modus-wc-pagination-icon" />
-          )}
-        </button>
-
-        {shouldShowFirstLastButtons && (
-          <button
-            aria-label={ariaLabels.lastPage}
-            class={iconButtonClasses}
-            disabled={isLastPage}
-            onClick={() => this.handlePageClick(this.count)}
-          >
-            <ChevronDoubleRightSolidIcon className="modus-wc-pagination-icon" />
-          </button>
+        {this.renderNavButton(
+          ChevronRightSolidIcon,
+          ariaLabels.nextPage,
+          isLastPage,
+          () => this.page + 1,
+          this.nextButtonText
         )}
+
+        {shouldShowFirstLastButtons &&
+          this.renderNavButton(
+            ChevronDoubleRightSolidIcon,
+            ariaLabels.lastPage,
+            isLastPage,
+            () => this.count
+          )}
       </div>
     );
   }

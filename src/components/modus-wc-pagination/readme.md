@@ -37,11 +37,13 @@ Pagination component to navigate through pages of content
 
 ### Depends on
 
+- [modus-wc-button](../modus-wc-button)
 - [modus-wc-tooltip](../modus-wc-tooltip)
 
 ### Graph
 ```mermaid
 graph TD;
+  modus-wc-pagination --> modus-wc-button
   modus-wc-pagination --> modus-wc-tooltip
   modus-wc-table --> modus-wc-pagination
   style modus-wc-pagination fill:#f9f,stroke:#333,stroke-width:4px
