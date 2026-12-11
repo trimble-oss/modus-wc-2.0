@@ -9,6 +9,7 @@ import {
 } from '@stencil/core';
 import { convertPropsToClasses } from './modus-wc-breadcrumbs.tailwind';
 import { handleShadowDOMStyles } from '../base-component';
+import type { ModusWcLink } from '../modus-wc-link/modus-wc-link';
 import { ModusSize } from '../types';
 import { Attributes, inheritAriaAttributes, sanitizeUrl } from '../utils';
 
@@ -17,6 +18,10 @@ export interface IBreadcrumb {
   label: string;
   /** The URL emitted when the breadcrumb is clicked. */
   url?: string;
+  /** The color of the breadcrumb link. */
+  color?: ModusWcLink['color'];
+  /** The underline behavior of the breadcrumb link. */
+  underline?: ModusWcLink['underline'];
 }
 
 /**
@@ -96,12 +101,14 @@ export class ModusWcBreadcrumbs {
                   {isCurrentPage ? (
                     <span>{item.label}</span>
                   ) : sanitizedUrl ? (
-                    <a
+                    <modus-wc-link
+                      color={item.color ?? 'inherit'}
                       href={sanitizedUrl}
+                      underline={item.underline ?? 'none'}
                       onClick={(event) => this.handleClick(event, item)}
                     >
                       {item.label}
-                    </a>
+                    </modus-wc-link>
                   ) : (
                     <button
                       class="modus-wc-breadcrumb-button"

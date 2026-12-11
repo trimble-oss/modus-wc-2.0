@@ -5,14 +5,24 @@ exports[`modus-wc-breadcrumbs should render with custom props 1`] = `
   <nav aria-label="Default breadcrumbs" class="modus-wc-breadcrumbs modus-wc-text-lg test-class">
     <ol>
       <li>
-        <a href="#">
-          Root
-        </a>
+        <modus-wc-link>
+          <!---->
+          <a class="modus-wc-link modus-wc-link-color-inherit modus-wc-no-underline" href="#">
+            <span class="modus-wc-link-label">
+              Root
+            </span>
+          </a>
+        </modus-wc-link>
       </li>
       <li>
-        <a href="#">
-          Subpage
-        </a>
+        <modus-wc-link>
+          <!---->
+          <a class="modus-wc-link modus-wc-link-color-inherit modus-wc-no-underline" href="#">
+            <span class="modus-wc-link-label">
+              Subpage
+            </span>
+          </a>
+        </modus-wc-link>
       </li>
       <li aria-current="page">
         <span>
@@ -29,14 +39,24 @@ exports[`modus-wc-breadcrumbs should render with default props 1`] = `
   <nav aria-label="Default breadcrumbs" class="modus-wc-breadcrumbs modus-wc-text-md">
     <ol>
       <li>
-        <a href="#">
-          Root
-        </a>
+        <modus-wc-link>
+          <!---->
+          <a class="modus-wc-link modus-wc-link-color-inherit modus-wc-no-underline" href="#">
+            <span class="modus-wc-link-label">
+              Root
+            </span>
+          </a>
+        </modus-wc-link>
       </li>
       <li>
-        <a href="#">
-          Subpage
-        </a>
+        <modus-wc-link>
+          <!---->
+          <a class="modus-wc-link modus-wc-link-color-inherit modus-wc-no-underline" href="#">
+            <span class="modus-wc-link-label">
+              Subpage
+            </span>
+          </a>
+        </modus-wc-link>
       </li>
       <li aria-current="page">
         <span>

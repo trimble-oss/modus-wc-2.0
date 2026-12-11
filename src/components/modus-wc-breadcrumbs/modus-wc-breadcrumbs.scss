@@ -48,7 +48,7 @@ modus-wc-breadcrumbs .modus-wc-breadcrumbs {
 }
 
 [data-theme='modus-classic-light'] modus-wc-breadcrumbs .modus-wc-breadcrumbs {
-  a,
+  modus-wc-link a,
   .modus-wc-breadcrumb-button {
     color: var(--modus-wc-color-blue-light);
 
@@ -63,7 +63,7 @@ modus-wc-breadcrumbs .modus-wc-breadcrumbs {
 }
 
 [data-theme='modus-classic-dark'] modus-wc-breadcrumbs .modus-wc-breadcrumbs {
-  a,
+  modus-wc-link a,
   .modus-wc-breadcrumb-button {
     color: var(--modus-wc-color-highlight-blue);
 
@@ -79,7 +79,7 @@ modus-wc-breadcrumbs .modus-wc-breadcrumbs {
 
 [data-theme='connect-light'] modus-wc-breadcrumbs .modus-wc-breadcrumbs,
 [data-theme='connect-dark'] modus-wc-breadcrumbs .modus-wc-breadcrumbs {
-  a,
+  modus-wc-link a,
   .modus-wc-breadcrumb-button {
     color: #8c8b96;
     text-decoration: none;
