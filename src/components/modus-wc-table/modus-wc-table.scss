@@ -193,6 +193,16 @@ modus-wc-table .modus-wc-overflow-x-auto {
     vertical-align: middle;
   }
 
+  th.column-align-center,
+  td.column-align-center {
+    text-align: center;
+  }
+
+  th.column-align-right,
+  td.column-align-right {
+    text-align: right;
+  }
+
   /* Apply styles based on table density */
   &.modus-wc-table-density-compact {
     td,

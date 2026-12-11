@@ -62,6 +62,7 @@ const meta: Meta<TableStoryArgs> = {
             - accessor (string): Key to access data from row object
             - cellRenderer? (function): Custom cell renderer (value, row) => string | HTMLElement
             - className? (string): Class names for the column
+            - align? ('left' | 'center' | 'right'): Horizontal alignment of the column's header and cells. Defaults to 'left'
             - header (string | HTMLElement): Header content
             - id (string): Unique identifier for the column
             - width? (string): Width style (e.g., '200px', '50%')
@@ -197,6 +198,7 @@ const createDemoColumns = (): ITableColumn[] => [
     header: 'ID',
     accessor: 'id',
     width: '60px',
+    align: 'center',
   },
   {
     id: 'name',
