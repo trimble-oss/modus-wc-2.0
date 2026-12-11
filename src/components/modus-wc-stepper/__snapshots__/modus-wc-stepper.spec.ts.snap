@@ -3,7 +3,7 @@
 exports[`modus-wc-stepper should render with custom props 1`] = `
 <modus-wc-stepper custom-class="custom-class" orientation="vertical">
   <ul class="custom-class modus-wc-steps modus-wc-steps-vertical">
-    <li class="modus-wc-step modus-wc-step-completed" data-content>
+    <li aria-label="Scale, Confirm details, completed" class="modus-wc-step modus-wc-step-completed" data-content>
       <modus-wc-icon class="modus-wc-stepper-step-icon" decorative="" name="check" size="xs"></modus-wc-icon>
       <div class="modus-wc-stepper-step-text">
         <span class="modus-wc-stepper-step-label">
@@ -14,21 +14,21 @@ exports[`modus-wc-stepper should render with custom props 1`] = `
         </span>
       </div>
     </li>
-    <li aria-current="step" class="custom-class modus-wc-step modus-wc-step-active">
+    <li aria-current="step" aria-label="Belong, active" class="custom-class modus-wc-step modus-wc-step-active">
       <div class="modus-wc-stepper-step-text">
         <span class="modus-wc-stepper-step-label">
           Belong
         </span>
       </div>
     </li>
-    <li class="modus-wc-step modus-wc-step-pending">
+    <li aria-label="Grow, pending" class="modus-wc-step modus-wc-step-pending">
       <div class="modus-wc-stepper-step-text">
         <span class="modus-wc-stepper-step-label">
           Grow
         </span>
       </div>
     </li>
-    <li class="modus-wc-step modus-wc-step-pending" data-content="🚀">
+    <li class="modus-wc-step" data-content="🚀">
       <div class="modus-wc-stepper-step-text">
         <span class="modus-wc-stepper-step-label">
           Innovate
@@ -42,7 +42,7 @@ exports[`modus-wc-stepper should render with custom props 1`] = `
 exports[`modus-wc-stepper should render with default props 1`] = `
 <modus-wc-stepper>
   <ul class="modus-wc-steps">
-    <li class="modus-wc-step modus-wc-step-completed" data-content>
+    <li aria-label="Scale, Confirm details, completed" class="modus-wc-step modus-wc-step-completed" data-content>
       <modus-wc-icon class="modus-wc-stepper-step-icon" decorative="" name="check" size="xs"></modus-wc-icon>
       <div class="modus-wc-stepper-step-text">
         <span class="modus-wc-stepper-step-label">
@@ -53,21 +53,21 @@ exports[`modus-wc-stepper should render with default props 1`] = `
         </span>
       </div>
     </li>
-    <li aria-current="step" class="custom-class modus-wc-step modus-wc-step-active">
+    <li aria-current="step" aria-label="Belong, active" class="custom-class modus-wc-step modus-wc-step-active">
       <div class="modus-wc-stepper-step-text">
         <span class="modus-wc-stepper-step-label">
           Belong
         </span>
       </div>
     </li>
-    <li class="modus-wc-step modus-wc-step-pending">
+    <li aria-label="Grow, pending" class="modus-wc-step modus-wc-step-pending">
       <div class="modus-wc-stepper-step-text">
         <span class="modus-wc-stepper-step-label">
           Grow
         </span>
       </div>
     </li>
-    <li class="modus-wc-step modus-wc-step-pending" data-content="🚀">
+    <li class="modus-wc-step" data-content="🚀">
       <div class="modus-wc-stepper-step-text">
         <span class="modus-wc-stepper-step-label">
           Innovate

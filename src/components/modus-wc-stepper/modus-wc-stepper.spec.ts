@@ -279,4 +279,45 @@ describe('modus-wc-stepper', () => {
     );
     expect(buttons[1].getAttribute('aria-label')).toBe('Invite your team');
   });
+
+  it('should include the step state in the accessible name', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcStepper],
+      html: '<modus-wc-stepper interactive></modus-wc-stepper>',
+    });
+
+    const component = page.rootInstance as ModusWcStepper;
+    component.steps = [
+      { label: 'Scale', subLabel: 'Confirm details', state: 'completed' },
+      { label: 'Grow', state: 'pending' },
+    ];
+
+    await page.waitForChanges();
+
+    const buttons = page.root!.querySelectorAll(
+      'button.modus-wc-stepper-step-button'
+    );
+
+    expect(buttons[0].getAttribute('aria-label')).toBe(
+      'Scale, Confirm details, completed'
+    );
+    expect(buttons[1].getAttribute('aria-label')).toBe('Grow, pending');
+  });
+
+  it('should keep the color class when state is not set', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcStepper],
+      html: '<modus-wc-stepper></modus-wc-stepper>',
+    });
+
+    const component = page.rootInstance as ModusWcStepper;
+    component.steps = [{ label: 'Grow', color: 'warning' }];
+
+    await page.waitForChanges();
+
+    const step = page.root!.querySelector('li.modus-wc-step');
+    expect(step).toHaveClass('modus-wc-step-warning');
+    expect(step).not.toHaveClass('modus-wc-step-pending');
+    expect(step?.hasAttribute('aria-label')).toBe(false);
+  });
 });

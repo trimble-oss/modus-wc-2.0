@@ -19,6 +19,16 @@ export interface IStepperItem {
   content?: string;
   /** Custom CSS class to apply to the step */
   customClass?: string;
+  /** Color theme of the step indicator. Kept for existing color names. */
+  color?:
+    | 'primary'
+    | 'secondary'
+    | 'accent'
+    | 'info'
+    | 'success'
+    | 'warning'
+    | 'error'
+    | 'neutral';
   /** Text label for the step */
   label?: string;
   /** Step progress. Defaults to pending. */
@@ -83,18 +93,20 @@ export class ModusWcStepper {
   private getStepAriaLabel(step: IStepperItem, index: number): string {
     const stepLabel = this.getStepLabel(step);
 
-    if (stepLabel && step.subLabel) {
-      return `${stepLabel}, ${step.subLabel}`;
-    }
+    const name =
+      stepLabel && step.subLabel
+        ? `${stepLabel}, ${step.subLabel}`
+        : stepLabel || step.subLabel || `Step ${index + 1}`;
 
-    return stepLabel || step.subLabel || `Step ${index + 1}`;
+    return step.state ? `${name}, ${step.state}` : name;
   }
 
   private getClassesForStep(step: IStepperItem): string {
     const classList = ['modus-wc-step'];
 
     // The order CSS classes are added matters to CSS specificity
-    classList.push(`modus-wc-step-${step.state ?? 'pending'}`);
+    if (step.color) classList.push(`modus-wc-step-${step.color}`);
+    if (step.state) classList.push(`modus-wc-step-${step.state}`);
     if (step.connector === false) classList.push('modus-wc-step-no-connector');
     if (step.customClass) classList.push(step.customClass);
 
@@ -123,6 +135,11 @@ export class ModusWcStepper {
               <li
                 // Interactive steps mark the current step on the focusable button.
                 aria-current={isInteractive ? undefined : ariaCurrent}
+                aria-label={
+                  isInteractive || !step.state
+                    ? undefined
+                    : this.getStepAriaLabel(step, index)
+                }
                 class={this.getClassesForStep(step)}
                 key={index}
                 // An empty value clears the step number behind the check icon.
