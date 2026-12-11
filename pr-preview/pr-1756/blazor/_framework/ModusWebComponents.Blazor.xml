@@ -1145,6 +1145,11 @@
             Name of the form control. In range mode, the end input name is {name}-end. There is no separate prop for the end input name.
             </summary>
         </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcDate.Position">
+            <summary>
+            Preferred placement of the calendar popup. When unset, the end calendar aligns to the end of its input; other calendars align to the start.
+            </summary>
+        </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcDate.ReadOnly">
             <summary>
             Whether the value is editable.
@@ -1179,6 +1184,11 @@
         <member name="P:ModusWebComponents.Blazor.ModusWcDate.WeekStartDay">
             <summary>
             The first day of the week for the calendar display
+            </summary>
+        </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcDate.DisabledDays">
+            <summary>
+            Dates that cannot be selected, as ISO date strings (YYYY-MM-DD). In range mode, applies to both endpoints.
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcDate.Feedback">
