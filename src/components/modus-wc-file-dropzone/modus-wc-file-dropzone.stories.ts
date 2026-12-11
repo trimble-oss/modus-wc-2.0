@@ -9,6 +9,7 @@ interface FileDropzoneArgs {
   'accept-file-types'?: string;
   'custom-class'?: string;
   disabled?: boolean;
+  'emit-invalid-files'?: boolean;
   feedback?: IFileDropzoneFeedback;
   'file-dragged-over-instructions'?: string;
   'include-state-icon'?: boolean;
@@ -28,6 +29,7 @@ const meta: Meta<FileDropzoneArgs> = {
   args: {
     'accept-file-types': '.doc, .docx, .pdf',
     disabled: false,
+    'emit-invalid-files': false,
     'include-state-icon': true,
     instructions: 'Drag files here or browse to upload',
   },
@@ -43,6 +45,14 @@ const meta: Meta<FileDropzoneArgs> = {
     disabled: {
       control: 'boolean',
       description: 'Disable the file input',
+      table: {
+        defaultValue: { summary: 'false' },
+      },
+    },
+    'emit-invalid-files': {
+      control: 'boolean',
+      description:
+        'Emit the fileSelect event even when selected or dropped files fail validation',
       table: {
         defaultValue: { summary: 'false' },
       },
@@ -120,6 +130,7 @@ export const Default: Story = {
       accept-file-types=${ifDefined(args['accept-file-types'])}
       custom-class=${ifDefined(args['custom-class'])}
       ?disabled=${args.disabled}
+      ?emit-invalid-files=${args['emit-invalid-files']}
       file-dragged-over-instructions=${ifDefined(
         args['file-dragged-over-instructions']
       )}
@@ -222,6 +233,7 @@ export const fileValidations: Story = {
   render: (args) => html`
     <modus-wc-file-dropzone
       accept-file-types=${ifDefined(args['accept-file-types'])}
+      ?emit-invalid-files=${args['emit-invalid-files']}
       invalid-file-type-message=${ifDefined(args['invalid-file-type-message'])}
       max-file-name-length=${ifDefined(args['max-file-name-length'])}
       max-file-count=${ifDefined(args['max-file-count'])}
@@ -385,6 +397,7 @@ export const ShadowDomParent: Story = {
             acceptFileTypes: string;
             customClass: string;
             disabled: boolean;
+            emitInvalidFiles: boolean;
             feedback?: IFileDropzoneFeedback;
             fileDraggedOverInstructions: string;
             includeStateIcon: boolean;
@@ -399,6 +412,7 @@ export const ShadowDomParent: Story = {
           dropzoneEl.acceptFileTypes = v['accept-file-types'] ?? '';
           dropzoneEl.customClass = v['custom-class'] || '';
           dropzoneEl.disabled = Boolean(v.disabled);
+          dropzoneEl.emitInvalidFiles = Boolean(v['emit-invalid-files']);
           dropzoneEl.feedback = v.feedback;
           dropzoneEl.fileDraggedOverInstructions =
             v['file-dragged-over-instructions'] ?? '';
