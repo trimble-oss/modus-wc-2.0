@@ -1819,4 +1819,198 @@ describe('modus-wc-file-dropzone', () => {
       expect(messageElement?.textContent).toBe('Drop files here');
     });
   });
+
+  describe('emit-invalid-files', () => {
+    it('should default emitInvalidFiles to false', async () => {
+      const page = await newSpecPage({
+        components: [ModusWcFileDropzone],
+        html: '<modus-wc-file-dropzone></modus-wc-file-dropzone>',
+      });
+
+      expect(page.rootInstance.emitInvalidFiles).toBe(false);
+    });
+
+    it('should emit fileSelect for mixed valid and invalid file types via input when emit-invalid-files is true', async () => {
+      const page = await newSpecPage({
+        components: [ModusWcFileDropzone],
+        html: '<modus-wc-file-dropzone accept-file-types=".ttm" multiple emit-invalid-files></modus-wc-file-dropzone>',
+      });
+
+      const component = page.rootInstance;
+      const fileSelectSpy = jest.spyOn(component.fileSelect, 'emit');
+
+      const validFile = new File(['valid'], 'surface.ttm', {
+        type: 'application/octet-stream',
+      });
+      const invalidFile = new File(['invalid'], 'notes.pdf', {
+        type: 'application/pdf',
+      });
+      const fileList = {
+        0: validFile,
+        1: invalidFile,
+        length: 2,
+        item: (idx: number) => [validFile, invalidFile][idx],
+      } as unknown as FileList;
+
+      const target = {
+        files: fileList,
+        value: 'surface.ttm',
+      };
+
+      component.handleFileChange({ target });
+
+      expect(fileSelectSpy).toHaveBeenCalledWith(fileList);
+      expect(component.invalidFile).toBe('type');
+      expect(component.errorMessage).toBe('File format not accepted');
+      expect(component.uploadSuccess).toBe(false);
+      expect(target.value).toBe('surface.ttm');
+    });
+
+    it('should emit fileSelect for invalid file count, size, and name via input when emit-invalid-files is true', async () => {
+      const page = await newSpecPage({
+        components: [ModusWcFileDropzone],
+        html: '<modus-wc-file-dropzone max-file-count="1" max-total-file-size-bytes="50" max-file-name-length="10" emit-invalid-files></modus-wc-file-dropzone>',
+      });
+
+      const component = page.rootInstance;
+      const fileSelectSpy = jest.spyOn(component.fileSelect, 'emit');
+
+      // Exceeds count
+      const file1 = new File(['a'], 'a.txt', { type: 'text/plain' });
+      const file2 = new File(['b'], 'b.txt', { type: 'text/plain' });
+      const tooManyFiles = {
+        0: file1,
+        1: file2,
+        length: 2,
+        item: (idx: number) => [file1, file2][idx],
+      } as unknown as FileList;
+
+      component.handleFileChange({
+        target: { files: tooManyFiles, value: 'a.txt' },
+      });
+
+      expect(fileSelectSpy).toHaveBeenCalledWith(tooManyFiles);
+      expect(component.invalidFile).toBe('count');
+      expect(component.uploadSuccess).toBe(false);
+
+      // Exceeds total size
+      const largeFile = new File(['x'.repeat(100)], 'a.txt', {
+        type: 'text/plain',
+      });
+      const largeFileList = {
+        0: largeFile,
+        length: 1,
+        item: () => largeFile,
+      } as unknown as FileList;
+
+      component.handleFileChange({
+        target: { files: largeFileList, value: 'a.txt' },
+      });
+
+      expect(fileSelectSpy).toHaveBeenCalledWith(largeFileList);
+      expect(component.invalidFile).toBe('size');
+      expect(component.uploadSuccess).toBe(false);
+
+      // Exceeds filename length
+      const longNameFile = new File(['a'], 'very-long-file-name.txt', {
+        type: 'text/plain',
+      });
+      const longNameFileList = {
+        0: longNameFile,
+        length: 1,
+        item: () => longNameFile,
+      } as unknown as FileList;
+
+      component.handleFileChange({
+        target: { files: longNameFileList, value: 'very-long-file-name.txt' },
+      });
+
+      expect(fileSelectSpy).toHaveBeenCalledWith(longNameFileList);
+      expect(component.invalidFile).toBe('name');
+      expect(component.uploadSuccess).toBe(false);
+    });
+
+    it('should emit fileSelect for mixed valid and invalid files via drag and drop when emit-invalid-files is true', async () => {
+      const page = await newSpecPage({
+        components: [ModusWcFileDropzone],
+        html: '<modus-wc-file-dropzone accept-file-types=".ttm" multiple emit-invalid-files></modus-wc-file-dropzone>',
+      });
+
+      const component = page.rootInstance;
+      const fileSelectSpy = jest.spyOn(component.fileSelect, 'emit');
+
+      const validFile = new File(['valid'], 'surface.ttm', {
+        type: 'application/octet-stream',
+      });
+      const invalidFile = new File(['invalid'], 'notes.pdf', {
+        type: 'application/pdf',
+      });
+      const fileList = {
+        0: validFile,
+        1: invalidFile,
+        length: 2,
+        item: (idx: number) => [validFile, invalidFile][idx],
+      } as unknown as FileList;
+
+      const dropEvent = {
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+        dataTransfer: { files: fileList },
+      } as unknown as DragEvent;
+
+      component.handleDropzoneDrop(dropEvent);
+
+      expect(fileSelectSpy).toHaveBeenCalledWith(fileList);
+      expect(component.invalidFile).toBe('type');
+      expect(component.errorMessage).toBe('File format not accepted');
+      expect(component.uploadSuccess).toBe(false);
+    });
+
+    it('should allow calling reset inside fileSelect listener without overwriting reset state', async () => {
+      const page = await newSpecPage({
+        components: [ModusWcFileDropzone],
+        html: '<modus-wc-file-dropzone accept-file-types=".ttm" emit-invalid-files></modus-wc-file-dropzone>',
+      });
+
+      const component = page.rootInstance;
+      page.root!.addEventListener('fileSelect', () => {
+        void component.reset();
+      });
+
+      // Invalid file path
+      const invalidFile = new File(['invalid'], 'notes.pdf', {
+        type: 'application/pdf',
+      });
+      const invalidFileList = {
+        0: invalidFile,
+        length: 1,
+        item: () => invalidFile,
+      } as unknown as FileList;
+
+      component.handleFileChange({
+        target: { files: invalidFileList, value: 'notes.pdf' },
+      });
+
+      expect(component.invalidFile).toBe('none');
+      expect(component.errorMessage).toBe('');
+      expect(component.uploadSuccess).toBe(false);
+
+      // Valid file path
+      const validFile = new File(['valid'], 'surface.ttm', {
+        type: 'application/octet-stream',
+      });
+      const validFileList = {
+        0: validFile,
+        length: 1,
+        item: () => validFile,
+      } as unknown as FileList;
+
+      component.handleFileChange({
+        target: { files: validFileList, value: 'surface.ttm' },
+      });
+
+      expect(component.invalidFile).toBe('none');
+      expect(component.uploadSuccess).toBe(false);
+    });
+  });
 });
