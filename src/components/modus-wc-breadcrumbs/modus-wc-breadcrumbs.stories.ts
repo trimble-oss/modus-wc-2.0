@@ -10,10 +10,14 @@ const items: IBreadcrumb[] = [
   {
     label: 'Root',
     url: '#',
+    color: 'primary',
+    underline: 'hover',
   },
   {
     label: 'Subpage',
     url: '#',
+    color: 'primary',
+    underline: 'hover',
   },
   {
     label: 'Current Page',
@@ -29,6 +33,7 @@ const fallbackItems: IBreadcrumb[] = [
   {
     label: 'Safe subpage',
     url: '#',
+    color: 'primary',
   },
   {
     label: 'Current Page',
@@ -59,6 +64,8 @@ const meta: Meta<BreadcrumbArgs> = {
             Properties:
             - label (string): The text to render in the breadcrumb
             - url (string, optional): The URL emitted when the breadcrumb is clicked
+            - color (string, optional): The link color: primary, secondary, tertiary, inherit, success, info, warning, or danger
+            - underline (string, optional): The link underline behavior: always, hover, or none
           `,
         },
       },
@@ -97,17 +104,21 @@ const Template: Story = {
     {
       label: 'Root',
       url: '#',
+      color: 'primary',
+      underline: 'hover',
     },
     {
       label: 'Subpage',
       url: '#',
+      color: 'primary',
+      underline: 'hover',
     },
     {
       label: 'Current Page',
       url: '#',
     },
   ];
-  // Adding this block to show how to set options via JS 
+  // Adding this block to show how to set options via JS
   // const breadcrumbs = document.querySelector('modus-wc-breadcrumbs');
   // breadcrumbs.items = items;
 </script>
@@ -118,16 +129,21 @@ const Template: Story = {
 export const Default: Story = { ...Template };
 
 export const UnderlineLinks: Story = {
+  args: {
+    items: items.map((item) =>
+      item.url
+        ? {
+            ...item,
+            color: 'primary',
+            underline: 'always',
+          }
+        : item
+    ),
+  },
   render: (args) => {
     // prettier-ignore
     return html`
-<style>
-  .underline-links a {
-    text-decoration: underline;
-  }
-</style>
 <modus-wc-breadcrumbs
-  custom-class="underline-links"
   .items=${args.items}
   size=${ifDefined(args.size)}
 ></modus-wc-breadcrumbs>
@@ -136,17 +152,21 @@ export const UnderlineLinks: Story = {
     {
       label: 'Root',
       url: '#',
+      color: 'primary',
+      underline: 'always',
     },
     {
       label: 'Subpage',
       url: '#',
+      color: 'primary',
+      underline: 'always',
     },
     {
       label: 'Current Page',
       url: '#',
     },
   ];
-  // Adding this block to show how to set options via JS 
+  // Adding this block to show how to set options via JS
   // const breadcrumbs = document.querySelector('modus-wc-breadcrumbs');
   // breadcrumbs.items = items;
 </script>

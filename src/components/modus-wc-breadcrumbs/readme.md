@@ -25,6 +25,19 @@ A customizable breadcrumbs component used to help users navigate through a websi
 | `breadcrumbClick` | Event emitted when a breadcrumb is clicked. | `CustomEvent<IBreadcrumb>` |
 
 
+## Dependencies
+
+### Depends on
+
+- [modus-wc-link](../modus-wc-link)
+
+### Graph
+```mermaid
+graph TD;
+  modus-wc-breadcrumbs --> modus-wc-link
+  style modus-wc-breadcrumbs fill:#f9f,stroke:#333,stroke-width:4px
+```
+
 ----------------------------------------------
 
 *Built with [StencilJS](https://stenciljs.com/)*

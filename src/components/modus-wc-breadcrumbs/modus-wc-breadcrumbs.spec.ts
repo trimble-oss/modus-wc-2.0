@@ -1,5 +1,6 @@
 import { newSpecPage } from '@stencil/core/testing';
 import { IBreadcrumb, ModusWcBreadcrumbs } from './modus-wc-breadcrumbs';
+import { ModusWcLink } from '../modus-wc-link/modus-wc-link';
 
 describe('modus-wc-breadcrumbs', () => {
   const items: IBreadcrumb[] = [
@@ -19,7 +20,7 @@ describe('modus-wc-breadcrumbs', () => {
 
   it('should render with default props', async () => {
     const page = await newSpecPage({
-      components: [ModusWcBreadcrumbs],
+      components: [ModusWcBreadcrumbs, ModusWcLink],
       html: '<modus-wc-breadcrumbs aria-label="Default breadcrumbs"></modus-wc-breadcrumbs>',
     });
 
@@ -33,7 +34,7 @@ describe('modus-wc-breadcrumbs', () => {
 
   it('should render with custom props', async () => {
     const page = await newSpecPage({
-      components: [ModusWcBreadcrumbs],
+      components: [ModusWcBreadcrumbs, ModusWcLink],
       html: '<modus-wc-breadcrumbs aria-label="Default breadcrumbs" custom-class="test-class" size="lg"></modus-wc-breadcrumbs>',
     });
 
@@ -45,9 +46,54 @@ describe('modus-wc-breadcrumbs', () => {
     expect(page.root).toMatchSnapshot();
   });
 
+  it('should render safe urls with an inherited color and no underline', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcBreadcrumbs, ModusWcLink],
+      html: '<modus-wc-breadcrumbs aria-label="Default breadcrumbs"></modus-wc-breadcrumbs>',
+    });
+
+    const component = page.rootInstance as ModusWcBreadcrumbs;
+    component.items = [
+      { label: 'Root', url: 'https://trimble.com/docs' },
+      { label: 'Current Page' },
+    ];
+
+    await page.waitForChanges();
+
+    const linkHost = page.root?.querySelector('modus-wc-link');
+    const link = linkHost?.querySelector('a');
+    expect(link?.getAttribute('href')).toBe('https://trimble.com/docs');
+    expect(link?.classList.contains('modus-wc-link-color-inherit')).toBe(true);
+    expect(link?.classList.contains('modus-wc-no-underline')).toBe(true);
+  });
+
+  it('should apply link color and underline from breadcrumb items', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcBreadcrumbs, ModusWcLink],
+      html: '<modus-wc-breadcrumbs aria-label="Custom link styles"></modus-wc-breadcrumbs>',
+    });
+
+    const component = page.rootInstance as ModusWcBreadcrumbs;
+    component.items = [
+      {
+        label: 'Styled link',
+        url: '#',
+        color: 'danger',
+        underline: 'hover',
+      },
+      { label: 'Current Page' },
+    ];
+
+    await page.waitForChanges();
+
+    const link = page.root?.querySelector('modus-wc-link a');
+    expect(link?.classList.contains('modus-wc-link-color-danger')).toBe(true);
+    expect(link?.classList.contains('modus-wc-link-hover')).toBe(true);
+  });
+
   it('should emit breadcrumbClick event when a breadcrumb link is clicked', async () => {
     const page = await newSpecPage({
-      components: [ModusWcBreadcrumbs],
+      components: [ModusWcBreadcrumbs, ModusWcLink],
       html: '<modus-wc-breadcrumbs aria-label="Default breadcrumbs"></modus-wc-breadcrumbs>',
     });
 
@@ -59,19 +105,24 @@ describe('modus-wc-breadcrumbs', () => {
 
     await page.waitForChanges();
 
-    const firstLink = page.root?.querySelector('a');
-    firstLink?.click();
+    const firstLink = page.root?.querySelector('modus-wc-link a');
+    const clickEvent = new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+    });
+    firstLink?.dispatchEvent(clickEvent);
 
     expect(eventSpy).toHaveBeenCalled();
+    expect(clickEvent.defaultPrevented).toBe(false);
 
     const customEvent = eventSpy.mock.calls[0][0] as CustomEvent<IBreadcrumb>;
 
     expect(customEvent.detail).toEqual(items[0]);
   });
 
-  it('should call preventDefault when a breadcrumb without url is clicked', async () => {
+  it('should render a button and emit breadcrumbClick when a breadcrumb has no url', async () => {
     const page = await newSpecPage({
-      components: [ModusWcBreadcrumbs],
+      components: [ModusWcBreadcrumbs, ModusWcLink],
       html: '<modus-wc-breadcrumbs aria-label="Default breadcrumbs"></modus-wc-breadcrumbs>',
     });
 
@@ -92,19 +143,28 @@ describe('modus-wc-breadcrumbs', () => {
 
     const component = page.rootInstance as ModusWcBreadcrumbs;
     component.items = itemsWithoutUrl;
+    const eventSpy = jest.fn();
+    page.root?.addEventListener('breadcrumbClick', eventSpy);
 
     await page.waitForChanges();
 
-    const mockEvent = new MouseEvent('click');
-    const preventDefaultSpy = jest.spyOn(mockEvent, 'preventDefault');
-    component['handleClick'](mockEvent, itemsWithoutUrl[1]);
+    const fallbackButton = page.root?.querySelector('button');
+    expect(fallbackButton?.textContent?.trim()).toBe('Subpage without URL');
 
-    expect(preventDefaultSpy).toHaveBeenCalled();
+    const clickEvent = new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+    });
+    fallbackButton?.dispatchEvent(clickEvent);
+
+    expect(clickEvent.defaultPrevented).toBe(true);
+    const customEvent = eventSpy.mock.calls[0][0] as CustomEvent<IBreadcrumb>;
+    expect(customEvent.detail).toEqual(itemsWithoutUrl[1]);
   });
 
   it('should prevent navigation for unsafe breadcrumb url protocols', async () => {
     const page = await newSpecPage({
-      components: [ModusWcBreadcrumbs],
+      components: [ModusWcBreadcrumbs, ModusWcLink],
       html: '<modus-wc-breadcrumbs aria-label="Unsafe breadcrumbs"></modus-wc-breadcrumbs>',
     });
 
