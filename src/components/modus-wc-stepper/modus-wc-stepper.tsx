@@ -13,7 +13,13 @@ import { Orientation } from '../types';
 import { Attributes, inheritAriaAttributes } from '../utils';
 
 export interface IStepperItem {
-  /** The color theme of the step */
+  /** When false, hides the connector drawn after this step. Shown by default. */
+  connector?: boolean;
+  /** Custom content to display in the step indicator */
+  content?: string;
+  /** Custom CSS class to apply to the step */
+  customClass?: string;
+  /** Color theme of the step indicator. Kept for existing color names. */
   color?:
     | 'primary'
     | 'secondary'
@@ -23,12 +29,10 @@ export interface IStepperItem {
     | 'warning'
     | 'error'
     | 'neutral';
-  /** Custom content to display in the step indicator */
-  content?: string;
-  /** Custom CSS class to apply to the step */
-  customClass?: string;
   /** Text label for the step */
   label?: string;
+  /** Step progress. Defaults to pending. */
+  state?: 'completed' | 'active' | 'pending';
   /** Secondary text rendered beneath the step label */
   subLabel?: string;
 }
@@ -89,11 +93,12 @@ export class ModusWcStepper {
   private getStepAriaLabel(step: IStepperItem, index: number): string {
     const stepLabel = this.getStepLabel(step);
 
-    if (stepLabel && step.subLabel) {
-      return `${stepLabel}, ${step.subLabel}`;
-    }
+    const name =
+      stepLabel && step.subLabel
+        ? `${stepLabel}, ${step.subLabel}`
+        : stepLabel || step.subLabel || `Step ${index + 1}`;
 
-    return stepLabel || step.subLabel || `Step ${index + 1}`;
+    return step.state ? `${name}, ${step.state}` : name;
   }
 
   private getClassesForStep(step: IStepperItem): string {
@@ -101,6 +106,8 @@ export class ModusWcStepper {
 
     // The order CSS classes are added matters to CSS specificity
     if (step.color) classList.push(`modus-wc-step-${step.color}`);
+    if (step.state) classList.push(`modus-wc-step-${step.state}`);
+    if (step.connector === false) classList.push('modus-wc-step-no-connector');
     if (step.customClass) classList.push(step.customClass);
 
     return classList.join(' ');
@@ -121,17 +128,36 @@ export class ModusWcStepper {
         <ul class={this.getClasses()} {...this.inheritedAttributes}>
           {this.steps.map((step, index) => {
             const stepLabel = this.getStepLabel(step);
+            const ariaCurrent = step.state === 'active' ? 'step' : undefined;
+            const showCheck = step.state === 'completed' && !step.content;
 
             return (
               <li
+                // Interactive steps mark the current step on the focusable button.
+                aria-current={isInteractive ? undefined : ariaCurrent}
+                aria-label={
+                  isInteractive || !step.state
+                    ? undefined
+                    : this.getStepAriaLabel(step, index)
+                }
                 class={this.getClassesForStep(step)}
                 key={index}
-                data-content={step.content}
+                // An empty value clears the step number behind the check icon.
+                data-content={showCheck ? '' : step.content}
               >
+                {showCheck && (
+                  <modus-wc-icon
+                    class="modus-wc-stepper-step-icon"
+                    decorative
+                    name="check"
+                    size="xs"
+                  ></modus-wc-icon>
+                )}
                 {isInteractive && (
                   <button
                     type="button"
                     class="modus-wc-stepper-step-button"
+                    aria-current={ariaCurrent}
                     aria-label={this.getStepAriaLabel(step, index)}
                     onClick={() => this.handleStepActivate(index)}
                   ></button>
