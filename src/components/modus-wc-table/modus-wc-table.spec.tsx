@@ -1525,6 +1525,7 @@ describe('modus-wc-table', () => {
         header: 'Status',
         align: 'center',
       },
+      { id: 'owner', accessor: 'name', header: 'Owner', align: 'left' },
     ];
     component.data = [
       { name: 'Products', count: 1200, status: 'Active' },
@@ -1544,6 +1545,8 @@ describe('modus-wc-table', () => {
     expect(countHeader.querySelector('.sort-icon')).not.toBeNull();
     expect(statusHeader.classList.contains('column-align-center')).toBe(true);
     expect(statusHeader.classList.contains('column-align-right')).toBe(false);
+    // Left is the default, so it adds no class.
+    expect(headers[3].className).not.toContain('column-align');
 
     const rows = page.root!.querySelectorAll('tbody tr');
     rows.forEach((row) => {
@@ -1553,10 +1556,8 @@ describe('modus-wc-table', () => {
       expect(cells[1].classList.contains('column-align-right')).toBe(true);
       expect(cells[1].querySelector('span')).not.toBeNull();
       expect(cells[2].classList.contains('column-align-center')).toBe(true);
+      expect(cells[3].className).not.toContain('column-align');
     });
-
-    expect(component['getColumnAlignClass']('left')).toBeUndefined();
-    expect(component['getColumnAlignClass'](undefined)).toBeUndefined();
   });
 
   it('should test header cell styles and alignment features', async () => {

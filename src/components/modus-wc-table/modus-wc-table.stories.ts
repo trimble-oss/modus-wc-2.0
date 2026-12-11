@@ -60,9 +60,9 @@ const meta: Meta<TableStoryArgs> = {
             Interface: ITableColumn
             Properties:
             - accessor (string): Key to access data from row object
+            - align? ('left' | 'center' | 'right'): Horizontal alignment of the column's header and cells. Defaults to 'left'
             - cellRenderer? (function): Custom cell renderer (value, row) => string | HTMLElement
             - className? (string): Class names for the column
-            - align? ('left' | 'center' | 'right'): Horizontal alignment of the column's header and cells. Defaults to 'left'
             - header (string | HTMLElement): Header content
             - id (string): Unique identifier for the column
             - width? (string): Width style (e.g., '200px', '50%')
@@ -198,7 +198,6 @@ const createDemoColumns = (): ITableColumn[] => [
     header: 'ID',
     accessor: 'id',
     width: '60px',
-    align: 'center',
   },
   {
     id: 'name',
@@ -222,6 +221,33 @@ const createSortableColumns = (): ITableColumn[] => {
   const columns = createDemoColumns();
   return columns.map((col) => ({ ...col, sortable: true }));
 };
+
+const createAlignedColumns = (): ITableColumn[] => [
+  {
+    id: 'name',
+    header: 'Name',
+    accessor: 'name',
+  },
+  {
+    id: 'status',
+    header: 'Status',
+    accessor: 'status',
+    align: 'center',
+  },
+  {
+    id: 'requests',
+    header: 'Requests',
+    accessor: 'requests',
+    align: 'right',
+    sortable: true,
+  },
+];
+
+const createAlignedData = (): Record<string, unknown>[] => [
+  { id: '1', name: 'Products', status: 'Active', requests: 1200 },
+  { id: '2', name: 'Projects', status: 'Idle', requests: 45 },
+  { id: '3', name: 'Reports', status: 'Active', requests: 380 },
+];
 
 const createDemoData = (count = 5): Record<string, any>[] => {
   const data: Record<string, any>[] = [];
@@ -540,6 +566,65 @@ export const Sorting: Story = {
         // const table = document.querySelector('modus-wc-table');
         // table.columns = createSortableColumns();
         // table.data = createDemoData();
+      </script>
+    `;
+  },
+  args: {
+    density: 'comfortable',
+    sortable: true,
+  },
+};
+
+export const ColumnAlignment: Story = {
+  render: (args) => {
+    const columns = args.columns || createAlignedColumns();
+    const data = args.data || createAlignedData();
+    return html`
+      <modus-wc-table
+        .columns=${columns}
+        .data=${data}
+        .density=${args.density}
+        .hover=${args.hover}
+        .sortable=${args.sortable}
+        .paginated=${args.paginated}
+        .showPageSizeSelector=${args['show-page-size-selector']}
+        .customClass=${args['custom-class']}
+        .selectable=${args.selectable}
+        .zebra=${args.zebra}
+        .currentPage=${args['current-page']}
+        .pageSizeOptions=${args['page-size-options']}
+        .selectedRowIds=${args['selected-row-ids']}
+        .editable=${args.editable}
+        @sortChange=${action('sortChange')}
+      ></modus-wc-table>
+      <script>
+        // Set align on a column to align its header and cells. Columns without align stay left-aligned.
+        // const table = document.querySelector('modus-wc-table');
+        // table.columns = [
+        //   {
+        //     id: 'name',
+        //     header: 'Name',
+        //     accessor: 'name',
+        //   },
+        //   {
+        //     id: 'status',
+        //     header: 'Status',
+        //     accessor: 'status',
+        //     align: 'center',
+        //   },
+        //   {
+        //     id: 'requests',
+        //     header: 'Requests',
+        //     accessor: 'requests',
+        //     align: 'right',
+        //     sortable: true,
+        //   },
+        // ];
+        // table.data = [
+        //   { id: '1', name: 'Products', status: 'Active', requests: 1200 },
+        //   { id: '2', name: 'Projects', status: 'Idle', requests: 45 },
+        //   { id: '3', name: 'Reports', status: 'Active', requests: 380 },
+        // ];
       </script>
     `;
   },

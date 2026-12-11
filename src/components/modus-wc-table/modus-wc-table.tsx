@@ -37,12 +37,12 @@ import {
 export interface ITableColumn {
   /** Key to access data from row object */
   accessor: string;
+  /** Horizontal alignment of the column's header and cells. Defaults to 'left'. */
+  align?: 'left' | 'center' | 'right';
   /** Custom cell renderer */
   cellRenderer?: (value: unknown, row: unknown) => string | HTMLElement;
   /** Class names for the column */
   className?: string;
-  /** Horizontal alignment of the column's header and cells. Defaults to 'left'. */
-  align?: 'left' | 'center' | 'right';
   /** Header content - can be string or HTML */
   header: string | HTMLElement;
   /** Unique identifier for the column */
