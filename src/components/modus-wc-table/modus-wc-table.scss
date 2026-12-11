@@ -193,6 +193,50 @@ modus-wc-table .modus-wc-overflow-x-auto {
     vertical-align: middle;
   }
 
+  th.column-align-center,
+  td.column-align-center {
+    text-align: center;
+  }
+
+  th.column-align-right,
+  td.column-align-right {
+    text-align: right;
+  }
+
+  // Keep right-aligned header text clear of the sort icon. The density
+  // rules below reset the padding that th.sortable reserves for it.
+  th.column-align-right.sortable {
+    padding-right: var(--modus-wc-spacing-2xl);
+  }
+
+  // text-align only moves inline content. Auto margins move block-level
+  // renderer output that is narrower than the cell, and justify-content
+  // moves the items of flex output.
+  td.column-align-center:not(.editing) > * {
+    justify-content: center;
+    margin-inline: auto;
+  }
+
+  // Physical on purpose: 'right' means right in both LTR and RTL.
+  td.column-align-right:not(.editing) > * {
+    justify-content: right;
+    margin-left: auto;
+  }
+
+  // The badge is a block-level box inside an inline host, so the host needs
+  // a box of its own to take the auto margin.
+  td.column-align-center:not(.editing) > modus-wc-badge,
+  td.column-align-right:not(.editing) > modus-wc-badge {
+    display: block;
+    width: fit-content;
+  }
+
+  // Editors keep the alignment of the value they replace.
+  td.column-align-center.editing input,
+  td.column-align-right.editing input {
+    text-align: inherit;
+  }
+
   /* Apply styles based on table density */
   &.modus-wc-table-density-compact {
     td,

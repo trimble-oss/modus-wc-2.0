@@ -37,6 +37,8 @@ import {
 export interface ITableColumn {
   /** Key to access data from row object */
   accessor: string;
+  /** Horizontal alignment of the column's header and cells. Defaults to 'left'. */
+  align?: 'left' | 'center' | 'right';
   /** Custom cell renderer */
   cellRenderer?: (value: unknown, row: unknown) => string | HTMLElement;
   /** Class names for the column */
@@ -500,6 +502,16 @@ export class ModusWcTable {
   ): string | undefined {
     const meta = columnDef?.meta as { className?: string } | undefined;
     return meta?.className;
+  }
+
+  /** Class for center/right columns. Left and unknown values stay on the default alignment. */
+  private getColumnAlignClass(
+    align?: ITableColumn['align']
+  ): string | undefined {
+    if (align === 'center' || align === 'right') {
+      return `column-align-${align}`;
+    }
+    return undefined;
   }
 
   private hasColumnConfig(): boolean {
@@ -1360,11 +1372,13 @@ export class ModusWcTable {
               const sortProps = this.getSortHeaderProps(canSort, sortStatus);
               const columnClassName =
                 this.getColumnClassName(tanCol?.columnDef) ?? column.className;
+              const columnAlignClass = this.getColumnAlignClass(column.align);
 
               return (
                 <th
                   class={{
                     [columnClassName || '']: !!columnClassName,
+                    [columnAlignClass || '']: !!columnAlignClass,
                     ...sortProps.classFlags,
                   }}
                   style={{ width: column.width }}
@@ -1458,11 +1472,15 @@ export class ModusWcTable {
                       this.getColumnClassName(
                         this.table?.getColumn(column.id)?.columnDef
                       ) ?? column.className;
+                    const columnAlignClass = this.getColumnAlignClass(
+                      column.align
+                    );
 
                     return (
                       <td
                         class={{
                           [columnClassName || '']: !!columnClassName,
+                          [columnAlignClass || '']: !!columnAlignClass,
                           editing,
                           'editable-cell':
                             !!column.editor && this.isRowEditable(row),
