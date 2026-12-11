@@ -58,6 +58,9 @@ modus-wc-pagination
   // Stay borderless when disabled flips to enabled. The button fades
   // border-color over 0.2s, which flashes a stroke on the arrow controls.
   border: none;
+
+  // The join rounds the hosts, so each button takes its corners from there.
+  border-radius: inherit;
   box-shadow: 0 1px 1px
     color-mix(in sRGB, var(--modus-wc-color-black) 5%, transparent);
   color: var(--modus-wc-color-base-content);
