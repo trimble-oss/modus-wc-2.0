@@ -1597,6 +1597,10 @@ describe('modus-wc-table', () => {
     expect(cells[0].classList.contains('column-align-center')).toBe(true);
     expect(cells[1].classList.contains('column-align-right')).toBe(true);
     expect(cells[2].classList.contains('column-align-left')).toBe(true);
+
+    expect(component['getColumnDefAlignClass'](undefined)).toBe(
+      'column-align-center'
+    );
   });
 
   it('should test header cell styles and alignment features', async () => {
