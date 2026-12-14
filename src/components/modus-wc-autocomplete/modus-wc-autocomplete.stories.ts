@@ -161,6 +161,7 @@ interface AutocompleteArgs {
   initialNavigation?: boolean;
   label?: string;
   'leave-menu-open'?: boolean;
+  'listbox-label'?: string;
   'max-chips'?: number;
   'min-chars': number;
   'min-input-width'?: number;
@@ -193,6 +194,7 @@ const meta: Meta<AutocompleteArgs> = {
     items: items,
     label: 'Label',
     'leave-menu-open': false,
+    'listbox-label': 'Suggestions',
     'max-chips': 4,
     'min-chars': 0,
     'min-input-width': 15,
@@ -452,6 +454,7 @@ const Template: Story = {
   .items=${args.items}
   label=${ifDefined(args.label)}
   ?leave-menu-open=${args['leave-menu-open']}
+  listbox-label=${ifDefined(args['listbox-label'])}
   min-chars=${args['min-chars']}
   min-input-width=${ifDefined(args['min-input-width'])}
   ?multi-select=${false}
@@ -501,6 +504,7 @@ export const WithCustomIconSlot: Story = {
   .items=${args.items}
   label=${ifDefined(args.label)}
   ?leave-menu-open=${args['leave-menu-open']}
+  listbox-label=${ifDefined(args['listbox-label'])}
   min-chars=${args['min-chars']}
   min-input-width=${ifDefined(args['min-input-width'])}
   ?multi-select=${false}
@@ -930,6 +934,22 @@ export const CustomMenuItems: Story = {
       );
     };
 
+    const highlightSlottedOption = (
+      autocomplete: Element,
+      items: HTMLElement[],
+      index: number
+    ) => {
+      items.forEach((item, itemIndex) => {
+        (item as HTMLElement & { focused?: boolean }).focused =
+          itemIndex === index;
+      });
+      const input = autocomplete.querySelector('input');
+      const option = items[index]?.querySelector('[role="option"]');
+      if (input && option?.id) {
+        input.setAttribute('aria-activedescendant', option.id);
+      }
+    };
+
     const handleCustomKeyDown = (e: KeyboardEvent) => {
       const autocomplete = (e.target as HTMLInputElement).closest(
         'modus-wc-autocomplete'
@@ -945,49 +965,44 @@ export const CustomMenuItems: Story = {
       if (autocomplete.disabled || autocomplete.readOnly) return;
 
       const visibleItems = getVisibleItems(autocomplete);
-
-      // Get all button elements within visible menu items
-      const buttons = visibleItems
-        .map((item) => item.querySelector('button'))
-        .filter(Boolean) as HTMLButtonElement[];
-      const currentFocusedButton = document.activeElement as HTMLButtonElement;
-      const currentIndex = buttons.indexOf(currentFocusedButton);
+      const currentIndex = visibleItems.findIndex(
+        (item) => (item as HTMLElement & { focused?: boolean }).focused
+      );
+      const input = autocomplete.querySelector('input');
 
       switch (e.key) {
         case 'ArrowDown': {
           e.preventDefault();
-          // Open menu when arrow key is pressed
           void autocomplete.openMenu();
 
           let nextIndex = currentIndex + 1;
-          // Stop at the last item instead of wrapping
-          if (nextIndex >= buttons.length) return;
+          if (nextIndex >= visibleItems.length) return;
           if (nextIndex < 0) nextIndex = 0;
 
-          buttons[nextIndex]?.focus();
+          highlightSlottedOption(autocomplete, visibleItems, nextIndex);
+          input?.focus();
           break;
         }
 
         case 'ArrowUp': {
           e.preventDefault();
-          // Open menu when arrow key is pressed
           void autocomplete.openMenu();
 
-          let prevIndex = currentIndex - 1;
-          // Stop at the first item instead of wrapping
+          const prevIndex = currentIndex - 1;
           if (prevIndex < 0) return;
 
-          buttons[prevIndex]?.focus();
+          highlightSlottedOption(autocomplete, visibleItems, prevIndex);
+          input?.focus();
           break;
         }
 
         case 'Enter': {
           e.preventDefault();
-          // If a button is focused, click it
-          if (buttons.includes(currentFocusedButton)) {
-            currentFocusedButton.click();
-          }
-          const input = autocomplete.querySelector('input');
+          const activeItem = visibleItems[currentIndex];
+          const option = activeItem?.querySelector<HTMLElement>(
+            '.modus-wc-menu-item-option'
+          );
+          option?.click();
           input?.focus();
           break;
         }
@@ -995,8 +1010,10 @@ export const CustomMenuItems: Story = {
         case 'Escape': {
           e.preventDefault();
           void autocomplete.closeMenu();
-          // Return focus to input
-          const input = autocomplete.querySelector('input');
+          visibleItems.forEach((item) => {
+            (item as HTMLElement & { focused?: boolean }).focused = false;
+          });
+          input?.removeAttribute('aria-activedescendant');
           input?.focus();
           break;
         }
@@ -1139,6 +1156,7 @@ modus-wc-menu-item.hidden {
   input-tab-index=${ifDefined(args['input-tab-index'])}
   label=${ifDefined(args.label)}
   ?leave-menu-open=${args['leave-menu-open']}
+  listbox-label=${ifDefined(args['listbox-label'])}
   min-chars=${args['min-chars']}
   ?multi-select=${false}
   name=${ifDefined(args.name)}
@@ -1379,95 +1397,15 @@ export const CustomEventHandlers: Story = {
       void (open ? autocomplete.openMenu() : autocomplete.closeMenu());
     };
 
-    // Custom keydown handler with skip navigation and escape animation
-    const customKeyDown = (e: KeyboardEvent) => {
-      const autocomplete = document.getElementById(
-        'autocomplete-custom-event-handlers'
-      ) as AutocompleteElement;
+    // Play a short scale animation when Escape is pressed.
+    const customEscapeKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const autocomplete = e.currentTarget as HTMLElement | null;
       if (!autocomplete) return;
-
-      // Prevent default for navigation keys
-      if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(e.key)) {
-        e.preventDefault();
-      }
-
-      const visibleItems = args.items.filter(
-        (item) => item.visibleInMenu && !item.disabled
-      );
-
-      switch (e.key) {
-        case 'Escape':
-          args.items = args.items.map((item) => ({
-            ...item,
-            focused: false,
-          }));
-          autocomplete.items = [...args.items];
-          requestMenu(autocomplete, false);
-          // Custom: Show escape animation
-          autocomplete.style.transform = 'scale(0.98)';
-          setTimeout(() => {
-            autocomplete.style.transform = '';
-          }, 200);
-          break;
-
-        case 'ArrowDown': {
-          // Open menu if not already open
-          requestMenu(autocomplete, true);
-
-          const currentIndex = visibleItems.findIndex((item) => item.focused);
-          const nextIndex =
-            currentIndex < 0
-              ? 0
-              : Math.min(currentIndex + 1, visibleItems.length - 1);
-
-          // Custom: Skip every other item for faster navigation
-          const skipIndex =
-            nextIndex + 1 < visibleItems.length ? nextIndex + 1 : nextIndex;
-
-          args.items = args.items.map((item) => ({
-            ...item,
-            focused: visibleItems[skipIndex]?.value === item.value,
-          }));
-          break;
-        }
-
-        case 'ArrowUp': {
-          const currentIndex = visibleItems.findIndex((item) => item.focused);
-          const prevIndex =
-            currentIndex < 0
-              ? visibleItems.length - 1
-              : Math.max(currentIndex - 1, 0);
-
-          // Custom: Skip every other item for faster navigation
-          const skipIndex = prevIndex - 1 >= 0 ? prevIndex - 1 : prevIndex;
-
-          args.items = args.items.map((item) => ({
-            ...item,
-            focused: visibleItems[skipIndex]?.value === item.value,
-          }));
-          break;
-        }
-
-        case 'Enter': {
-          const focusedItem = visibleItems.find((item) => item.focused);
-          if (focusedItem) {
-            // For single select, clear previous selection
-            args.items = args.items.map((item) => ({
-              ...item,
-              selected: item.value === focusedItem.value,
-              focused: false,
-            }));
-            autocomplete.value = focusedItem.label;
-            requestMenu(autocomplete, false);
-          }
-          break;
-        }
-
-        default:
-          return;
-      }
-
-      autocomplete.items = [...args.items];
+      autocomplete.style.transform = 'scale(0.98)';
+      setTimeout(() => {
+        autocomplete.style.transform = '';
+      }, 200);
     };
 
     // Custom input change handler with fuzzy character matching
@@ -1627,9 +1565,9 @@ export const CustomEventHandlers: Story = {
         ?show-spinner=${args['show-spinner']}
         size=${ifDefined(args.size)}
         value=${args.value}
-        .customKeyDown=${customKeyDown}
         .customInputChange=${customInputChange}
         .customItemSelect=${customItemSelect}
+        @keydown=${customEscapeKeyDown}
         @inputBlur=${() => { menuRequestedOpen = false; }}
       ></modus-wc-autocomplete>
       <script>
@@ -1645,71 +1583,14 @@ export const CustomEventHandlers: Story = {
         //   void (open ? autocomplete.openMenu() : autocomplete.closeMenu());
         // };
         //
-        // const customKeyDown = (e) => {
-        //   if (!autocomplete) return;
-        //   if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(e.key)) {
-        //     e.preventDefault();
-        //   }
-        //   const visibleItems = autocomplete.items.filter(
-        //     (item) => item.visibleInMenu && !item.disabled
-        //   );
-        //   switch (e.key) {
-        //     case 'Escape':
-        //       autocomplete.items = autocomplete.items.map((item) => ({
-        //         ...item,
-        //         focused: false,
-        //       }));
-        //       requestMenu(false);
-        //       autocomplete.style.transform = 'scale(0.98)';
-        //       setTimeout(() => {
-        //         autocomplete.style.transform = '';
-        //       }, 200);
-        //       break;
-        //     case 'ArrowDown': {
-        //       requestMenu(true);
-        //       const currentIndex = visibleItems.findIndex((item) => item.focused);
-        //       const nextIndex =
-        //         currentIndex < 0
-        //           ? 0
-        //           : Math.min(currentIndex + 1, visibleItems.length - 1);
-        //       const skipIndex =
-        //         nextIndex + 1 < visibleItems.length ? nextIndex + 1 : nextIndex;
-        //       autocomplete.items = autocomplete.items.map((item) => ({
-        //         ...item,
-        //         focused: visibleItems[skipIndex]?.value === item.value,
-        //       }));
-        //       break;
-        //     }
-        //     case 'ArrowUp': {
-        //       const currentIndex = visibleItems.findIndex((item) => item.focused);
-        //       const prevIndex =
-        //         currentIndex < 0
-        //           ? visibleItems.length - 1
-        //           : Math.max(currentIndex - 1, 0);
-        //       const skipIndex = prevIndex - 1 >= 0 ? prevIndex - 1 : prevIndex;
-        //       autocomplete.items = autocomplete.items.map((item) => ({
-        //         ...item,
-        //         focused: visibleItems[skipIndex]?.value === item.value,
-        //       }));
-        //       break;
-        //     }
-        //     case 'Enter': {
-        //       const focusedItem = visibleItems.find((item) => item.focused);
-        //       if (focusedItem) {
-        //         autocomplete.items = autocomplete.items.map((item) => ({
-        //           ...item,
-        //           selected: item.value === focusedItem.value,
-        //           focused: false,
-        //         }));
-        //         autocomplete.value = focusedItem.label;
-        //         requestMenu(false);
-        //       }
-        //       break;
-        //     }
-        //     default:
-        //       return;
-        //   }
-        // };
+        // // Play a short scale animation when Escape is pressed.
+        // autocomplete.addEventListener('keydown', (e) => {
+        //   if (e.key !== 'Escape') return;
+        //   autocomplete.style.transform = 'scale(0.98)';
+        //   setTimeout(() => {
+        //     autocomplete.style.transform = '';
+        //   }, 200);
+        // });
         //
         // const customInputChange = (value) => {
         //   if (!autocomplete) return;
@@ -1786,7 +1667,6 @@ export const CustomEventHandlers: Story = {
         //   }
         // };
         //
-        // autocomplete.customKeyDown = customKeyDown;
         // autocomplete.customInputChange = customInputChange;
         // autocomplete.customItemSelect = customItemSelect;
         // autocomplete.addEventListener('inputBlur', () => {
@@ -1820,11 +1700,10 @@ export const CustomEventHandlers: Story = {
   parameters: {
     docs: {
       description: {
-        story: `This example demonstrates custom event handlers with three specific behaviors:
+        story: `This example demonstrates custom event handlers:
 
-1. **Skip Navigation**: Arrow keys skip every other item for 2x faster navigation
-2. **Escape Animation**: Pressing Escape triggers a subtle scale animation
-3. **Fuzzy Character Search**: Instead of normal substring matching, this searches for items containing ALL typed characters in any order
+1. **Escape animation**: Pressing Escape plays a short scale animation
+2. **Fuzzy Character Search**: Instead of normal substring matching, this searches for items containing ALL typed characters in any order
 
 The fuzzy search allows finding items with scattered characters:
 - Type "pae" to find Pine**a**ppl**e**
@@ -2409,6 +2288,7 @@ export const ShadowDomParent: Story = {
             items: IAutocompleteItem[];
             label: string;
             leaveMenuOpen: boolean;
+            listboxLabel: string;
             maxChips: number;
             minChars: number;
             minInputWidth: number;
@@ -2443,6 +2323,9 @@ export const ShadowDomParent: Story = {
           }
           if (typeof v['leave-menu-open'] === 'boolean') {
             autocompleteEl.leaveMenuOpen = v['leave-menu-open'];
+          }
+          if (typeof v['listbox-label'] === 'string') {
+            autocompleteEl.listboxLabel = v['listbox-label'];
           }
           if (typeof v['max-chips'] === 'number') {
             autocompleteEl.maxChips = v['max-chips'];

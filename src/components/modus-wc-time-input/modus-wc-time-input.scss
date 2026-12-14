@@ -3,12 +3,15 @@
 * Only add styles here that should not be applied by Tailwind, Daisy, or the theme.
 */
 
-.modus-wc-input {
+modus-wc-time-input .modus-wc-time-input.modus-wc-input {
   @include feedback-levels;
   @include sizing-tokens;
+  @include input-disabled-state;
 }
 
 modus-wc-time-input {
+  @include input-disabled-overlay;
+
   .modus-wc-input-label {
     padding-bottom: var(--modus-wc-spacing-sm);
   }
@@ -72,4 +75,16 @@ modus-wc-time-input {
 [data-theme='connect-light'] modus-wc-time-input .modus-wc-time-input,
 [data-theme='connect-dark'] modus-wc-time-input .modus-wc-time-input {
   @include connect-input-styles;
+  @include connect-text-input-feedback;
+}
+
+// Modern only: 2px primary focus halo for mouse and keyboard focus, including the clock icon click.
+[data-theme^='modus-modern']
+  modus-wc-time-input
+  .modus-wc-time-input.modus-wc-input:focus,
+[data-theme^='modus-modern']
+  modus-wc-time-input
+  .modus-wc-time-input.modus-wc-input:focus-within {
+  outline: 2px solid var(--modus-wc-color-primary);
+  outline-offset: 2px;
 }

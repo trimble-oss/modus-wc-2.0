@@ -98,8 +98,8 @@ modus-wc-badge .modus-wc-badge {
     }
 
     &.modus-wc-badge-neutral {
-      border-color: var(--modus-wc-color-gray-1);
-      color: var(--modus-wc-color-gray-1);
+      border-color: var(--modus-wc-color-base-200);
+      color: var(--modus-wc-color-base-content);
     }
 
     &.modus-wc-badge-high-contrast {
@@ -121,6 +121,15 @@ modus-wc-badge .modus-wc-badge {
       border-color: var(--modus-wc-color-error);
       color: var(--modus-wc-color-error);
     }
+  }
+
+  // Shapes - must come after variants to override their border-radius
+  &.modus-wc-badge-ellipse {
+    border-radius: 9999px;
+  }
+
+  &.modus-wc-badge-rectangle {
+    border-radius: var(--modus-wc-border-radius-md);
   }
 }
 
@@ -188,6 +197,23 @@ modus-wc-badge .modus-wc-badge {
     background-color: transparent;
     border: 1px solid;
     border-radius: var(--modus-wc-border-radius-badge);
+
+    &.modus-wc-badge-neutral {
+      border-color: var(--modus-wc-color-base-200);
+    }
+  }
+
+  // Shapes - :not() chain matches the specificity of the default color rule above
+  &.modus-wc-badge-ellipse:not(.modus-wc-badge-text):not(
+      .modus-wc-badge-rectangle
+    ) {
+    border-radius: 9999px;
+  }
+
+  &.modus-wc-badge-rectangle:not(.modus-wc-badge-text):not(
+      .modus-wc-badge-ellipse
+    ) {
+    border-radius: var(--modus-wc-border-radius-md);
   }
 }
 

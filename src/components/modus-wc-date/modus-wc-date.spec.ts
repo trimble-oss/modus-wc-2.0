@@ -110,6 +110,27 @@ describe('modus-wc-date', () => {
     expect(page.root).toMatchSnapshot();
   });
 
+  it('should associate error feedback with both range inputs', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcDate, ModusWcInputFeedback],
+      html: '<modus-wc-date aria-label="Range" type="range" input-id="range-date"></modus-wc-date>',
+    });
+    const component = page.rootInstance as ModusWcDate;
+    component.feedback = { level: 'error', message: 'Choose a valid range.' };
+    await page.waitForChanges();
+
+    const inputs = page.root!.querySelectorAll('input');
+    const message = page.root!.querySelector('modus-wc-input-feedback span')!;
+    expect(inputs.length).toBe(2);
+    expect(message.id).toBe('range-date-feedback');
+    inputs.forEach((input) => {
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      expect(input.getAttribute('aria-describedby')).toBe(
+        'range-date-feedback'
+      );
+    });
+  });
+
   it('should emit blur event', async () => {
     const page = await newSpecPage({
       components: [ModusWcDate],
@@ -2757,9 +2778,8 @@ describe('modus-wc-date', () => {
     expect(html).toContain('year-select');
 
     // Create a mock event to test the blur handlers
-    const mockEvent = {
-      stopPropagation: jest.fn(),
-    } as unknown as CustomEvent;
+    const stopPropagation = jest.fn();
+    const mockEvent = { stopPropagation } as unknown as CustomEvent;
 
     // Extract the calendar rendering logic to test the blur handlers
     // Since the handlers are inline arrow functions in the JSX,
@@ -2784,7 +2804,7 @@ describe('modus-wc-date', () => {
 
     // Test the blur handler logic
     blurHandler(mockEvent);
-    expect(mockEvent['stopPropagation']).toHaveBeenCalled();
+    expect(stopPropagation).toHaveBeenCalled();
   });
 
   it('should not dispatch focus event on input when calendar opens', async () => {
@@ -3078,6 +3098,238 @@ describe('modus-wc-date', () => {
 
     const weekNumbers = page.root!.querySelectorAll('.week-number');
     expect(weekNumbers.length).toBeGreaterThan(0);
+  });
+
+  describe('calendar grid semantics', () => {
+    it('should expose grid, rows and column headers when the calendar is open', async () => {
+      const page = await newSpecPage({
+        components: [ModusWcDate],
+        html: '<modus-wc-date aria-label="Grid test" value="2025-10-15"></modus-wc-date>',
+      });
+      const component = page.rootInstance as ModusWcDate;
+      component['showCalendar'] = true;
+      await page.waitForChanges();
+
+      const grid = page.root!.querySelector('[role="grid"]');
+      expect(grid).not.toBeNull();
+
+      const rows = grid!.querySelectorAll('[role="row"]');
+      expect(rows.length).toBe(7);
+
+      const columnHeaders = rows[0].querySelectorAll('[role="columnheader"]');
+      expect(columnHeaders.length).toBe(7);
+      expect(columnHeaders[0].textContent).toBe('Su');
+
+      Array.from(rows)
+        .slice(1)
+        .forEach((row) => {
+          const cells = Array.from(row.children);
+          expect(cells.length).toBe(7);
+          cells.forEach((cell) => {
+            expect(cell.getAttribute('role')).toBe('gridcell');
+          });
+        });
+    });
+
+    it('should not declare the grid multiselectable in single-date mode', async () => {
+      const page = await newSpecPage({
+        components: [ModusWcDate],
+        html: '<modus-wc-date aria-label="Single grid test" value="2025-10-15"></modus-wc-date>',
+      });
+      const component = page.rootInstance as ModusWcDate;
+      component['showCalendar'] = true;
+      await page.waitForChanges();
+
+      const grid = page.root!.querySelector('[role="grid"]');
+      expect(grid).not.toBeNull();
+      expect(grid!.hasAttribute('aria-multiselectable')).toBe(false);
+    });
+
+    it('should label weekday column headers with full names and keep the short visible text', async () => {
+      const page = await newSpecPage({
+        components: [ModusWcDate],
+        html: '<modus-wc-date aria-label="Weekday names test" value="2025-10-15"></modus-wc-date>',
+      });
+      const component = page.rootInstance as ModusWcDate;
+      component['showCalendar'] = true;
+      await page.waitForChanges();
+
+      const headers = Array.from(page.root!.querySelectorAll('.day-header'));
+      expect(headers.map((header) => header.textContent)).toEqual([
+        'Su',
+        'Mo',
+        'Tu',
+        'We',
+        'Th',
+        'Fr',
+        'Sat',
+      ]);
+      expect(
+        headers.map((header) => header.getAttribute('aria-label'))
+      ).toEqual([
+        'Sunday',
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+      ]);
+    });
+
+    it('should give one gridcell the Tab stop and focus gridcells rather than day buttons', async () => {
+      const page = await newSpecPage({
+        components: [ModusWcDate],
+        html: '<modus-wc-date aria-label="Tab stop test" value="2025-10-15"></modus-wc-date>',
+      });
+      const component = page.rootInstance as ModusWcDate;
+      component['showCalendar'] = true;
+      await page.waitForChanges();
+
+      const tabStops = page.root!.querySelectorAll(
+        '[role="gridcell"][tabindex="0"]'
+      );
+      expect(tabStops.length).toBe(1);
+      expect(tabStops[0].getAttribute('data-iso-date')).toBe('2025-10-15');
+
+      const focusSpy = jest.spyOn(tabStops[0] as HTMLElement, 'focus');
+      component['focusCalendarDay'](
+        component['calendarRef'],
+        new Date(2025, 9, 15)
+      );
+      expect(focusSpy).toHaveBeenCalled();
+    });
+
+    it('should select the day when Enter is pressed on its gridcell', async () => {
+      const page = await newSpecPage({
+        components: [ModusWcDate],
+        html: '<modus-wc-date aria-label="Enter test" value="2025-10-15"></modus-wc-date>',
+      });
+      const component = page.rootInstance as ModusWcDate;
+      component['showCalendar'] = true;
+      await page.waitForChanges();
+
+      const selectSpy = jest.spyOn(
+        component as unknown as { handleDateSelect: (date: Date) => void },
+        'handleDateSelect'
+      );
+      const cell = page.root!.querySelector(
+        '[role="gridcell"][data-iso-date="2025-10-16"]'
+      ) as HTMLElement;
+      cell.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
+      );
+
+      expect(selectSpy).toHaveBeenCalledWith(new Date(2025, 9, 16));
+    });
+
+    it('should mark only today with aria-current="date"', async () => {
+      const page = await newSpecPage({
+        components: [ModusWcDate],
+        html: '<modus-wc-date aria-label="Today test"></modus-wc-date>',
+      });
+      const component = page.rootInstance as ModusWcDate;
+      component['showCalendar'] = true;
+      await page.waitForChanges();
+
+      const now = new Date();
+      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const current = page.root!.querySelectorAll('[aria-current="date"]');
+      expect(current.length).toBe(1);
+      expect(current[0].getAttribute('role')).toBe('gridcell');
+      expect(current[0].getAttribute('data-iso-date')).toBe(todayIso);
+    });
+
+    it('should mark only the selected day with aria-selected', async () => {
+      const page = await newSpecPage({
+        components: [ModusWcDate],
+        html: '<modus-wc-date aria-label="Grid selection test" value="2025-10-15"></modus-wc-date>',
+      });
+      const component = page.rootInstance as ModusWcDate;
+      component['showCalendar'] = true;
+      await page.waitForChanges();
+
+      const selectedCells = page.root!.querySelectorAll(
+        '[role="gridcell"][aria-selected="true"]'
+      );
+      expect(selectedCells.length).toBe(1);
+
+      const selectedButton = selectedCells[0].querySelector('.calendar-day');
+      expect(selectedButton?.getAttribute('data-iso-date')).toBe('2025-10-15');
+
+      expect(
+        page.root!.querySelectorAll('[role="gridcell"][aria-selected="false"]')
+          .length
+      ).toBe(41);
+    });
+
+    it('should render week numbers as row headers inside each row', async () => {
+      const page = await newSpecPage({
+        components: [ModusWcDate],
+        html: '<modus-wc-date aria-label="Grid week numbers test" value="2025-10-15" show-week-numbers="true"></modus-wc-date>',
+      });
+      const component = page.rootInstance as ModusWcDate;
+      component['showCalendar'] = true;
+      await page.waitForChanges();
+
+      const rows = page.root!.querySelectorAll('[role="grid"] [role="row"]');
+      expect(
+        rows[0].querySelector('.week-number-header')?.getAttribute('role')
+      ).toBe('columnheader');
+
+      Array.from(rows)
+        .slice(1)
+        .forEach((row) => {
+          expect(row.firstElementChild?.getAttribute('role')).toBe('rowheader');
+          expect(row.firstElementChild?.className).toBe('week-number');
+          expect(row.firstElementChild?.getAttribute('aria-label')).toBe(
+            `Week ${row.firstElementChild?.textContent}`
+          );
+        });
+    });
+
+    it('should mark every day in the confirmed range as selected in range mode', async () => {
+      const page = await newSpecPage({
+        components: [ModusWcDate],
+        html: '<modus-wc-date aria-label="Grid range test" type="range" value="2026-06-10" end-value="2026-06-20"></modus-wc-date>',
+      });
+      const component = page.rootInstance as ModusWcDate;
+      component['showStartCalendar'] = true;
+      await page.waitForChanges();
+
+      const selectedDates = Array.from(
+        page.root!.querySelectorAll('[role="gridcell"][aria-selected="true"]')
+      ).map((cell) =>
+        cell.querySelector('.calendar-day')?.getAttribute('data-iso-date')
+      );
+      expect(selectedDates).toEqual([
+        '2026-06-10',
+        '2026-06-11',
+        '2026-06-12',
+        '2026-06-13',
+        '2026-06-14',
+        '2026-06-15',
+        '2026-06-16',
+        '2026-06-17',
+        '2026-06-18',
+        '2026-06-19',
+        '2026-06-20',
+      ]);
+      expect(
+        page
+          .root!.querySelector('[role="grid"]')
+          ?.getAttribute('aria-multiselectable')
+      ).toBe('true');
+
+      const emptyCells = page.root!.querySelectorAll(
+        '.calendar-day-cell--empty'
+      );
+      expect(emptyCells.length).toBeGreaterThan(0);
+      emptyCells.forEach((cell) => {
+        expect(cell.getAttribute('role')).toBe('gridcell');
+        expect(cell.getAttribute('aria-selected')).toBeNull();
+      });
+    });
   });
 
   // --- Tests for parseISODate anchored-regex fix ---
@@ -5016,10 +5268,10 @@ describe('modus-wc-date', () => {
         expect(june10Button).not.toBeNull();
 
         const focusSpy = jest.spyOn(
-          component as unknown as { focusCalendarDayButton: jest.Mock },
-          'focusCalendarDayButton'
+          component as unknown as { focusCalendarDay: jest.Mock },
+          'focusCalendarDay'
         );
-        component['focusCalendarDayButton'](
+        component['focusCalendarDay'](
           component['calendarRef'],
           new Date(2026, 5, 10)
         );
@@ -5043,8 +5295,8 @@ describe('modus-wc-date', () => {
         await page.waitForChanges();
 
         const focusSpy = jest.spyOn(
-          component as unknown as { focusCalendarDayButton: jest.Mock },
-          'focusCalendarDayButton'
+          component as unknown as { focusCalendarDay: jest.Mock },
+          'focusCalendarDay'
         );
 
         component['handleArrowKeys'](
@@ -5119,8 +5371,8 @@ describe('modus-wc-date', () => {
         const monthSpy = jest.fn();
         page.root!.addEventListener('calendarMonthChange', monthSpy);
         const focusSpy = jest.spyOn(
-          component as unknown as { focusCalendarDayButton: jest.Mock },
-          'focusCalendarDayButton'
+          component as unknown as { focusCalendarDay: jest.Mock },
+          'focusCalendarDay'
         );
 
         component['handleArrowKeys'](
@@ -5161,8 +5413,8 @@ describe('modus-wc-date', () => {
         await page.waitForChanges();
 
         const focusSpy = jest.spyOn(
-          component as unknown as { focusCalendarDayButton: jest.Mock },
-          'focusCalendarDayButton'
+          component as unknown as { focusCalendarDay: jest.Mock },
+          'focusCalendarDay'
         );
 
         component['handleArrowKeys'](
@@ -5201,8 +5453,8 @@ describe('modus-wc-date', () => {
         ) as HTMLButtonElement;
 
         const focusSpy = jest.spyOn(
-          component as unknown as { focusCalendarDayButton: jest.Mock },
-          'focusCalendarDayButton'
+          component as unknown as { focusCalendarDay: jest.Mock },
+          'focusCalendarDay'
         );
 
         const downEvent = {
@@ -5304,7 +5556,7 @@ describe('modus-wc-date', () => {
         const { component } = await createRangePage('value="2026-06-10"');
 
         expect(() =>
-          component['focusCalendarDayButton'](undefined, new Date(2026, 5, 10))
+          component['focusCalendarDay'](undefined, new Date(2026, 5, 10))
         ).not.toThrow();
       });
     });
@@ -6007,5 +6259,202 @@ describe('resolveReferencedAriaText', () => {
     });
 
     expect(resolveReferencedAriaText(host, 'any-id')).toBe('');
+  });
+});
+
+describe('date availability', () => {
+  it('disables listed dates and callback exclusions for pointer, keyboard, and typed input', async () => {
+    const { page, component } = await createDatePage(
+      '<modus-wc-date format="yyyy-mm-dd" value="2025-10-15" position="top-start"></modus-wc-date>'
+    );
+    const root = page.root!;
+    component.disabledDays = ['2025-10-16'];
+    const isDateEnabled = jest.fn(
+      (day: string) => day.slice(0, 10) !== '2025-10-17'
+    );
+    component.isDateEnabled = isDateEnabled;
+    await page.waitForChanges();
+    root
+      .querySelector('modus-wc-button[aria-label="Open calendar"]')!
+      .dispatchEvent(new CustomEvent('buttonClick'));
+    await page.waitForChanges();
+    expect(isDateEnabled).toHaveBeenCalledWith('2025-10-17T00:00:00');
+
+    const cell = (date: string) =>
+      root.querySelector<HTMLElement>(
+        `[role="gridcell"][data-iso-date="${date}"]`
+      )!;
+    for (const date of ['2025-10-16', '2025-10-17']) {
+      const disabledCell = cell(date);
+      const button = disabledCell.querySelector('button')!;
+      expect(button.hasAttribute('disabled')).toBe(true);
+      button.click();
+      disabledCell.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
+      );
+    }
+    expect(component.value).toBe('2025-10-15');
+
+    cell('2025-10-15').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })
+    );
+    await page.waitForChanges();
+    expect(cell('2025-10-18').tabIndex).toBe(0);
+
+    const change = jest.fn();
+    root.addEventListener('inputChange', change);
+    const input = root.querySelector('input')!;
+    input.value = '2025-10-16';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(change).toHaveBeenLastCalledWith(
+      expect.objectContaining({ detail: { target: { value: '' } } })
+    );
+    expect(input.value).toBe('2025-10-15');
+
+    component.disabledDays = ['2025-10-18'];
+    await page.waitForChanges();
+    expect(
+      cell('2025-10-16').querySelector('button')!.hasAttribute('disabled')
+    ).toBe(false);
+    expect(
+      cell('2025-10-18').querySelector('button')!.hasAttribute('disabled')
+    ).toBe(true);
+  });
+
+  it('rejects a typed range endpoint when its clamped date is disabled', async () => {
+    const { page, component } = await createRangePage(
+      'format="yyyy-mm-dd" value="2025-10-15" max="2025-10-20"'
+    );
+    component.disabledDays = ['2025-10-20'];
+    await page.waitForChanges();
+
+    const input = page.root!.querySelectorAll('input')[1];
+    input.value = '2025-10-21';
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(component.endValue).toBe('');
+    expect(input.value).toBe('');
+  });
+
+  it.each(['true', 'false'])(
+    'crosses into the next month when its first day is disabled (hide overflow: %s)',
+    async (hideOverflow) => {
+      const { page, component } = await createDatePage(
+        `<modus-wc-date value="2025-10-31" hide-overflow-dates="${hideOverflow}"></modus-wc-date>`
+      );
+      const root = page.root!;
+      component.disabledDays = ['2025-11-01'];
+      root
+        .querySelector('modus-wc-button[aria-label="Open calendar"]')!
+        .dispatchEvent(new CustomEvent('buttonClick'));
+      await page.waitForChanges();
+
+      root
+        .querySelector('[role="gridcell"][data-iso-date="2025-10-31"]')!
+        .dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })
+        );
+      await page.waitForChanges();
+      expect(
+        root
+          .querySelector('[role="gridcell"][tabindex="0"]')
+          ?.getAttribute('data-iso-date')
+      ).toBe('2025-11-02');
+    }
+  );
+
+  it.each([
+    { start: '2025-10-31', key: 'ArrowRight', expected: '2025-12-01' },
+    { start: '2025-12-01', key: 'ArrowLeft', expected: '2025-10-31' },
+  ])(
+    'skips fully disabled months with $key ($start -> $expected)',
+    async ({ start, key, expected }) => {
+      const { page, component } = await createDatePage(
+        `<modus-wc-date value="${start}"></modus-wc-date>`
+      );
+      const root = page.root!;
+      component.isDateEnabled = (isoDate) => !isoDate.startsWith('2025-11-');
+      root
+        .querySelector('modus-wc-button[aria-label="Open calendar"]')!
+        .dispatchEvent(new CustomEvent('buttonClick'));
+      await page.waitForChanges();
+
+      root
+        .querySelector(`[role="gridcell"][data-iso-date="${start}"]`)!
+        .dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      await page.waitForChanges();
+
+      expect(
+        root
+          .querySelector('[role="gridcell"][tabindex="0"]')
+          ?.getAttribute('data-iso-date')
+      ).toBe(expected);
+    }
+  );
+
+  it('stops cross-month arrow search at min/max bounds and finite search limit', async () => {
+    const { page: maxPage, component: maxComponent } = await createDatePage(
+      '<modus-wc-date value="2025-10-31" min="2025-10-01" max="2025-11-30"></modus-wc-date>'
+    );
+    const maxRoot = maxPage.root!;
+    maxComponent.isDateEnabled = (isoDate) => !isoDate.startsWith('2025-11-');
+    maxRoot
+      .querySelector('modus-wc-button[aria-label="Open calendar"]')!
+      .dispatchEvent(new CustomEvent('buttonClick'));
+    await maxPage.waitForChanges();
+    maxRoot
+      .querySelector('[role="gridcell"][data-iso-date="2025-10-31"]')!
+      .dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })
+      );
+    await maxPage.waitForChanges();
+    expect(
+      maxRoot
+        .querySelector('[role="gridcell"][tabindex="0"]')
+        ?.getAttribute('data-iso-date')
+    ).toBe('2025-10-31');
+
+    const { page: minPage, component: minComponent } = await createDatePage(
+      '<modus-wc-date value="2025-10-01" min="2025-09-01" max="2025-10-31"></modus-wc-date>'
+    );
+    const minRoot = minPage.root!;
+    minComponent.isDateEnabled = (isoDate) => !isoDate.startsWith('2025-09-');
+    minRoot
+      .querySelector('modus-wc-button[aria-label="Open calendar"]')!
+      .dispatchEvent(new CustomEvent('buttonClick'));
+    await minPage.waitForChanges();
+    minRoot
+      .querySelector('[role="gridcell"][data-iso-date="2025-10-01"]')!
+      .dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })
+      );
+    await minPage.waitForChanges();
+    expect(
+      minRoot
+        .querySelector('[role="gridcell"][tabindex="0"]')
+        ?.getAttribute('data-iso-date')
+    ).toBe('2025-10-01');
+
+    const { page: limitPage, component: limitComponent } = await createDatePage(
+      '<modus-wc-date value="2025-10-31"></modus-wc-date>'
+    );
+    const limitRoot = limitPage.root!;
+    limitComponent.isDateEnabled = (isoDate) =>
+      isoDate.startsWith('2025-10-31');
+    limitRoot
+      .querySelector('modus-wc-button[aria-label="Open calendar"]')!
+      .dispatchEvent(new CustomEvent('buttonClick'));
+    await limitPage.waitForChanges();
+    limitRoot
+      .querySelector('[role="gridcell"][data-iso-date="2025-10-31"]')!
+      .dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })
+      );
+    await limitPage.waitForChanges();
+    expect(
+      limitRoot
+        .querySelector('[role="gridcell"][tabindex="0"]')
+        ?.getAttribute('data-iso-date')
+    ).toBe('2025-10-31');
   });
 });

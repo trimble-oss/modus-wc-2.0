@@ -1,6 +1,7 @@
-.modus-wc-input {
+modus-wc-date .modus-wc-date-input.modus-wc-input {
   @include feedback-levels;
   @include sizing-tokens;
+  @include input-disabled-state;
 }
 
 modus-wc-date .modus-wc-date-input {
@@ -13,6 +14,8 @@ modus-wc-date .modus-wc-date-input {
 
 // Calendar styles
 modus-wc-date {
+  @include input-disabled-overlay;
+
   --calendar-grid-columns: repeat(7, 36px);
   --calendar-grid-columns-with-week-numbers: auto repeat(7, 36px);
 
@@ -144,6 +147,21 @@ modus-wc-date {
       .calendar-dates {
         column-gap: 0;
         row-gap: var(--modus-wc-spacing-xs);
+
+        // ARIA row wrapper; its cells stay direct items of the parent grid.
+        .calendar-week-row {
+          display: contents;
+        }
+
+        // Focus lands on the gridcell, so show the focused day on its button.
+        .calendar-day-cell:focus {
+          outline: none;
+        }
+
+        .calendar-day-cell:focus-visible .calendar-day {
+          background-color: var(--modus-wc-color-primary);
+          color: var(--modus-wc-color-white);
+        }
 
         .week-number {
           align-items: center;
@@ -413,6 +431,7 @@ modus-wc-date {
 [data-theme='connect-light'] modus-wc-date .modus-wc-date-input,
 [data-theme='connect-dark'] modus-wc-date .modus-wc-date-input {
   @include connect-input-styles;
+  @include connect-text-input-feedback;
 }
 
 [data-theme='modus-modern-dark'] modus-wc-date {
@@ -463,4 +482,12 @@ modus-wc-date {
       }
     }
   }
+}
+
+// Modern only: 2px primary focus halo on the date input (the calendar button uses the Modern button block).
+[data-theme^='modus-modern']
+  modus-wc-date
+  .modus-wc-date-input.modus-wc-input:focus {
+  outline: 2px solid var(--modus-wc-color-primary);
+  outline-offset: 2px;
 }

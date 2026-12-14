@@ -189,6 +189,7 @@ const Template: Story = {
   .visibility=${args.visibility}
   logo-name=${args['logo-name']}
 >
+ 
   <div slot="main-menu">Main menu contents</div>
   <div slot="notifications">Notification contents</div>
   <div slot="apps">App drawer contents</div>
@@ -221,7 +222,17 @@ const Template: Story = {
   },
 };
 
-export const Default: Story = { ...Template };
+export const Default: Story = {
+  ...Template,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The built-in logo button can be disabled by setting visibility.logo to false. To display the logo without wrapping it in a button, provide the logo through the start slot.',
+      },
+    },
+  },
+};
 
 export const CustomMenuAndSlots: Story = {
   render: (args) => {

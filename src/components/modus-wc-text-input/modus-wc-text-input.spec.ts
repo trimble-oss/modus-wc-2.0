@@ -722,6 +722,32 @@ describe('modus-wc-text-input', () => {
     expect(input?.getAttribute('type')).toBe('text');
   });
 
+  it('should map combobox expanded and haspopup onto the native input', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcTextInput],
+      html: `<modus-wc-text-input
+        aria-label="City"
+        aria-autocomplete="list"
+        aria-haspopup="listbox"
+        combobox-expanded="false"
+        role="combobox"
+      ></modus-wc-text-input>`,
+    });
+
+    const input = page.root!.querySelector('input');
+    expect(input?.getAttribute('role')).toBe('combobox');
+    expect(input?.getAttribute('aria-autocomplete')).toBe('list');
+    expect(input?.getAttribute('aria-haspopup')).toBe('listbox');
+    expect(input?.getAttribute('aria-expanded')).toBe('false');
+
+    const component = page.rootInstance as ModusWcTextInput;
+    component.comboboxExpanded = 'true';
+    await page.waitForChanges();
+    expect(
+      page.root!.querySelector('input')?.getAttribute('aria-expanded')
+    ).toBe('true');
+  });
+
   it('should use md label size when size is unset', async () => {
     const page = await newSpecPage({
       components: [ModusWcTextInput, ModusWcInputLabel],
@@ -738,5 +764,72 @@ describe('modus-wc-text-input', () => {
       size?: string;
     };
     expect(label?.size).toBe('md');
+  });
+
+  it('should associate error feedback with the input', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcTextInput, ModusWcInputFeedback],
+      html: '<modus-wc-text-input input-id="email" aria-describedby=" hint" aria-label="Email"></modus-wc-text-input>',
+    });
+    const component = page.rootInstance as ModusWcTextInput;
+    component.feedback = { level: 'error', message: 'Value is required.' };
+    component.describedBy = 'email-feedback';
+    await page.waitForChanges();
+
+    const input = page.root!.querySelector('input')!;
+    const message = page.root!.querySelector('modus-wc-input-feedback span')!;
+    expect(message.id).toBe('email-feedback');
+    expect(message.textContent).toContain('Value is required.');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toBe('hint email-feedback');
+    expect(page.root!.querySelector('svg')?.getAttribute('aria-hidden')).toBe(
+      'true'
+    );
+  });
+
+  it('should keep a non-error aria-invalid value and skip a blank feedback id', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcTextInput, ModusWcInputFeedback],
+      html: '<modus-wc-text-input input-id="email" aria-invalid="spelling" aria-label="Email"></modus-wc-text-input>',
+    });
+    const component = page.rootInstance as ModusWcTextInput;
+    component.feedback = { level: 'warning', message: '   ' };
+    await page.waitForChanges();
+
+    const input = page.root!.querySelector('input')!;
+    const message = page.root!.querySelector('modus-wc-input-feedback span')!;
+    expect(message.hasAttribute('id')).toBe(false);
+    expect(input.getAttribute('aria-invalid')).toBe('spelling');
+    expect(input.hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('should restore inherited aria when error feedback is cleared or replaced with a blank warning', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcTextInput, ModusWcInputFeedback],
+      html: '<modus-wc-text-input input-id="email" aria-describedby="hint" aria-invalid="spelling" aria-label="Email"></modus-wc-text-input>',
+    });
+    const component = page.rootInstance as ModusWcTextInput;
+    const input = page.root!.querySelector('input')!;
+
+    component.feedback = { level: 'error', message: 'Value is required.' };
+    await page.waitForChanges();
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toBe('hint email-feedback');
+    expect(page.root!.querySelector('modus-wc-input-feedback span')?.id).toBe(
+      'email-feedback'
+    );
+
+    component.feedback = undefined;
+    await page.waitForChanges();
+    expect(page.root!.querySelector('modus-wc-input-feedback')).toBeNull();
+    expect(input.getAttribute('aria-invalid')).toBe('spelling');
+    expect(input.getAttribute('aria-describedby')).toBe('hint');
+
+    component.feedback = { level: 'warning', message: '   ' };
+    await page.waitForChanges();
+    const message = page.root!.querySelector('modus-wc-input-feedback span')!;
+    expect(message.hasAttribute('id')).toBe(false);
+    expect(input.getAttribute('aria-invalid')).toBe('spelling');
+    expect(input.getAttribute('aria-describedby')).toBe('hint');
   });
 });

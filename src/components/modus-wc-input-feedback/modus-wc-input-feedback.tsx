@@ -29,6 +29,9 @@ export class ModusWcInputFeedback {
   /** Custom CSS class to apply to the outer div element. */
   @Prop() customClass?: string = '';
 
+  /** Whether to disable the icon */
+  @Prop() disableIcon?: boolean = false;
+
   /** The Modus icon to use instead of the pre-defined icons. */
   @Prop() icon?: string = '';
 
@@ -37,6 +40,9 @@ export class ModusWcInputFeedback {
 
   /** The message. */
   @Prop() message?: string = '';
+
+  /** Id of the message element, referenced by aria-describedby on the related field. */
+  @Prop() messageId?: string;
 
   /** The size of the feedback component. */
   @Prop() size?: ModusSize = 'md';
@@ -62,6 +68,16 @@ export class ModusWcInputFeedback {
     return classList.join(' ');
   }
 
+  private getIcon() {
+    if (this.disableIcon) return null;
+
+    if (this.icon) {
+      return <modus-wc-icon decorative name={this.icon} />;
+    }
+
+    return this.getPresetIcon();
+  }
+
   private getPresetIcon() {
     switch (this.level) {
       case 'error':
@@ -81,12 +97,8 @@ export class ModusWcInputFeedback {
     return (
       <Host>
         <div class={this.getClasses()} {...this.inheritedAttributes}>
-          {this.icon ? (
-            <modus-wc-icon decorative name={this.icon} />
-          ) : (
-            this.getPresetIcon()
-          )}
-          <span>{this.message}</span>
+          {this.getIcon()}
+          <span id={this.messageId}>{this.message}</span>
         </div>
       </Host>
     );

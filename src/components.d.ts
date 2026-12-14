@@ -8,6 +8,7 @@ import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
 import { IAppMenuItem } from "./components/modus-wc-app-menu/modus-wc-app-menu";
 import { AppName, AutocompleteTypes, DaisySize, Density, IAutocompleteItem, IAutocompleteNoResults, IContentTreeToolbar, IDateRange, IFileDropzoneFeedback, IInputFeedbackProp, ITreeNode, LogoName, ModusSize, Orientation, PopoverPlacement, SelectionMode, TextFieldTypes, TypographyHierarchy, TypographySize, TypographyWeight, WeekStartDay } from "./components/types";
 import { IAvatarImageLoadError } from "./components/modus-wc-avatar/modus-wc-avatar";
+import { Placement } from "@popperjs/core";
 import { IBottomSheetHeader, TBottomSheetDisplayMode } from "./components/modus-wc-bottom-sheet/modus-wc-bottom-sheet";
 import { IBreadcrumb } from "./components/modus-wc-breadcrumbs/modus-wc-breadcrumbs";
 import { ICollapseOptions } from "./components/modus-wc-collapse/modus-wc-collapse";
@@ -35,6 +36,7 @@ import { ToastPosition } from "./components/modus-wc-toast/modus-wc-toast";
 export { IAppMenuItem } from "./components/modus-wc-app-menu/modus-wc-app-menu";
 export { AppName, AutocompleteTypes, DaisySize, Density, IAutocompleteItem, IAutocompleteNoResults, IContentTreeToolbar, IDateRange, IFileDropzoneFeedback, IInputFeedbackProp, ITreeNode, LogoName, ModusSize, Orientation, PopoverPlacement, SelectionMode, TextFieldTypes, TypographyHierarchy, TypographySize, TypographyWeight, WeekStartDay } from "./components/types";
 export { IAvatarImageLoadError } from "./components/modus-wc-avatar/modus-wc-avatar";
+export { Placement } from "@popperjs/core";
 export { IBottomSheetHeader, TBottomSheetDisplayMode } from "./components/modus-wc-bottom-sheet/modus-wc-bottom-sheet";
 export { IBreadcrumb } from "./components/modus-wc-breadcrumbs/modus-wc-breadcrumbs";
 export { ICollapseOptions } from "./components/modus-wc-collapse/modus-wc-collapse";
@@ -363,6 +365,10 @@ export namespace Components {
           * @default ''
          */
         "customClass": string;
+        /**
+          * The shape of the badge. When unset, the variant's default geometry is used (counter: ellipse, others: rounded rectangle). Ignored for the text variant.
+         */
+        "shape"?: 'ellipse' | 'rectangle';
         /**
           * The size of the badge.
           * @default 'md'
@@ -703,7 +709,7 @@ export namespace Components {
      */
     interface ModusWcContentTree {
         /**
-          * Enables drag-and-drop reordering and reparenting via a per-row drag handle (shown on hover). After a successful drop the component emits `nodeMove` on `dragend`; the application applies it (e.g. via `moveNodeRelative`) and passes updated `nodes` back in.
+          * Enables reordering and reparenting. Pointer drag uses a per-row handle (shown on hover) and emits `nodeMove` on `dragend`. Keyboard users focus that handle and press Space or Enter to grab, move the drop indicator with the arrow keys, drop with Space or Enter, and cancel with Escape or Tab. The application applies the move (e.g. via `moveNodeRelative`) and passes updated `nodes` back in.
          */
         "allowDragDrop"?: boolean;
         /**
@@ -780,6 +786,10 @@ export namespace Components {
          */
         "disabled"?: boolean;
         /**
+          * Dates that cannot be selected, as ISO date strings (`YYYY-MM-DD`). In range mode, applies to both endpoints.
+         */
+        "disabledDays"?: readonly string[];
+        /**
           * The end date in range mode (`type="range"`). Must match the `format` prop pattern (or the locale-derived format when unset) or ISO 8601 (`YYYY-MM-DD`). Empty string when unset. Ignored in single mode.
           * @default ''
          */
@@ -811,6 +821,10 @@ export namespace Components {
          */
         "inputTabIndex"?: number;
         /**
+          * Custom availability check. Return false to disable a day. Receives the local calendar day as an ISO date-time, as in Modus 1.
+         */
+        "isDateEnabled"?: (dateIsoString: string) => boolean;
+        /**
           * The text to display within the label.
          */
         "label"?: string;
@@ -826,6 +840,10 @@ export namespace Components {
           * Name of the form control. In range mode, the end input name is `{name}-end`. There is no separate prop for the end input name.
          */
         "name"?: string;
+        /**
+          * Preferred placement of the calendar popup. When unset, the end calendar aligns to the end of its input; other calendars align to the start.
+         */
+        "position"?: Placement;
         /**
           * Whether the value is editable.
           * @default false
@@ -1177,7 +1195,7 @@ export namespace Components {
      */
     interface ModusWcHelpMenu {
         /**
-          * Clears the panel stack and returns to the root items.
+          * Clears the panel stack and returns to the root items. Resolves after the root level has rendered.
          */
         "reset": () => Promise<void>;
     }
@@ -1521,7 +1539,7 @@ export namespace Components {
          */
         "subLabel"?: string;
         /**
-          * The tooltip text to display when hovering over the menu item.
+          * The tooltip text to display when the menu item is hovered or receives keyboard focus.
          */
         "tooltipContent"?: string;
         /**
@@ -2038,7 +2056,7 @@ export namespace Components {
          */
         "mode": 'overlay' | 'push';
         /**
-          * (optional) Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode.
+          * Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode.
           * @default ''
          */
         "targetContent": string;
@@ -2147,10 +2165,15 @@ export namespace Components {
          */
         "pulse": boolean;
         /**
+          * Dot size. Default xs (8px).
+          * @default 'xs'
+         */
+        "size": ModusSize | 'xs' | 'xl';
+        /**
           * The semantic status variant.
           * @default 'active'
          */
-        "variant": 'active' | 'warning' | 'danger';
+        "variant": 'active' | 'warning' | 'danger' | 'info' | 'inactive';
     }
     /**
      * Used to show a list of steps in a process.
@@ -2807,7 +2830,7 @@ export namespace Components {
          */
         "subLabel"?: string;
         /**
-          * The tooltip text to display when hovering over the tree item.
+          * The tooltip text to display when the tree item is hovered or receives keyboard focus.
          */
         "tooltipContent"?: string;
         /**
@@ -4715,6 +4738,10 @@ declare namespace LocalJSX {
          */
         "customClass"?: string;
         /**
+          * The shape of the badge. When unset, the variant's default geometry is used (counter: ellipse, others: rounded rectangle). Ignored for the text variant.
+         */
+        "shape"?: 'ellipse' | 'rectangle';
+        /**
           * The size of the badge.
           * @default 'md'
          */
@@ -5117,7 +5144,7 @@ declare namespace LocalJSX {
      */
     interface ModusWcContentTree {
         /**
-          * Enables drag-and-drop reordering and reparenting via a per-row drag handle (shown on hover). After a successful drop the component emits `nodeMove` on `dragend`; the application applies it (e.g. via `moveNodeRelative`) and passes updated `nodes` back in.
+          * Enables reordering and reparenting. Pointer drag uses a per-row handle (shown on hover) and emits `nodeMove` on `dragend`. Keyboard users focus that handle and press Space or Enter to grab, move the drop indicator with the arrow keys, drop with Space or Enter, and cancel with Escape or Tab. The application applies the move (e.g. via `moveNodeRelative`) and passes updated `nodes` back in.
          */
         "allowDragDrop"?: boolean;
         /**
@@ -5196,7 +5223,7 @@ declare namespace LocalJSX {
          */
         "onNodeLoadChildren"?: (event: ModusWcContentTreeCustomEvent<{ id: string }>) => void;
         /**
-          * Event emitted after a successful drag-and-drop, once the gesture ends (`dragend`). Emitting on `dragend` (not `drop`) keeps the drag source in the DOM until the browser finishes the gesture, so applying the move (e.g. via `moveNodeRelative`) cannot tear down the handle mid-drag. `position` is relative to `targetId`: `before`/`after` reorder among the target's siblings; `inside` nests the node as the target's first child.
+          * Event emitted after a successful move. Pointer drags emit on `dragend` (not `drop`) so applying the move cannot tear down the drag source mid-gesture. Keyboard drops emit when Space or Enter confirms the indicator on the reorder handle. `position` is relative to `targetId`: `before`/`after` reorder among the target's siblings; `inside` nests the node as the target's first child.
          */
         "onNodeMove"?: (event: ModusWcContentTreeCustomEvent<{
     id: string;
@@ -5266,6 +5293,10 @@ declare namespace LocalJSX {
          */
         "disabled"?: boolean;
         /**
+          * Dates that cannot be selected, as ISO date strings (`YYYY-MM-DD`). In range mode, applies to both endpoints.
+         */
+        "disabledDays"?: readonly string[];
+        /**
           * The end date in range mode (`type="range"`). Must match the `format` prop pattern (or the locale-derived format when unset) or ISO 8601 (`YYYY-MM-DD`). Empty string when unset. Ignored in single mode.
           * @default ''
          */
@@ -5296,6 +5327,10 @@ declare namespace LocalJSX {
           * Determine the control's relative ordering for sequential focus navigation (typically with the Tab key).
          */
         "inputTabIndex"?: number;
+        /**
+          * Custom availability check. Return false to disable a day. Receives the local calendar day as an ISO date-time, as in Modus 1.
+         */
+        "isDateEnabled"?: (dateIsoString: string) => boolean;
         /**
           * The text to display within the label.
          */
@@ -5344,6 +5379,10 @@ declare namespace LocalJSX {
           * Event emitted when a complete date range is selected in range mode.
          */
         "onRangeChange"?: (event: ModusWcDateCustomEvent<IDateRange>) => void;
+        /**
+          * Preferred placement of the calendar popup. When unset, the end calendar aligns to the end of its input; other calendars align to the start.
+         */
+        "position"?: Placement;
         /**
           * Whether the value is editable.
           * @default false
@@ -6075,7 +6114,7 @@ declare namespace LocalJSX {
          */
         "subLabel"?: string;
         /**
-          * The tooltip text to display when hovering over the menu item.
+          * The tooltip text to display when the menu item is hovered or receives keyboard focus.
          */
         "tooltipContent"?: string;
         /**
@@ -6708,7 +6747,7 @@ declare namespace LocalJSX {
          */
         "onExpandedChange"?: (event: ModusWcSideNavigationCustomEvent<boolean>) => void;
         /**
-          * (optional) Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode.
+          * Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode.
           * @default ''
          */
         "targetContent"?: string;
@@ -6829,10 +6868,15 @@ declare namespace LocalJSX {
          */
         "pulse"?: boolean;
         /**
+          * Dot size. Default xs (8px).
+          * @default 'xs'
+         */
+        "size"?: ModusSize | 'xs' | 'xl';
+        /**
           * The semantic status variant.
           * @default 'active'
          */
-        "variant"?: 'active' | 'warning' | 'danger';
+        "variant"?: 'active' | 'warning' | 'danger' | 'info' | 'inactive';
     }
     /**
      * Used to show a list of steps in a process.
@@ -7597,7 +7641,7 @@ declare namespace LocalJSX {
          */
         "subLabel"?: string;
         /**
-          * The tooltip text to display when hovering over the tree item.
+          * The tooltip text to display when the tree item is hovered or receives keyboard focus.
          */
         "tooltipContent"?: string;
         /**

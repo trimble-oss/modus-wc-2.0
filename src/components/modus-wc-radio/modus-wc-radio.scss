@@ -118,6 +118,67 @@ modus-wc-radio.modus-wc-radio-host {
   }
 }
 
+[data-theme='connect-light'] modus-wc-radio.modus-wc-radio-host,
+[data-theme='connect-dark'] modus-wc-radio.modus-wc-radio-host {
+  --connect-radio-hover-halo: #cfe1ee;
+  --connect-radio-size: 1.25rem;
+
+  position: relative;
+
+  &:has(.modus-wc-radio-xs) {
+    --connect-radio-size: 0.875rem;
+  }
+
+  &:has(.modus-wc-radio-sm) {
+    --connect-radio-size: 1rem;
+  }
+
+  &:has(.modus-wc-radio-md) {
+    --connect-radio-size: 1.25rem;
+  }
+
+  &:has(.modus-wc-radio-lg) {
+    --connect-radio-size: 1.75rem;
+  }
+
+  &::before {
+    background-color: transparent;
+    border-radius: var(--modus-wc-border-radius-rounded);
+    content: '';
+    height: calc(var(--connect-radio-size) + 2 * var(--modus-wc-spacing-sm));
+    inset-inline-start: calc(-1 * var(--modus-wc-spacing-sm));
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: calc(var(--connect-radio-size) + 2 * var(--modus-wc-spacing-sm));
+    z-index: 0;
+  }
+
+  &:has(.modus-wc-radio:hover:not(:disabled))::before {
+    background-color: var(--connect-radio-hover-halo);
+  }
+
+  [type='radio'].modus-wc-radio {
+    position: relative;
+    z-index: 1;
+
+    &:checked:hover {
+      --fallback-b1: var(--connect-radio-hover-halo);
+    }
+
+    &:focus,
+    &:focus-visible {
+      outline: none;
+    }
+
+    &:focus:not(:checked),
+    &:focus-visible:not(:checked) {
+      border-color: var(--modus-wc-color-gray-4);
+    }
+  }
+}
+
 [data-theme='connect-light'] modus-wc-radio .modus-wc-radio,
 [data-theme='connect-dark'] modus-wc-radio .modus-wc-radio {
   --fallback-bc: var(--modus-wc-color-gray-4);
@@ -151,10 +212,6 @@ modus-wc-radio.modus-wc-radio-host {
     --fallback-bc: var(--modus-wc-color-trimble-blue);
   }
 
-  &:focus {
-    outline-color: var(--modus-wc-color-trimble-blue);
-  }
-
   &:hover {
     --fallback-bc: var(--modus-wc-color-trimble-blue);
   }
@@ -163,10 +220,6 @@ modus-wc-radio.modus-wc-radio-host {
 [data-theme='connect-dark'] modus-wc-radio .modus-wc-radio {
   &:checked {
     --fallback-bc: var(--modus-wc-color-highlight-blue);
-  }
-
-  &:focus {
-    outline-color: var(--modus-wc-color-highlight-blue);
   }
 
   &:hover {

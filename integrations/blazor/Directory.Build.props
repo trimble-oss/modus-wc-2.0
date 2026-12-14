@@ -1,0 +1,19 @@
+<Project>
+
+  <!--
+    Pin transitive packages that have known vulnerabilities.
+
+    Microsoft.AspNetCore.Components.Web 10.0.3 (hardcoded in the generated RCL csproj)
+    pulls in Microsoft.Extensions.Validation 10.0.3, which has a known high-severity
+    advisory (fixed in 10.0.16). NuGet resolves the highest requested
+    version, so this direct reference upgrades the transitive dependency.
+
+    This lives outside stencil-generated/ so it survives regeneration of the csproj.
+    Remove this once the Blazor razor output target emits a patched
+    Microsoft.AspNetCore.Components.Web version.
+  -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
+  </ItemGroup>
+
+</Project>

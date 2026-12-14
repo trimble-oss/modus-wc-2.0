@@ -3,12 +3,17 @@
 * Only add styles here that should not be applied by Tailwind, Daisy, or the theme.
 */
 
-modus-wc-select .modus-wc-select {
-  background-color: var(--modus-wc-color-base-page);
-  color: var(--modus-wc-color-base-content);
+modus-wc-select {
+  @include input-disabled-overlay;
 
-  @include sizing-tokens;
-  @include feedback-levels;
+  .modus-wc-select {
+    background-color: var(--modus-wc-color-base-page);
+    color: var(--modus-wc-color-base-inverted);
+
+    @include sizing-tokens;
+    @include feedback-levels;
+    @include input-disabled-state;
+  }
 }
 
 [data-theme='modus-modern-light'] modus-wc-select .modus-wc-input-label,
@@ -130,4 +135,11 @@ modus-wc-select .modus-wc-select {
 [data-theme='connect-light'] modus-wc-select .modus-wc-select,
 [data-theme='connect-dark'] modus-wc-select .modus-wc-select {
   @include connect-input-styles;
+  @include connect-text-input-feedback;
+}
+
+// Modern only: 2px primary focus halo.
+[data-theme^='modus-modern'] modus-wc-select .modus-wc-select:focus {
+  outline: 2px solid var(--modus-wc-color-primary);
+  outline-offset: 2px;
 }

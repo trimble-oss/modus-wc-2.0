@@ -44,7 +44,7 @@
     {
       "name": "targetContent",
       "type": "string",
-      "description": "(optional) Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode.",
+      "description": "Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode.",
       "default": "''",
       "mutable": false,
       "end_line": 47

@@ -8,14 +8,18 @@
 }
 
 modus-wc-textarea {
+  @include input-disabled-overlay;
+
   .modus-wc-input-label {
     padding-bottom: var(--modus-wc-spacing-sm);
   }
 
   .modus-wc-textarea {
+    @include input-disabled-state;
+
     color: var(--modus-wc-color-base-inverted);
 
-    &:read-only {
+    &:read-only:not(:disabled) {
       background-color: var(--modus-wc-color-base-100);
     }
   }
@@ -95,4 +99,11 @@ modus-wc-textarea {
 [data-theme='connect-light'] modus-wc-textarea .modus-wc-textarea,
 [data-theme='connect-dark'] modus-wc-textarea .modus-wc-textarea {
   @include connect-input-styles;
+  @include connect-text-input-feedback;
+}
+
+// Modern only: 2px primary focus halo.
+[data-theme^='modus-modern'] modus-wc-textarea .modus-wc-textarea:focus {
+  outline: 2px solid var(--modus-wc-color-primary);
+  outline-offset: 2px;
 }
