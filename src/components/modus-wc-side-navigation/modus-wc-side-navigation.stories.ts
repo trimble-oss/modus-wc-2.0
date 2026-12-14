@@ -29,7 +29,6 @@ import {
   WITH_TREE_MENU_NAVBAR_VISIBILITY,
 } from './modus-wc-side-navigation-with-tree-menu.story-demo';
 import {
-  documentClickIsInside,
   handleWithTreeMenuExpandedChangeClassicModern,
   handleWithTreeMenuExpandedChangeConnect,
   handleWithTreeMenuMenuOpenChange,
@@ -37,6 +36,7 @@ import {
   openWithTreeMenuDataFlyout,
   resetWithTreeMenuForNonConnectTheme,
   setWithTreeMenuDataFlyoutDisabled,
+  shouldApplyMainMenuToSideNav,
   type WithTreeMenuFlyoutState,
 } from './modus-wc-side-navigation-with-tree-menu.story-handlers';
 import { getWithTreeMenuSourceCode } from './modus-wc-side-navigation-with-tree-menu.story-source';
@@ -100,12 +100,13 @@ export const Default: Story = {
         sideNav = document.querySelector('modus-wc-side-navigation');
       }
 
-      if (!e.detail && documentClickIsInside(sideNav)) {
-        return;
-      }
-
-      if (sideNav) {
-        (sideNav as HTMLElement & { expanded: boolean }).expanded = e.detail;
+      if (
+        sideNav &&
+        shouldApplyMainMenuToSideNav(Boolean(e.detail), sideNav, eventSource)
+      ) {
+        (sideNav as HTMLElement & { expanded: boolean }).expanded = Boolean(
+          e.detail
+        );
       }
     };
 
@@ -266,14 +267,14 @@ export const WithSubmenu: Story = {
       if (storyContainer) {
         sideNav = storyContainer.querySelector('modus-wc-side-navigation');
 
-        if (!e.detail && documentClickIsInside(sideNav)) {
-          return;
-        }
-
-        if (sideNav) {
+        if (
+          sideNav &&
+          shouldApplyMainMenuToSideNav(Boolean(e.detail), sideNav, eventSource)
+        ) {
           // Toggle the side nav state (navbar and side nav can be out of sync)
-          const sideNavEl = sideNav as HTMLElement & { expanded: boolean };
-          sideNavEl.expanded = e.detail;
+          (sideNav as HTMLElement & { expanded: boolean }).expanded = Boolean(
+            e.detail
+          );
         }
       }
     };
@@ -1155,12 +1156,12 @@ export const ShadowDomParent: Story = {
               el.appendChild(menu);
 
               // Wire navbar's mainMenuOpenChange to toggle side nav.
-              // Click-outside emits false for the navbar panel. Ignore that close
-              // when the click is inside the rail so selecting an item does not
-              // collapse it. Hamburger clicks still apply detail directly.
+              // Ignore a navbar close from a click inside the rail, and a page
+              // click when collapse-on-click-outside is false. Hamburger
+              // pointer and keyboard toggles still apply.
               navbar.addEventListener('mainMenuOpenChange', (e: Event) => {
                 const custom = e as CustomEvent<boolean>;
-                if (!custom.detail && documentClickIsInside(el)) {
+                if (!shouldApplyMainMenuToSideNav(custom.detail, el, navbar)) {
                   return;
                 }
                 (el as unknown as { expanded: boolean }).expanded =

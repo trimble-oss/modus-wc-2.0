@@ -252,6 +252,34 @@ export const getWithTreeMenuSourceCode = (): string => `
     },
     true
   );
+  document.addEventListener(
+    'keydown',
+    () => {
+      navbarClickPath = [];
+    },
+    true
+  );
+
+  const pathIncludesNode = (node) =>
+    Boolean(
+      node &&
+        navbarClickPath.some(
+          (target) =>
+            target === node ||
+            (target instanceof Node && node.contains(target))
+        )
+    );
+
+  const shouldApplyMainMenuToSideNav = (detail) => {
+    if (detail) return true;
+    if (sideNav && navbarClickPath.includes(sideNav)) return false;
+    if (sideNav?.collapseOnClickOutside !== false) return true;
+    if (navbarClickPath.length === 0) return true;
+    const navbar = document.getElementById('connect-navbar');
+    return pathIncludesNode(
+      navbar?.querySelector('[aria-label="Main menu"]') ?? null
+    );
+  };
 
   const cancelPendingFlyoutOpen = () => {
     if (flyoutOpenTimer) {
@@ -476,7 +504,7 @@ export const getWithTreeMenuSourceCode = (): string => `
     document
       .getElementById('connect-navbar')
       ?.addEventListener('mainMenuOpenChange', (e) => {
-        if (!e.detail && sideNav && navbarClickPath.includes(sideNav)) {
+        if (sideNav && !shouldApplyMainMenuToSideNav(e.detail)) {
           return;
         }
         if (suppressNextMenuOpen && e.detail) {

@@ -6,6 +6,7 @@
  * | Navbar ↔ side-nav sync (`handleMenuOpenChange`) | Shared | Shared |
  * | Stale `mainMenuOpenChange` after click-outside collapse (`suppressNextMenuOpen`) | Shared | Shared |
  * | Navbar click-outside while the pointer is inside the rail | Keep rail expanded | Keep rail expanded |
+ * | Page click while `collapseOnClickOutside` is false | Keep rail expanded | Keep rail expanded |
  * | `expandedChange` submenu cleanup | Flyout + `blockExpand` | `collapseSubmenu()` only |
  * | Data row start slot | Flyout dropdown | `master_data` icon |
  * | `hideFlyout` / flyout timers | Yes | No |
@@ -41,8 +42,52 @@ const noteDocumentClickPath = (path: EventTarget[]) => {
 };
 
 /** True when the in-flight document click is inside the side navigation host. */
-export const documentClickIsInside = (node: EventTarget | null) =>
+const documentClickIsInside = (node: EventTarget | null) =>
   Boolean(node && documentClickPath.includes(node));
+
+const pathIncludesNode = (node: EventTarget | null) =>
+  Boolean(
+    node instanceof Node &&
+    documentClickPath.some(
+      (target) =>
+        target === node || (target instanceof Node && node.contains(target))
+    )
+  );
+
+/**
+ * Enter/Space on modus-wc-button emits from keydown and cancels the click, so
+ * the cached pointer path must not decide that keyboard toggle.
+ */
+const isExplicitMainMenuToggle = (navbar: EventTarget | null) => {
+  if (documentClickPath.length === 0) return true;
+  if (!(navbar instanceof Element)) return false;
+  return pathIncludesNode(navbar.querySelector('[aria-label="Main menu"]'));
+};
+
+const collapseOnClickOutside = (sideNav: EventTarget | null) =>
+  !(
+    sideNav &&
+    'collapseOnClickOutside' in sideNav &&
+    (sideNav as { collapseOnClickOutside?: boolean }).collapseOnClickOutside ===
+      false
+  );
+
+/**
+ * Navbar click-outside emits false for every click outside its panel.
+ * Keep the rail open for a click inside it, and for a page click when the
+ * rail is not set to collapse on click outside. Hamburger pointer and
+ * keyboard toggles still apply.
+ */
+export const shouldApplyMainMenuToSideNav = (
+  detail: boolean,
+  sideNav: EventTarget | null,
+  navbar: EventTarget | null
+) => {
+  if (detail) return true;
+  if (documentClickIsInside(sideNav)) return false;
+  if (collapseOnClickOutside(sideNav)) return true;
+  return isExplicitMainMenuToggle(navbar);
+};
 
 const wireDocumentClickPath = () => {
   if (documentClickPathWired || typeof document === 'undefined') return;
@@ -60,6 +105,7 @@ const wireDocumentClickPath = () => {
     },
     true
   );
+  document.addEventListener('keydown', () => noteDocumentClickPath([]), true);
 };
 
 wireDocumentClickPath();
@@ -301,9 +347,10 @@ export const handleWithTreeMenuMenuOpenChange = (
     ? storyContainer.querySelector('modus-wc-side-navigation')
     : document.querySelector('modus-wc-side-navigation');
 
-  // Click-outside closes the navbar panel and emits false. A click inside the
-  // rail is outside that panel, but it is navigation, not a dismiss.
-  if (!e.detail && documentClickIsInside(sideNav)) {
+  if (
+    sideNav &&
+    !shouldApplyMainMenuToSideNav(e.detail, sideNav, eventSource)
+  ) {
     return;
   }
 

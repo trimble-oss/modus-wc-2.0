@@ -3,6 +3,7 @@ import { Meta, StoryObj } from '@storybook/web-components';
 import { html, render } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createShadowHostClass } from '../../providers/shadow-dom/shadow-host-helper';
+import { shouldApplyMainMenuToSideNav } from '../modus-wc-side-navigation/modus-wc-side-navigation-with-tree-menu.story-handlers';
 import { ModusSize, PopoverPlacement } from '../types';
 
 interface HelpMenuArgs {
@@ -262,8 +263,45 @@ ${indent(helpMenuItems().strings.join(''), 8)}
     name: 'Sonic the Hedgehog',
   };
 
+  let navbarClickPath = [];
+  document.addEventListener(
+    'click',
+    (event) => {
+      navbarClickPath =
+        typeof event.composedPath === 'function'
+          ? event.composedPath()
+          : event.target
+            ? [event.target]
+            : [];
+    },
+    true
+  );
+  document.addEventListener(
+    'keydown',
+    () => {
+      navbarClickPath = [];
+    },
+    true
+  );
+
+  const pathIncludesNode = (node) =>
+    Boolean(
+      node &&
+        navbarClickPath.some(
+          (target) =>
+            target === node ||
+            (target instanceof Node && node.contains(target))
+        )
+    );
+
   // The navbar hamburger drives the side navigation rail.
   navbar.addEventListener('mainMenuOpenChange', (e) => {
+    if (!e.detail && navbarClickPath.includes(sideNav)) return;
+    const collapseOutside = sideNav.collapseOnClickOutside !== false;
+    const explicitToggle =
+      navbarClickPath.length === 0 ||
+      pathIncludesNode(navbar.querySelector('[aria-label="Main menu"]'));
+    if (!e.detail && !collapseOutside && !explicitToggle) return;
     sideNav.expanded = e.detail;
   });
 </script>
@@ -292,7 +330,10 @@ export const WithSideNavigationAndNavbar: Story = {
         'modus-wc-side-navigation'
       ) as (HTMLElement & { expanded: boolean }) | null;
 
-      if (sideNav) {
+      if (
+        sideNav &&
+        shouldApplyMainMenuToSideNav(e.detail, sideNav, eventSource)
+      ) {
         sideNav.expanded = e.detail;
       }
     };
