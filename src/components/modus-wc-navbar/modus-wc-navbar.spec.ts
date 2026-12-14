@@ -124,4 +124,85 @@ describe('modus-wc-navbar', () => {
     expect(button?.getAttribute('aria-expanded')).toBe('true');
     expect(button?.getAttribute('aria-controls')).toBe(panel?.id);
   });
+
+  it('should emit mainMenuOpenChange when a click outside closes the main menu', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcNavbar, ModusWcToolbar, ModusWcButton],
+      html: '<modus-wc-navbar></modus-wc-navbar>',
+    });
+
+    page.rootInstance.visibility = {
+      ...page.rootInstance.visibility,
+      mainMenu: true,
+    };
+    await page.waitForChanges();
+
+    page.rootInstance.mainMenuOpen = true;
+    await page.waitForChanges();
+
+    const emitted: boolean[] = [];
+    page.root?.addEventListener('mainMenuOpenChange', ((
+      event: CustomEvent<boolean>
+    ) => {
+      emitted.push(event.detail);
+    }) as EventListener);
+
+    const outside = document.createElement('div');
+    const click = new MouseEvent('click');
+    Object.defineProperty(click, 'composedPath', {
+      value: () => [outside],
+    });
+
+    page.rootInstance.handleClickOutside(click);
+    await page.waitForChanges();
+
+    const button = page.root?.querySelector(
+      'modus-wc-button[aria-label="Main menu"] button'
+    );
+
+    expect(page.rootInstance.mainMenuOpen).toBe(false);
+    expect(emitted).toEqual([false]);
+    expect(button?.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('should not close the main menu when the click is on its panel or button', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcNavbar, ModusWcToolbar, ModusWcButton],
+      html: '<modus-wc-navbar></modus-wc-navbar>',
+    });
+
+    page.rootInstance.visibility = {
+      ...page.rootInstance.visibility,
+      mainMenu: true,
+    };
+    await page.waitForChanges();
+
+    page.rootInstance.mainMenuOpen = true;
+    await page.waitForChanges();
+
+    const emitted: boolean[] = [];
+    page.root?.addEventListener('mainMenuOpenChange', () => {
+      emitted.push(true);
+    });
+
+    const panel = page.root?.querySelector('.main-menu');
+    const menuButton = page.root?.querySelector(
+      'modus-wc-button[aria-label="Main menu"]'
+    );
+    expect(panel).not.toBeNull();
+    expect(menuButton).not.toBeNull();
+
+    for (const target of [panel, menuButton]) {
+      const click = new MouseEvent('click');
+      Object.defineProperty(click, 'composedPath', {
+        value: () => [target],
+      });
+      page.rootInstance.handleClickOutside(click);
+    }
+
+    await page.waitForChanges();
+
+    expect(page.rootInstance.mainMenuOpen).toBe(true);
+    expect(emitted).toEqual([]);
+  });
 });

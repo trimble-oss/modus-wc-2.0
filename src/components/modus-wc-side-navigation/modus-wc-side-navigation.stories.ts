@@ -29,6 +29,7 @@ import {
   WITH_TREE_MENU_NAVBAR_VISIBILITY,
 } from './modus-wc-side-navigation-with-tree-menu.story-demo';
 import {
+  documentClickIsInside,
   handleWithTreeMenuExpandedChangeClassicModern,
   handleWithTreeMenuExpandedChangeConnect,
   handleWithTreeMenuMenuOpenChange,
@@ -97,6 +98,10 @@ export const Default: Story = {
         sideNav = storyContainer.querySelector('modus-wc-side-navigation');
       } else {
         sideNav = document.querySelector('modus-wc-side-navigation');
+      }
+
+      if (!e.detail && documentClickIsInside(sideNav)) {
+        return;
       }
 
       if (sideNav) {
@@ -260,6 +265,10 @@ export const WithSubmenu: Story = {
 
       if (storyContainer) {
         sideNav = storyContainer.querySelector('modus-wc-side-navigation');
+
+        if (!e.detail && documentClickIsInside(sideNav)) {
+          return;
+        }
 
         if (sideNav) {
           // Toggle the side nav state (navbar and side nav can be out of sync)
@@ -1146,11 +1155,14 @@ export const ShadowDomParent: Story = {
               el.appendChild(menu);
 
               // Wire navbar's mainMenuOpenChange to toggle side nav.
-              // Now that navbar's handleClickOutside uses composedPath(), it
-              // correctly identifies hamburger clicks inside shadow DOM and emits
-              // the right true/false detail value on each click.
+              // Click-outside emits false for the navbar panel. Ignore that close
+              // when the click is inside the rail so selecting an item does not
+              // collapse it. Hamburger clicks still apply detail directly.
               navbar.addEventListener('mainMenuOpenChange', (e: Event) => {
                 const custom = e as CustomEvent<boolean>;
+                if (!custom.detail && documentClickIsInside(el)) {
+                  return;
+                }
                 (el as unknown as { expanded: boolean }).expanded =
                   custom.detail;
               });

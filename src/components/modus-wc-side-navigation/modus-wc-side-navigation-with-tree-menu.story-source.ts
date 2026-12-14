@@ -238,6 +238,20 @@ export const getWithTreeMenuSourceCode = (): string => `
   let collapseFlyoutTimer = null;
   let expandedChangeReady = false;
   let suppressNextMenuOpen = false;
+  let navbarClickPath = [];
+
+  document.addEventListener(
+    'click',
+    (event) => {
+      navbarClickPath =
+        typeof event.composedPath === 'function'
+          ? event.composedPath()
+          : event.target
+            ? [event.target]
+            : [];
+    },
+    true
+  );
 
   const cancelPendingFlyoutOpen = () => {
     if (flyoutOpenTimer) {
@@ -462,6 +476,9 @@ export const getWithTreeMenuSourceCode = (): string => `
     document
       .getElementById('connect-navbar')
       ?.addEventListener('mainMenuOpenChange', (e) => {
+        if (!e.detail && sideNav && navbarClickPath.includes(sideNav)) {
+          return;
+        }
         if (suppressNextMenuOpen && e.detail) {
           suppressNextMenuOpen = false;
           return;

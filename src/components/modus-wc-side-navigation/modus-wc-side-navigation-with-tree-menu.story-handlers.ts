@@ -5,6 +5,7 @@
  * |---------|---------|-------------------|
  * | Navbar ↔ side-nav sync (`handleMenuOpenChange`) | Shared | Shared |
  * | Stale `mainMenuOpenChange` after click-outside collapse (`suppressNextMenuOpen`) | Shared | Shared |
+ * | Navbar click-outside while the pointer is inside the rail | Keep rail expanded | Keep rail expanded |
  * | `expandedChange` submenu cleanup | Flyout + `blockExpand` | `collapseSubmenu()` only |
  * | Data row start slot | Flyout dropdown | `master_data` icon |
  * | `hideFlyout` / flyout timers | Yes | No |
@@ -30,6 +31,38 @@ export type WithTreeMenuMenuOpenSuppress = {
   get: () => boolean;
   set: (value: boolean) => void;
 };
+
+/** Path of the click currently dispatching. Navbar click-outside emits during that click. */
+let documentClickPath: EventTarget[] = [];
+let documentClickPathWired = false;
+
+const noteDocumentClickPath = (path: EventTarget[]) => {
+  documentClickPath = path;
+};
+
+/** True when the in-flight document click is inside the side navigation host. */
+export const documentClickIsInside = (node: EventTarget | null) =>
+  Boolean(node && documentClickPath.includes(node));
+
+const wireDocumentClickPath = () => {
+  if (documentClickPathWired || typeof document === 'undefined') return;
+  documentClickPathWired = true;
+  document.addEventListener(
+    'click',
+    (event: MouseEvent) => {
+      noteDocumentClickPath(
+        typeof event.composedPath === 'function'
+          ? event.composedPath()
+          : event.target
+            ? [event.target]
+            : []
+      );
+    },
+    true
+  );
+};
+
+wireDocumentClickPath();
 
 const cancelPendingFlyoutOpen = (state: WithTreeMenuFlyoutState) => {
   if (state.flyoutOpenTimer) {
@@ -262,17 +295,23 @@ export const handleWithTreeMenuMenuOpenChange = (
   e: CustomEvent<boolean>,
   menuOpenSuppress: WithTreeMenuMenuOpenSuppress
 ) => {
-  if (menuOpenSuppress.get() && e.detail) {
-    menuOpenSuppress.set(false);
-    return;
-  }
-  menuOpenSuppress.set(false);
-
   const eventSource = e.target as HTMLElement;
   const storyContainer = eventSource?.closest('.layout-with-navbar');
   const sideNav = storyContainer
     ? storyContainer.querySelector('modus-wc-side-navigation')
     : document.querySelector('modus-wc-side-navigation');
+
+  // Click-outside closes the navbar panel and emits false. A click inside the
+  // rail is outside that panel, but it is navigation, not a dismiss.
+  if (!e.detail && documentClickIsInside(sideNav)) {
+    return;
+  }
+
+  if (menuOpenSuppress.get() && e.detail) {
+    menuOpenSuppress.set(false);
+    return;
+  }
+  menuOpenSuppress.set(false);
 
   if (sideNav) {
     (sideNav as HTMLElement & { expanded: boolean }).expanded = e.detail;
