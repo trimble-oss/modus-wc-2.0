@@ -1539,25 +1539,64 @@ describe('modus-wc-table', () => {
     const countHeader = headers[1];
     const statusHeader = headers[2];
 
-    expect(nameHeader.classList.contains('column-align-right')).toBe(false);
-    expect(nameHeader.classList.contains('column-align-center')).toBe(false);
+    // Center is the default when align is omitted.
+    expect(nameHeader.classList.contains('column-align-center')).toBe(true);
     expect(countHeader.classList.contains('column-align-right')).toBe(true);
     expect(countHeader.querySelector('.sort-icon')).not.toBeNull();
     expect(statusHeader.classList.contains('column-align-center')).toBe(true);
     expect(statusHeader.classList.contains('column-align-right')).toBe(false);
-    // Left is the default, so it adds no class.
-    expect(headers[3].className).not.toContain('column-align');
+    expect(headers[3].classList.contains('column-align-left')).toBe(true);
 
     const rows = page.root!.querySelectorAll('tbody tr');
     rows.forEach((row) => {
       const cells = row.querySelectorAll('td');
-      expect(cells[0].classList.contains('column-align-right')).toBe(false);
-      expect(cells[0].classList.contains('column-align-center')).toBe(false);
+      expect(cells[0].classList.contains('column-align-center')).toBe(true);
       expect(cells[1].classList.contains('column-align-right')).toBe(true);
       expect(cells[1].querySelector('span')).not.toBeNull();
       expect(cells[2].classList.contains('column-align-center')).toBe(true);
-      expect(cells[3].className).not.toContain('column-align');
+      expect(cells[3].classList.contains('column-align-left')).toBe(true);
     });
+
+    expect(component['getColumnAlignClass']('bogus')).toBe(
+      'column-align-center'
+    );
+  });
+
+  it('should align advanced mode columns from meta.align', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcTable],
+      html: `<modus-wc-table mode="advanced" aria-label="Advanced align"></modus-wc-table>`,
+    });
+
+    const component = page.rootInstance as ModusWcTable;
+    component.columnDefs = [
+      { id: 'name', accessorKey: 'name', header: 'Name' },
+      {
+        id: 'count',
+        accessorKey: 'count',
+        header: 'Requests',
+        meta: { align: 'right' },
+      },
+      {
+        id: 'owner',
+        accessorKey: 'name',
+        header: 'Owner',
+        meta: { align: 'left' },
+      },
+    ] as ColumnDef<Record<string, unknown>, unknown>[];
+    component.data = [{ name: 'Products', count: 1200 }];
+
+    await page.waitForChanges();
+
+    const headers = page.root!.querySelectorAll('th');
+    expect(headers[0].classList.contains('column-align-center')).toBe(true);
+    expect(headers[1].classList.contains('column-align-right')).toBe(true);
+    expect(headers[2].classList.contains('column-align-left')).toBe(true);
+
+    const cells = page.root!.querySelectorAll('tbody td');
+    expect(cells[0].classList.contains('column-align-center')).toBe(true);
+    expect(cells[1].classList.contains('column-align-right')).toBe(true);
+    expect(cells[2].classList.contains('column-align-left')).toBe(true);
   });
 
   it('should test header cell styles and alignment features', async () => {
