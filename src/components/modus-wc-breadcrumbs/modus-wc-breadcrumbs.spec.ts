@@ -162,6 +162,42 @@ describe('modus-wc-breadcrumbs', () => {
     expect(customEvent.detail).toEqual(itemsWithoutUrl[1]);
   });
 
+  it.each(['null', 'undefined', ' null ', ' undefined '])(
+    'should render a fallback button and emit breadcrumbClick when the url is "%s"',
+    async (url) => {
+      const crumb: IBreadcrumb = { label: 'Fallback', url };
+      const page = await newSpecPage({
+        components: [ModusWcBreadcrumbs, ModusWcLink],
+        html: '<modus-wc-breadcrumbs aria-label="Fallback breadcrumbs"></modus-wc-breadcrumbs>',
+      });
+
+      const component = page.rootInstance as ModusWcBreadcrumbs;
+      component.items = [crumb, { label: 'Current Page' }];
+      const eventSpy = jest.fn();
+      page.root?.addEventListener('breadcrumbClick', eventSpy);
+
+      await page.waitForChanges();
+
+      expect(page.root?.querySelector('modus-wc-link')).toBeNull();
+      expect(page.root?.querySelector('a')).toBeNull();
+      const button = page.root?.querySelector('button');
+      expect(button?.getAttribute('type')).toBe('button');
+      expect(button?.textContent).toBe(crumb.label);
+      expect(button?.hasAttribute('tabindex')).toBe(false);
+
+      const clickEvent = new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+      });
+      button?.dispatchEvent(clickEvent);
+
+      expect(clickEvent.defaultPrevented).toBe(true);
+      expect(eventSpy).toHaveBeenCalledTimes(1);
+      const customEvent = eventSpy.mock.calls[0][0] as CustomEvent<IBreadcrumb>;
+      expect(customEvent.detail).toBe(crumb);
+    }
+  );
+
   it('should prevent navigation for unsafe breadcrumb url protocols', async () => {
     const page = await newSpecPage({
       components: [ModusWcBreadcrumbs, ModusWcLink],

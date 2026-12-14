@@ -25,6 +25,19 @@ text. Either icon, both, or neither may be provided.
 | `underline`   | `underline`    | The underline behavior of the link.                | `"always" \| "hover" \| "none"`                                                                       | `'always'`  |
 
 
+## Dependencies
+
+### Used by
+
+ - [modus-wc-breadcrumbs](../modus-wc-breadcrumbs)
+
+### Graph
+```mermaid
+graph TD;
+  modus-wc-breadcrumbs --> modus-wc-link
+  style modus-wc-link fill:#f9f,stroke:#333,stroke-width:4px
+```
+
 ----------------------------------------------
 
 *Built with [StencilJS](https://stenciljs.com/)*

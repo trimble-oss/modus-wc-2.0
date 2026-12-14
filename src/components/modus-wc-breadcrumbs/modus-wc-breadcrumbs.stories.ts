@@ -10,13 +10,11 @@ const items: IBreadcrumb[] = [
   {
     label: 'Root',
     url: '#',
-    color: 'primary',
     underline: 'hover',
   },
   {
     label: 'Subpage',
     url: '#',
-    color: 'primary',
     underline: 'hover',
   },
   {
@@ -33,7 +31,6 @@ const fallbackItems: IBreadcrumb[] = [
   {
     label: 'Safe subpage',
     url: '#',
-    color: 'primary',
   },
   {
     label: 'Current Page',
@@ -64,8 +61,8 @@ const meta: Meta<BreadcrumbArgs> = {
             Properties:
             - label (string): The text to render in the breadcrumb
             - url (string, optional): The URL emitted when the breadcrumb is clicked
-            - color (string, optional): The link color: primary, secondary, tertiary, inherit, success, info, warning, or danger
-            - underline (string, optional): The link underline behavior: always, hover, or none
+            - color (string, optional): The link color: primary, secondary, tertiary, inherit, success, info, warning, or danger. Omitted or inherit preserves the theme's original breadcrumb color.
+            - underline (string, optional): The link underline behavior: always, hover, or none. Defaults to none.
           `,
         },
       },
@@ -104,13 +101,11 @@ const Template: Story = {
     {
       label: 'Root',
       url: '#',
-      color: 'primary',
       underline: 'hover',
     },
     {
       label: 'Subpage',
       url: '#',
-      color: 'primary',
       underline: 'hover',
     },
     {
@@ -231,7 +226,8 @@ export const Migration: Story = {
 #### Breaking Changes
 
   - The structure of the breadcrumb \`items\` has changed from \`Crumb\` interface to \`IBreadcrumb\` interface.
-  - Underlined links are now applied using a custom class rather than a dedicated prop.
+  - Navigable crumbs now render with \`modus-wc-link\`. Set \`underline\` on each item to \`always\`, \`hover\`, or \`none\` (default), rather than styling anchors with a custom class.
+  - Set \`color\` on each item to customize link colors. Omitted or \`inherit\` preserves the original breadcrumb colors for the active theme.
 
 #### Prop Mapping
 
@@ -239,7 +235,7 @@ export const Migration: Story = {
 |-----------------|---------------|-----------------------------------------------------|
 | aria-label      | aria-label    |                                                     |
 | crumbs          | items         | Interface changed from \`Crumb\` to \`IBreadcrumb\` |
-| underline-links |               | Not carried over, use CSS instead                   |
+| underline-links | items[].underline | Use \`always\` for underlined links               |
 
 #### Event Mapping
 
@@ -262,6 +258,8 @@ interface Crumb {
 interface IBreadcrumb {
   label: string;
   url?: string;
+  color?: 'primary' | 'secondary' | 'tertiary' | 'inherit' | 'success' | 'info' | 'warning' | 'danger';
+  underline?: 'always' | 'hover' | 'none';
 }
 \`\`\`
         `,
