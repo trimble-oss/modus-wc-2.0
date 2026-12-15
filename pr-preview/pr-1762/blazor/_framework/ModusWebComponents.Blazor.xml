@@ -1948,7 +1948,6 @@
         <member name="P:ModusWebComponents.Blazor.ModusWcLink.Underline">
             <summary>
             The underline behavior of the link.
-            Allowed values: "always", "hover", "none"
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcLink.ChildContent">
