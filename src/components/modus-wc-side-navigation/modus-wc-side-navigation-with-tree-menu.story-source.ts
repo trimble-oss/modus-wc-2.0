@@ -505,6 +505,9 @@ export const getWithTreeMenuSourceCode = (): string => `
       .getElementById('connect-navbar')
       ?.addEventListener('mainMenuOpenChange', (e) => {
         if (sideNav && !shouldApplyMainMenuToSideNav(e.detail)) {
+          if (!e.detail) {
+            suppressNextMenuOpen = false;
+          }
           return;
         }
         if (suppressNextMenuOpen && e.detail) {

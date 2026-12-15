@@ -351,6 +351,11 @@ export const handleWithTreeMenuMenuOpenChange = (
     sideNav &&
     !shouldApplyMainMenuToSideNav(e.detail, sideNav, eventSource)
   ) {
+    // This close does not change the rail. Clear the one-shot so the
+    // next hamburger open can expand it.
+    if (!e.detail) {
+      menuOpenSuppress.set(false);
+    }
     return;
   }
 
