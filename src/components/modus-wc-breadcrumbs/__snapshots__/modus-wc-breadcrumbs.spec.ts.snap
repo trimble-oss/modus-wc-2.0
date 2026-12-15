@@ -5,24 +5,28 @@ exports[`modus-wc-breadcrumbs should render with custom props 1`] = `
   <nav aria-label="Default breadcrumbs" class="modus-wc-breadcrumbs modus-wc-text-lg test-class">
     <ol>
       <li>
-        <modus-wc-link>
-          <!---->
-          <a class="modus-wc-link modus-wc-link-color-inherit modus-wc-no-underline" href="#">
-            <span class="modus-wc-link-label">
-              Root
-            </span>
-          </a>
-        </modus-wc-link>
+        <span class="modus-wc-breadcrumb-action">
+          <modus-wc-link>
+            <!---->
+            <a class="modus-wc-link modus-wc-link-color-inherit modus-wc-link-hover" href="#">
+              <span class="modus-wc-link-label">
+                Root
+              </span>
+            </a>
+          </modus-wc-link>
+        </span>
       </li>
       <li>
-        <modus-wc-link>
-          <!---->
-          <a class="modus-wc-link modus-wc-link-color-inherit modus-wc-no-underline" href="#">
-            <span class="modus-wc-link-label">
-              Subpage
-            </span>
-          </a>
-        </modus-wc-link>
+        <span class="modus-wc-breadcrumb-action">
+          <modus-wc-link>
+            <!---->
+            <a class="modus-wc-link modus-wc-link-color-inherit modus-wc-link-hover" href="#">
+              <span class="modus-wc-link-label">
+                Subpage
+              </span>
+            </a>
+          </modus-wc-link>
+        </span>
       </li>
       <li aria-current="page">
         <span>
@@ -39,24 +43,28 @@ exports[`modus-wc-breadcrumbs should render with default props 1`] = `
   <nav aria-label="Default breadcrumbs" class="modus-wc-breadcrumbs modus-wc-text-md">
     <ol>
       <li>
-        <modus-wc-link>
-          <!---->
-          <a class="modus-wc-link modus-wc-link-color-inherit modus-wc-no-underline" href="#">
-            <span class="modus-wc-link-label">
-              Root
-            </span>
-          </a>
-        </modus-wc-link>
+        <span class="modus-wc-breadcrumb-action">
+          <modus-wc-link>
+            <!---->
+            <a class="modus-wc-link modus-wc-link-color-inherit modus-wc-link-hover" href="#">
+              <span class="modus-wc-link-label">
+                Root
+              </span>
+            </a>
+          </modus-wc-link>
+        </span>
       </li>
       <li>
-        <modus-wc-link>
-          <!---->
-          <a class="modus-wc-link modus-wc-link-color-inherit modus-wc-no-underline" href="#">
-            <span class="modus-wc-link-label">
-              Subpage
-            </span>
-          </a>
-        </modus-wc-link>
+        <span class="modus-wc-breadcrumb-action">
+          <modus-wc-link>
+            <!---->
+            <a class="modus-wc-link modus-wc-link-color-inherit modus-wc-link-hover" href="#">
+              <span class="modus-wc-link-label">
+                Subpage
+              </span>
+            </a>
+          </modus-wc-link>
+        </span>
       </li>
       <li aria-current="page">
         <span>

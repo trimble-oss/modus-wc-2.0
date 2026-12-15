@@ -9,7 +9,10 @@ import {
 } from '@stencil/core';
 import { convertPropsToClasses } from './modus-wc-breadcrumbs.tailwind';
 import { handleShadowDOMStyles } from '../base-component';
-import type { ModusWcLink } from '../modus-wc-link/modus-wc-link';
+import {
+  LinkColor,
+  LinkUnderline,
+} from '../modus-wc-link/modus-wc-link.tailwind';
 import { ModusSize } from '../types';
 import { Attributes, inheritAriaAttributes, sanitizeUrl } from '../utils';
 
@@ -18,10 +21,10 @@ export interface IBreadcrumb {
   label: string;
   /** The URL emitted when the breadcrumb is clicked. */
   url?: string;
-  /** The color of the breadcrumb link. Defaults to inherit for theme styling. */
-  color?: ModusWcLink['color'];
-  /** The underline behavior of the breadcrumb link. Defaults to none. */
-  underline?: ModusWcLink['underline'];
+  /** The link color. Defaults to inherit for theme styling. */
+  color?: LinkColor;
+  /** The link underline behavior. Defaults to hover. */
+  underline?: LinkUnderline;
 }
 
 /**
@@ -110,23 +113,27 @@ export class ModusWcBreadcrumbs {
                 >
                   {isCurrentPage ? (
                     <span>{item.label}</span>
-                  ) : sanitizedUrl ? (
-                    <modus-wc-link
-                      color={item.color ?? 'inherit'}
-                      href={sanitizedUrl}
-                      underline={item.underline ?? 'none'}
-                      onClick={(event) => this.handleClick(event, item)}
-                    >
-                      {item.label}
-                    </modus-wc-link>
                   ) : (
-                    <button
-                      class="modus-wc-breadcrumb-button"
-                      type="button"
-                      onClick={(event) => this.handleClick(event, item)}
-                    >
-                      {item.label}
-                    </button>
+                    <span class="modus-wc-breadcrumb-action">
+                      {sanitizedUrl ? (
+                        <modus-wc-link
+                          color={item.color ?? 'inherit'}
+                          href={sanitizedUrl}
+                          underline={item.underline ?? 'hover'}
+                          onClick={(event) => this.handleClick(event, item)}
+                        >
+                          {item.label}
+                        </modus-wc-link>
+                      ) : (
+                        <button
+                          class="modus-wc-breadcrumb-button"
+                          type="button"
+                          onClick={(event) => this.handleClick(event, item)}
+                        >
+                          {item.label}
+                        </button>
+                      )}
+                    </span>
                   )}
                 </li>
               );

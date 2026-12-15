@@ -1,6 +1,8 @@
 # modus-wc-link
 
-
+In Connect themes, links with `color="inherit"` and `underline="hover"` use
+the Connect breadcrumb hover color and background and do not underline on hover
+or focus.
 
 <!-- Auto Generated Below -->
 
