@@ -3,16 +3,15 @@
 * Only add styles here that should not be applied by Tailwind, Daisy, or the theme.
 */
 
-@mixin pagination-page-typography($font-size, $line-height) {
-  font-size: $font-size;
-  font-weight: var(--modus-wc-font-weight-semibold);
-  line-height: $line-height;
-}
-
-@mixin pagination-icon-size($size) {
+@mixin pagination-cell-size($page-font-size, $icon-size, $page-padding) {
   .modus-wc-pagination-icon {
-    height: $size;
-    width: $size;
+    height: $icon-size;
+    width: $icon-size;
+  }
+
+  &.modus-wc-pagination-page-btn {
+    font-size: $page-font-size;
+    padding-inline: $page-padding;
   }
 }
 
@@ -41,18 +40,18 @@ modus-wc-pagination .modus-wc-pagination {
 
   .modus-wc-pagination-page-label {
     display: block;
+    font-weight: var(--modus-wc-font-weight-semibold);
     white-space: nowrap;
     width: max-content;
   }
 }
 
-// Cells. modus-wc-button styles filled tertiary buttons per theme with
-// selectors up to seven classes deep, so every cell rule hangs off this
-// chain to win in all themes.
+// Cells. The pagination class is repeated so these rules win over the button
+// theme without depending on modus-wc-btn-filled or modus-wc-btn-neutral.
 modus-wc-pagination
-  .modus-wc-pagination
+  .modus-wc-pagination.modus-wc-join
   modus-wc-button
-  .modus-wc-btn.modus-wc-pagination-btn.modus-wc-btn-filled.modus-wc-btn-neutral {
+  .modus-wc-btn.modus-wc-pagination-btn.modus-wc-pagination-btn.modus-wc-pagination-btn {
   background-color: var(--modus-wc-color-base-100);
 
   // Stay borderless when disabled flips to enabled. The button fades
@@ -67,130 +66,49 @@ modus-wc-pagination
   display: inline-flex;
   flex-wrap: nowrap;
   transition-property: color, background-color, opacity, box-shadow, transform;
-  width: auto;
 
-  &:not(.modus-wc-pagination-page-btn) {
-    padding: 0;
-
-    &.modus-wc-pagination-button-text {
-      padding: var(--modus-wc-spacing-xs);
-      width: auto !important;
-    }
-  }
-
-  &.modus-wc-pagination-page-btn {
-    box-sizing: border-box;
-    width: max-content;
-  }
-
+  // Height and arrow width come from modus-wc-button. Its font sizes differ
+  // per theme and it has no xl icon size, so the Figma sizes are set here:
+  // page numbers 12, 14, 16, 18, 20px, arrows 12, 14, 14, 18, 18px and page
+  // padding 10, 14, 18, 24, 32px.
   &.modus-wc-btn-xs {
-    height: var(--modus-wc-size-xs);
-    max-height: var(--modus-wc-size-xs);
-    min-height: var(--modus-wc-size-xs);
-
-    &:not(.modus-wc-pagination-page-btn) {
-      min-width: var(--modus-wc-size-xs);
-      width: var(--modus-wc-size-xs);
-    }
-
-    &.modus-wc-pagination-page-btn {
-      padding-inline: calc(var(--modus-wc-spacing-sm) + 2px);
-
-      @include pagination-page-typography(
-        var(--modus-wc-font-size-sm),
-        1.25rem
-      );
-    }
-
-    @include pagination-icon-size(var(--modus-wc-font-size-sm));
+    @include pagination-cell-size(
+      var(--modus-wc-font-size-sm),
+      var(--modus-wc-font-size-sm),
+      calc(var(--modus-wc-spacing-sm) + 2px)
+    );
   }
 
   &.modus-wc-btn-sm {
-    height: var(--modus-wc-size-sm);
-    max-height: var(--modus-wc-size-sm);
-    min-height: var(--modus-wc-size-sm);
-
-    &:not(.modus-wc-pagination-page-btn) {
-      min-width: var(--modus-wc-size-sm);
-      width: var(--modus-wc-size-sm);
-    }
-
-    &.modus-wc-pagination-page-btn {
-      padding-inline: calc(var(--modus-wc-spacing-md) + 2px);
-
-      @include pagination-page-typography(
-        var(--modus-wc-font-size-md),
-        var(--modus-wc-line-height-md)
-      );
-    }
-
-    @include pagination-icon-size(var(--modus-wc-font-size-md));
+    @include pagination-cell-size(
+      var(--modus-wc-font-size-md),
+      var(--modus-wc-font-size-md),
+      calc(var(--modus-wc-spacing-md) + 2px)
+    );
   }
 
   &.modus-wc-btn-md {
-    height: var(--modus-wc-size-md);
-    max-height: var(--modus-wc-size-md);
-    min-height: var(--modus-wc-size-md);
-
-    &:not(.modus-wc-pagination-page-btn) {
-      min-width: var(--modus-wc-size-md);
-      width: var(--modus-wc-size-md);
-    }
-
-    &.modus-wc-pagination-page-btn {
-      padding-inline: calc(var(--modus-wc-spacing-lg) + 2px);
-
-      @include pagination-page-typography(
-        var(--modus-wc-font-size-lg),
-        var(--modus-wc-line-height-md)
-      );
-    }
-
-    @include pagination-icon-size(var(--modus-wc-font-size-md));
+    @include pagination-cell-size(
+      var(--modus-wc-font-size-lg),
+      var(--modus-wc-font-size-md),
+      calc(var(--modus-wc-spacing-lg) + 2px)
+    );
   }
 
   &.modus-wc-btn-lg {
-    height: var(--modus-wc-size-lg);
-    max-height: var(--modus-wc-size-lg);
-    min-height: var(--modus-wc-size-lg);
-
-    &:not(.modus-wc-pagination-page-btn) {
-      min-width: var(--modus-wc-size-lg);
-      width: var(--modus-wc-size-lg);
-    }
-
-    &.modus-wc-pagination-page-btn {
-      padding-inline: var(--modus-wc-spacing-xl);
-
-      @include pagination-page-typography(
-        var(--modus-wc-font-size-xl),
-        var(--modus-wc-line-height-lg)
-      );
-    }
-
-    @include pagination-icon-size(var(--modus-wc-font-size-xl));
+    @include pagination-cell-size(
+      var(--modus-wc-font-size-xl),
+      var(--modus-wc-font-size-xl),
+      var(--modus-wc-spacing-xl)
+    );
   }
 
   &.modus-wc-btn-xl {
-    height: var(--modus-wc-size-xl);
-    max-height: var(--modus-wc-size-xl);
-    min-height: var(--modus-wc-size-xl);
-
-    &:not(.modus-wc-pagination-page-btn) {
-      min-width: var(--modus-wc-size-xl);
-      width: var(--modus-wc-size-xl);
-    }
-
-    &.modus-wc-pagination-page-btn {
-      padding-inline: var(--modus-wc-spacing-2xl);
-
-      @include pagination-page-typography(
-        var(--modus-wc-font-size-2xl),
-        var(--modus-wc-line-height-lg)
-      );
-    }
-
-    @include pagination-icon-size(var(--modus-wc-font-size-xl));
+    @include pagination-cell-size(
+      var(--modus-wc-font-size-2xl),
+      var(--modus-wc-font-size-xl),
+      var(--modus-wc-spacing-2xl)
+    );
   }
 
   &:not(:disabled):not(.modus-wc-btn-disabled) {
@@ -203,13 +121,6 @@ modus-wc-pagination
     &:hover:not(.modus-wc-btn-active),
     &:active:not(.modus-wc-btn-active) {
       background-color: var(--modus-wc-color-base-200);
-    }
-
-    // The ring is an inset shadow: an outline is painted outside the cell,
-    // and the next button covers the right edge.
-    &:focus-visible {
-      box-shadow: inset 0 0 0 2px var(--modus-wc-color-primary);
-      outline: none;
     }
   }
 
@@ -230,27 +141,57 @@ modus-wc-pagination
 
 [data-theme^='modus-classic']
   modus-wc-pagination
-  .modus-wc-pagination
+  .modus-wc-pagination.modus-wc-join
   modus-wc-button
-  .modus-wc-btn.modus-wc-pagination-btn.modus-wc-btn-filled.modus-wc-btn-neutral {
+  .modus-wc-btn.modus-wc-pagination-btn.modus-wc-pagination-btn.modus-wc-pagination-btn {
   background-color: transparent;
   border-radius: var(--modus-wc-border-radius-md) !important;
 
-  // The second selector matches the weight of the current page shadow.
-  // It skips :focus-visible because the focus ring is a shadow too.
+  // Matches the weight of the current-page shadow so classic stays flat.
   &,
-  &.modus-wc-btn-active:not(:disabled):not(.modus-wc-btn-disabled):not(
-      :focus-visible
-    ) {
+  &.modus-wc-btn-active:not(:disabled):not(.modus-wc-btn-disabled) {
     box-shadow: none;
   }
 }
 
+// Classic and Connect keep their own focus color. An outline does not change
+// the button width, so tabbing between arrows and page numbers does not shift
+// the row. The button's tertiary focus is a light neutral halo.
 [data-theme='modus-classic-light']
   modus-wc-pagination
-  .modus-wc-pagination
+  .modus-wc-pagination.modus-wc-join
   modus-wc-button
-  .modus-wc-btn.modus-wc-pagination-btn.modus-wc-btn-filled.modus-wc-btn-neutral {
+  .modus-wc-btn.modus-wc-pagination-btn.modus-wc-pagination-btn.modus-wc-pagination-btn:focus-visible {
+  box-shadow: none;
+  outline: var(--modus-wc-border-width-sm) solid var(--modus-wc-color-black);
+  outline-offset: 0;
+}
+
+[data-theme='modus-classic-dark']
+  modus-wc-pagination
+  .modus-wc-pagination.modus-wc-join
+  modus-wc-button
+  .modus-wc-btn.modus-wc-pagination-btn.modus-wc-pagination-btn.modus-wc-pagination-btn:focus-visible {
+  box-shadow: none;
+  outline: var(--modus-wc-border-width-sm) solid var(--modus-wc-color-white);
+  outline-offset: 0;
+}
+
+[data-theme^='connect']
+  modus-wc-pagination
+  .modus-wc-pagination.modus-wc-join
+  modus-wc-button
+  .modus-wc-btn.modus-wc-pagination-btn.modus-wc-pagination-btn.modus-wc-pagination-btn:focus-visible {
+  box-shadow: none;
+  outline: var(--modus-wc-border-width-sm) solid var(--modus-wc-color-primary);
+  outline-offset: 0;
+}
+
+[data-theme='modus-classic-light']
+  modus-wc-pagination
+  .modus-wc-pagination.modus-wc-join
+  modus-wc-button
+  .modus-wc-btn.modus-wc-pagination-btn.modus-wc-pagination-btn.modus-wc-pagination-btn {
   color: var(--modus-wc-color-trimble-gray);
 
   &:not(:disabled):not(.modus-wc-btn-disabled) {
@@ -268,9 +209,9 @@ modus-wc-pagination
 
 [data-theme='modus-classic-dark']
   modus-wc-pagination
-  .modus-wc-pagination
+  .modus-wc-pagination.modus-wc-join
   modus-wc-button
-  .modus-wc-btn.modus-wc-pagination-btn.modus-wc-btn-filled.modus-wc-btn-neutral {
+  .modus-wc-btn.modus-wc-pagination-btn.modus-wc-pagination-btn.modus-wc-pagination-btn {
   color: var(--modus-wc-color-gray-2);
 
   &:not(:disabled):not(.modus-wc-btn-disabled) {

@@ -709,4 +709,60 @@ describe('modus-wc-pagination', () => {
       page.root!.querySelector('modus-wc-button.modus-wc-join-item')
     ).not.toBeNull();
   });
+
+  it('should emit pageChange when buttonClick has no detail', async () => {
+    const page = await newSpecPage({
+      components: paginationComponents,
+      html: `<modus-wc-pagination
+        aria-label="pagination test"
+        count="5"
+        page="2"
+      ></modus-wc-pagination>`,
+    });
+
+    // eslint-disable-next-line no-undef
+    const pagination = page.root as HTMLModusWcPaginationElement;
+    const pageChangeSpy = jest.fn();
+    pagination.addEventListener('pageChange', pageChangeSpy);
+
+    page
+      .root!.querySelector('button[aria-label="Next page"]')!
+      .closest('modus-wc-button')!
+      .dispatchEvent(new Event('buttonClick'));
+    await page.waitForChanges();
+
+    expect(pageChangeSpy).toHaveBeenCalledTimes(1);
+    expect(pageChangeSpy.mock.calls[0][0].detail).toEqual({
+      newPage: 3,
+      prevPage: 2,
+    });
+  });
+
+  it('should emit pageChange when buttonClick detail is null', async () => {
+    const page = await newSpecPage({
+      components: paginationComponents,
+      html: `<modus-wc-pagination
+        aria-label="pagination test"
+        count="5"
+        page="2"
+      ></modus-wc-pagination>`,
+    });
+
+    // eslint-disable-next-line no-undef
+    const pagination = page.root as HTMLModusWcPaginationElement;
+    const pageChangeSpy = jest.fn();
+    pagination.addEventListener('pageChange', pageChangeSpy);
+
+    page
+      .root!.querySelector('button[aria-label="Next page"]')!
+      .closest('modus-wc-button')!
+      .dispatchEvent(new CustomEvent('buttonClick', { detail: null }));
+    await page.waitForChanges();
+
+    expect(pageChangeSpy).toHaveBeenCalledTimes(1);
+    expect(pageChangeSpy.mock.calls[0][0].detail).toEqual({
+      newPage: 3,
+      prevPage: 2,
+    });
+  });
 });
