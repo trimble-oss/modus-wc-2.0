@@ -1557,7 +1557,7 @@ describe('modus-wc-table', () => {
       expect(cells[3].classList.contains('column-align-left')).toBe(true);
     });
 
-    expect(component['getColumnAlignClass']('bogus')).toBe('column-align-left');
+    expect(component['getColumnAlignClass']()).toBe('column-align-left');
   });
 
   it('should align advanced mode columns from meta.align', async () => {

@@ -504,17 +504,19 @@ export class ModusWcTable {
     return meta?.className;
   }
 
-  /** Alignment class for a column. Missing or unknown values fall back to left. */
-  private getColumnAlignClass(align?: unknown): string {
-    const resolved =
-      align === 'center' || align === 'right' ? align : ('left' as const);
-    return `column-align-${resolved}`;
+  /** Alignment class for a column. Omitted align uses the 'left' default. */
+  private getColumnAlignClass(
+    align: NonNullable<ITableColumn['align']> = 'left'
+  ): string {
+    return `column-align-${align}`;
   }
 
   private getColumnDefAlignClass(
     columnDef: { meta?: unknown } | undefined
   ): string {
-    const meta = columnDef?.meta as { align?: unknown } | undefined;
+    const meta = columnDef?.meta as
+      | { align?: ITableColumn['align'] }
+      | undefined;
     return this.getColumnAlignClass(meta?.align);
   }
 
