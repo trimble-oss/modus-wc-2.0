@@ -3,11 +3,12 @@
 In Classic themes, primary links use `--modus-wc-color-blue-light` (light) or
 `--modus-wc-color-highlight-blue` (dark), rather than `--modus-wc-color-primary`.
 Their active colors match Classic breadcrumbs.
-Classic links with `underline="hover"` are not underlined while focused.
+Links in all themes with `underline="hover"` are not underlined while focused,
+including focus-visible, regardless of color.
 
 In Connect themes, primary links use the breadcrumb color and hover style
-instead of `--modus-wc-color-primary`. They omit the underline on hover and
-focus when `underline="hover"`.
+instead of `--modus-wc-color-primary`. They omit the underline on hover when
+`underline="hover"`.
 
 <!-- Auto Generated Below -->
 
