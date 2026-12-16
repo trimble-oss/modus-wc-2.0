@@ -21,7 +21,7 @@ export interface IBreadcrumb {
   label: string;
   /** The URL emitted when the breadcrumb is clicked. */
   url?: string;
-  /** The link color. Defaults to inherit for theme styling. */
+  /** The link color. Defaults to primary. */
   color?: LinkColor;
   /** The link underline behavior. Defaults to hover. */
   underline?: LinkUnderline;
@@ -113,27 +113,23 @@ export class ModusWcBreadcrumbs {
                 >
                   {isCurrentPage ? (
                     <span>{item.label}</span>
+                  ) : sanitizedUrl ? (
+                    <modus-wc-link
+                      color={item.color ?? 'primary'}
+                      href={sanitizedUrl}
+                      underline={item.underline ?? 'hover'}
+                      onClick={(event) => this.handleClick(event, item)}
+                    >
+                      {item.label}
+                    </modus-wc-link>
                   ) : (
-                    <span class="modus-wc-breadcrumb-action">
-                      {sanitizedUrl ? (
-                        <modus-wc-link
-                          color={item.color ?? 'inherit'}
-                          href={sanitizedUrl}
-                          underline={item.underline ?? 'hover'}
-                          onClick={(event) => this.handleClick(event, item)}
-                        >
-                          {item.label}
-                        </modus-wc-link>
-                      ) : (
-                        <button
-                          class="modus-wc-breadcrumb-button"
-                          type="button"
-                          onClick={(event) => this.handleClick(event, item)}
-                        >
-                          {item.label}
-                        </button>
-                      )}
-                    </span>
+                    <button
+                      class="modus-wc-breadcrumb-button"
+                      type="button"
+                      onClick={(event) => this.handleClick(event, item)}
+                    >
+                      {item.label}
+                    </button>
                   )}
                 </li>
               );

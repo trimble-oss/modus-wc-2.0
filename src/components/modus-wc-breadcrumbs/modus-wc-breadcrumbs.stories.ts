@@ -59,7 +59,7 @@ const meta: Meta<BreadcrumbArgs> = {
             Properties:
             - label (string): The text to render in the breadcrumb
             - url (string, optional): The URL emitted when the breadcrumb is clicked
-            - color (string, optional): The link color. Defaults to inherit for theme styling.
+            - color (string, optional): The link color. Defaults to primary.
             - underline (string, optional): The link underline behavior: always, hover, or none. Defaults to hover.
           `,
         },

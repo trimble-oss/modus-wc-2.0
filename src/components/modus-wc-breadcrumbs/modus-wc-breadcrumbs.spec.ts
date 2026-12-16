@@ -46,7 +46,7 @@ describe('modus-wc-breadcrumbs', () => {
     expect(page.root).toMatchSnapshot();
   });
 
-  it('should render safe urls with an inherited color and hover underline by default', async () => {
+  it('should render safe urls with a primary color and hover underline by default', async () => {
     const page = await newSpecPage({
       components: [ModusWcBreadcrumbs, ModusWcLink],
       html: '<modus-wc-breadcrumbs aria-label="Default breadcrumbs"></modus-wc-breadcrumbs>',
@@ -62,11 +62,9 @@ describe('modus-wc-breadcrumbs', () => {
 
     const linkHost = page.root?.querySelector('modus-wc-link');
     const link = linkHost?.querySelector('a');
-    expect(linkHost?.parentElement?.className).toBe(
-      'modus-wc-breadcrumb-action'
-    );
+    expect(linkHost?.parentElement?.tagName).toBe('LI');
     expect(link?.getAttribute('href')).toBe('https://trimble.com/docs');
-    expect(link?.classList.contains('modus-wc-link-color-inherit')).toBe(true);
+    expect(link?.classList.contains('modus-wc-link-color-primary')).toBe(true);
     expect(link?.classList.contains('modus-wc-link-hover')).toBe(true);
   });
 
@@ -80,6 +78,7 @@ describe('modus-wc-breadcrumbs', () => {
     component.items = [
       { label: 'Danger', url: '#', color: 'danger', underline: 'none' },
       { label: 'Secondary', url: '#', color: 'secondary', underline: 'always' },
+      { label: 'Inherit', url: '#', color: 'inherit' },
       { label: 'Current Page' },
     ];
 
@@ -95,6 +94,9 @@ describe('modus-wc-breadcrumbs', () => {
     );
     expect(links?.[1].classList.contains('modus-wc-link-hover')).toBe(false);
     expect(links?.[1].classList.contains('modus-wc-no-underline')).toBe(false);
+    expect(links?.[2].classList.contains('modus-wc-link-color-inherit')).toBe(
+      true
+    );
   });
 
   it('should emit breadcrumbClick event when a breadcrumb link is clicked', async () => {
@@ -156,9 +158,7 @@ describe('modus-wc-breadcrumbs', () => {
 
     const fallbackButton = page.root?.querySelector('button');
     expect(fallbackButton?.textContent?.trim()).toBe('Subpage without URL');
-    expect(fallbackButton?.parentElement?.className).toBe(
-      'modus-wc-breadcrumb-action'
-    );
+    expect(fallbackButton?.parentElement?.tagName).toBe('LI');
 
     const clickEvent = new MouseEvent('click', {
       bubbles: true,

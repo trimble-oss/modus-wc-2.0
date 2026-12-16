@@ -88,16 +88,43 @@ modus-wc-link a.modus-wc-link {
   }
 }
 
-[data-theme^='connect-']
+[data-theme^='modus-classic-']
   modus-wc-link
-  a.modus-wc-link-color-inherit.modus-wc-link-hover {
+  a.modus-wc-link.modus-wc-link-hover:focus
+  .modus-wc-link-label {
+  text-decoration: none;
+}
+
+[data-theme='modus-classic-light'] modus-wc-link a.modus-wc-link-color-primary {
+  color: var(--modus-wc-color-blue-light);
+
+  &:active {
+    color: var(--modus-wc-color-trimble-gray);
+  }
+}
+
+[data-theme='modus-classic-dark'] modus-wc-link a.modus-wc-link-color-primary {
+  color: var(--modus-wc-color-highlight-blue);
+
+  &:active {
+    color: var(--modus-wc-color-white);
+  }
+}
+
+[data-theme^='connect-'] modus-wc-link a.modus-wc-link-color-primary {
+  color: #8c8b96;
+
+  &:active {
+    color: var(--modus-wc-color-white);
+  }
+
   &:hover {
     background-color: #e2e2e7;
     color: #116fbf;
     text-decoration: none;
   }
 
-  &:is(:hover, :focus) .modus-wc-link-label {
+  &.modus-wc-link-hover:is(:hover, :focus) .modus-wc-link-label {
     text-decoration: none;
   }
 }

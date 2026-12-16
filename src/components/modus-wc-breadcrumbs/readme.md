@@ -1,5 +1,7 @@
 # modus-wc-breadcrumbs
 
+Breadcrumb links default to `primary`. Links with `color: 'inherit'` inherit
+their surrounding color.
 
 
 <!-- Auto Generated Below -->
