@@ -62,8 +62,7 @@ modus-wc-link a.modus-wc-link {
     text-decoration: none;
   }
 
-  &.modus-wc-link-hover:hover .modus-wc-link-label,
-  &.modus-wc-link-hover:focus-visible .modus-wc-link-label {
+  &.modus-wc-link-hover:hover .modus-wc-link-label {
     text-decoration: underline;
   }
 
