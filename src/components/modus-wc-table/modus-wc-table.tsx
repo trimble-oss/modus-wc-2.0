@@ -37,7 +37,7 @@ import {
 export interface ITableColumn {
   /** Key to access data from row object */
   accessor: string;
-  /** Horizontal alignment of the column's header and cells. Defaults to 'center'. */
+  /** Horizontal alignment of the column's header and cells. Defaults to 'left'. */
   align?: 'left' | 'center' | 'right';
   /** Custom cell renderer */
   cellRenderer?: (value: unknown, row: unknown) => string | HTMLElement;
@@ -504,10 +504,10 @@ export class ModusWcTable {
     return meta?.className;
   }
 
-  /** Alignment class for a column. Missing or unknown values fall back to center. */
+  /** Alignment class for a column. Missing or unknown values fall back to left. */
   private getColumnAlignClass(align?: unknown): string {
     const resolved =
-      align === 'left' || align === 'right' ? align : ('center' as const);
+      align === 'center' || align === 'right' ? align : ('left' as const);
     return `column-align-${resolved}`;
   }
 

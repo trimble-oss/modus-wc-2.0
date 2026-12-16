@@ -60,7 +60,7 @@ const meta: Meta<TableStoryArgs> = {
             Interface: ITableColumn
             Properties:
             - accessor (string): Key to access data from row object
-            - align? ('left' | 'center' | 'right'): Horizontal alignment of the column's header and cells. Defaults to 'center'. In advanced mode, use meta: { align } on the column definition
+            - align? ('left' | 'center' | 'right'): Horizontal alignment of the column's header and cells. Defaults to 'left'. In advanced mode, use meta: { align } on the column definition
             - cellRenderer? (function): Custom cell renderer (value, row) => string | HTMLElement
             - className? (string): Class names for the column
             - header (string | HTMLElement): Header content
@@ -222,7 +222,7 @@ const createSortableColumns = (): ITableColumn[] => {
   return columns.map((col) => ({ ...col, sortable: true }));
 };
 
-// Default story columns: ID right, Name left, Email and Role use the center default.
+// Default story columns: ID right, Role center, Name and Email use the left default.
 const createDefaultColumns = (): ITableColumn[] => [
   {
     id: 'id',
@@ -236,7 +236,6 @@ const createDefaultColumns = (): ITableColumn[] => [
     header: 'Name',
     accessor: 'name',
     width: '200px',
-    align: 'left',
   },
   {
     id: 'email',
@@ -247,6 +246,7 @@ const createDefaultColumns = (): ITableColumn[] => [
     id: 'role',
     header: 'Role',
     accessor: 'role',
+    align: 'center',
   },
 ];
 
@@ -363,7 +363,7 @@ export const Default: Story = {
       ></modus-wc-table>
       <script>
         // This script provides sample data and configuration for the modus-wc-table demonstration.
-        // Set align on a column to align its header and cells. Columns without align are centered.
+        // Set align on a column to align its header and cells. Columns without align are left-aligned.
         // In advanced mode, set meta: { align } on a column definition instead.
         // const createDefaultColumns = () => [
         //   {
@@ -378,7 +378,6 @@ export const Default: Story = {
         //     header: 'Name',
         //     accessor: 'name',
         //     width: '200px',
-        //     align: 'left',
         //   },
         //   {
         //     id: 'email',
@@ -389,6 +388,7 @@ export const Default: Story = {
         //     id: 'role',
         //     header: 'Role',
         //     accessor: 'role',
+        //     align: 'center',
         //   },
         // ];
 

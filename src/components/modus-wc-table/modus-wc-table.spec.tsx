@@ -1539,8 +1539,8 @@ describe('modus-wc-table', () => {
     const countHeader = headers[1];
     const statusHeader = headers[2];
 
-    // Center is the default when align is omitted.
-    expect(nameHeader.classList.contains('column-align-center')).toBe(true);
+    // Left is the default when align is omitted.
+    expect(nameHeader.classList.contains('column-align-left')).toBe(true);
     expect(countHeader.classList.contains('column-align-right')).toBe(true);
     expect(countHeader.querySelector('.sort-icon')).not.toBeNull();
     expect(statusHeader.classList.contains('column-align-center')).toBe(true);
@@ -1550,16 +1550,14 @@ describe('modus-wc-table', () => {
     const rows = page.root!.querySelectorAll('tbody tr');
     rows.forEach((row) => {
       const cells = row.querySelectorAll('td');
-      expect(cells[0].classList.contains('column-align-center')).toBe(true);
+      expect(cells[0].classList.contains('column-align-left')).toBe(true);
       expect(cells[1].classList.contains('column-align-right')).toBe(true);
       expect(cells[1].querySelector('span')).not.toBeNull();
       expect(cells[2].classList.contains('column-align-center')).toBe(true);
       expect(cells[3].classList.contains('column-align-left')).toBe(true);
     });
 
-    expect(component['getColumnAlignClass']('bogus')).toBe(
-      'column-align-center'
-    );
+    expect(component['getColumnAlignClass']('bogus')).toBe('column-align-left');
   });
 
   it('should align advanced mode columns from meta.align', async () => {
@@ -1581,7 +1579,7 @@ describe('modus-wc-table', () => {
         id: 'owner',
         accessorKey: 'name',
         header: 'Owner',
-        meta: { align: 'left' },
+        meta: { align: 'center' },
       },
     ] as ColumnDef<Record<string, unknown>, unknown>[];
     component.data = [{ name: 'Products', count: 1200 }];
@@ -1589,17 +1587,17 @@ describe('modus-wc-table', () => {
     await page.waitForChanges();
 
     const headers = page.root!.querySelectorAll('th');
-    expect(headers[0].classList.contains('column-align-center')).toBe(true);
+    expect(headers[0].classList.contains('column-align-left')).toBe(true);
     expect(headers[1].classList.contains('column-align-right')).toBe(true);
-    expect(headers[2].classList.contains('column-align-left')).toBe(true);
+    expect(headers[2].classList.contains('column-align-center')).toBe(true);
 
     const cells = page.root!.querySelectorAll('tbody td');
-    expect(cells[0].classList.contains('column-align-center')).toBe(true);
+    expect(cells[0].classList.contains('column-align-left')).toBe(true);
     expect(cells[1].classList.contains('column-align-right')).toBe(true);
-    expect(cells[2].classList.contains('column-align-left')).toBe(true);
+    expect(cells[2].classList.contains('column-align-center')).toBe(true);
 
     expect(component['getColumnDefAlignClass'](undefined)).toBe(
-      'column-align-center'
+      'column-align-left'
     );
   });
 
