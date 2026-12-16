@@ -1500,6 +1500,11 @@
             Disable the file input
             </summary>
         </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcFileDropzone.EmitInvalidFiles">
+            <summary>
+            Emit the fileSelect event even when selected or dropped files fail validation
+            </summary>
+        </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcFileDropzone.FileDraggedOverInstructions">
             <summary>
             Custom instructions shown when files are dragged over the dropzone
