@@ -94,7 +94,6 @@ modus-wc-pagination
     }
 
     &.modus-wc-pagination-page-btn {
-      min-width: 27px;
       padding-inline: calc(var(--modus-wc-spacing-sm) + 2px);
 
       @include pagination-page-typography(
@@ -117,7 +116,6 @@ modus-wc-pagination
     }
 
     &.modus-wc-pagination-page-btn {
-      min-width: 37px;
       padding-inline: calc(var(--modus-wc-spacing-md) + 2px);
 
       @include pagination-page-typography(
@@ -140,7 +138,6 @@ modus-wc-pagination
     }
 
     &.modus-wc-pagination-page-btn {
-      min-width: 46px;
       padding-inline: calc(var(--modus-wc-spacing-lg) + 2px);
 
       @include pagination-page-typography(
@@ -163,7 +160,6 @@ modus-wc-pagination
     }
 
     &.modus-wc-pagination-page-btn {
-      min-width: 59px;
       padding-inline: var(--modus-wc-spacing-xl);
 
       @include pagination-page-typography(
@@ -186,7 +182,6 @@ modus-wc-pagination
     }
 
     &.modus-wc-pagination-page-btn {
-      min-width: 76px;
       padding-inline: var(--modus-wc-spacing-2xl);
 
       @include pagination-page-typography(
