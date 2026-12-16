@@ -55,6 +55,9 @@ export class ModusWcFileDropzone {
   /** Disable the file input */
   @Prop() disabled?: boolean;
 
+  /** Emit the fileSelect event even when selected or dropped files fail validation */
+  @Prop() emitInvalidFiles?: boolean = false;
+
   /** External feedback to display info, success, or error state with optional custom icon and message */
   @Prop() feedback?: IFileDropzoneFeedback;
 
@@ -186,6 +189,59 @@ export class ModusWcFileDropzone {
     return false;
   }
 
+  private validateFiles(
+    files: FileList
+  ): 'none' | 'type' | 'name' | 'count' | 'size' {
+    // Check file count
+    if (!this.isValidFileCount(files.length)) {
+      return 'count';
+    }
+
+    // Check total file size
+    if (!this.isValidFileSize(files)) {
+      return 'size';
+    }
+
+    // Check each file
+    for (let i = 0; i < files.length; i++) {
+      // Check file type
+      if (!this.isValidFileType(files[i])) {
+        return 'type';
+      }
+
+      // Check file name length
+      if (!this.isValidFileName(files[i])) {
+        return 'name';
+      }
+    }
+
+    return 'none';
+  }
+
+  private processFiles(files: FileList, inputElement?: HTMLInputElement): void {
+    // Reset validation state
+    this.invalidFile = 'none';
+    this.errorMessage = '';
+    this.uploadSuccess = false;
+
+    const validationError = this.validateFiles(files);
+    if (validationError !== 'none') {
+      this.errorMessage = this.getErrorMessage(validationError);
+
+      if (this.emitInvalidFiles) {
+        this.invalidFile = validationError;
+        this.fileSelect.emit(files);
+        return;
+      }
+
+      this.setInputValue(validationError, inputElement);
+      return;
+    }
+
+    this.uploadSuccess = true;
+    this.fileSelect.emit(files);
+  }
+
   handleFileChange(event: Event) {
     const files = (event.target as HTMLInputElement).files;
 
@@ -194,44 +250,7 @@ export class ModusWcFileDropzone {
       return;
     }
 
-    // Reset validation state
-    this.invalidFile = 'none';
-    this.errorMessage = '';
-    this.uploadSuccess = false;
-
-    // Check file count
-    if (!this.isValidFileCount(files.length)) {
-      this.setInputValue('count', event.target as HTMLInputElement);
-      this.errorMessage = this.getErrorMessage('count');
-      return;
-    }
-
-    // Check total file size
-    if (!this.isValidFileSize(files)) {
-      this.setInputValue('size', event.target as HTMLInputElement);
-      this.errorMessage = this.getErrorMessage('size');
-      return;
-    }
-
-    // Check each file
-    for (let i = 0; i < files.length; i++) {
-      // Check file type
-      if (!this.isValidFileType(files[i])) {
-        this.setInputValue('type', event.target as HTMLInputElement);
-        this.errorMessage = this.getErrorMessage('type');
-        return;
-      }
-
-      // Check file name length
-      if (!this.isValidFileName(files[i])) {
-        this.setInputValue('name', event.target as HTMLInputElement);
-        this.errorMessage = this.getErrorMessage('name');
-        return;
-      }
-    }
-
-    this.fileSelect.emit(files);
-    this.uploadSuccess = true;
+    this.processFiles(files, event.target as HTMLInputElement);
   }
 
   private getClasses(): string {
@@ -258,44 +277,7 @@ export class ModusWcFileDropzone {
 
     const files = event.dataTransfer?.files;
     if (files && files.length > 0) {
-      // Reset validation state
-      this.invalidFile = 'none';
-      this.errorMessage = '';
-      this.uploadSuccess = false;
-
-      // Check file count
-      if (!this.isValidFileCount(files.length)) {
-        this.setInputValue('count');
-        this.errorMessage = this.getErrorMessage('count');
-        return;
-      }
-
-      // Check total file size
-      if (!this.isValidFileSize(files)) {
-        this.setInputValue('size');
-        this.errorMessage = this.getErrorMessage('size');
-        return;
-      }
-
-      // Check each file
-      for (let i = 0; i < files.length; i++) {
-        // Check file type
-        if (!this.isValidFileType(files[i])) {
-          this.setInputValue('type');
-          this.errorMessage = this.getErrorMessage('type');
-          return;
-        }
-
-        // Check file name length
-        if (!this.isValidFileName(files[i])) {
-          this.setInputValue('name');
-          this.errorMessage = this.getErrorMessage('name');
-          return;
-        }
-      }
-
-      this.uploadSuccess = true;
-      this.fileSelect.emit(files);
+      this.processFiles(files);
     }
   };
 
