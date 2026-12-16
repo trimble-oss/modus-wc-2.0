@@ -3,6 +3,7 @@ import { Meta, StoryObj } from '@storybook/web-components';
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { IAppMenuItem } from './modus-wc-app-menu';
+import { createShadowHostClass } from '../../providers/shadow-dom/shadow-host-helper';
 
 interface AppMenuArgs {
   'custom-class'?: string;
@@ -155,5 +156,31 @@ export const GridLayout: Story = {
           getSourceCode(args),
       },
     },
+  },
+};
+
+export const ShadowDomParent: Story = {
+  render: (args) => {
+    if (!customElements.get('app-menu-shadow-host')) {
+      const AppMenuShadowHost = createShadowHostClass<AppMenuArgs>({
+        componentTag: 'modus-wc-app-menu',
+        propsMapper: (v: AppMenuArgs, el: HTMLElement) => {
+          const appMenuEl = el as unknown as {
+            apps: IAppMenuItem[];
+            customClass: string;
+            layout: string;
+          };
+          appMenuEl.apps = v.apps ?? defaultApps;
+          appMenuEl.customClass = v['custom-class'] || '';
+          appMenuEl.layout = v.layout || 'list';
+        },
+      });
+      customElements.define('app-menu-shadow-host', AppMenuShadowHost);
+    }
+
+    return html`<app-menu-shadow-host
+      style="display: block; min-height: 400px;"
+      .props=${{ ...args }}
+    ></app-menu-shadow-host>`;
   },
 };

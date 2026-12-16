@@ -2,6 +2,7 @@ import { withActions } from '@storybook/addon-actions/decorator';
 import { Meta, StoryObj } from '@storybook/web-components';
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { createShadowHostClass } from '../../providers/shadow-dom/shadow-host-helper';
 
 interface ImageArgs {
   src: string;
@@ -252,5 +253,36 @@ export const ErrorFallback: Story = {
           'When the image URL fails to load the broken image icon is hidden and a `modus-wc-icon` fallback (`image_disabled`) is rendered; the container keeps the accessible name from `alt`.',
       },
     },
+  },
+};
+
+export const ShadowDomParent: Story = {
+  render: (args) => {
+    if (!customElements.get('image-shadow-host')) {
+      const ImageShadowHost = createShadowHostClass<ImageArgs>({
+        componentTag: 'modus-wc-image',
+        propsMapper: (v: ImageArgs, el: HTMLElement) => {
+          const imageEl = el as unknown as {
+            alt: string;
+            cropPosition: string;
+            customClass: string;
+            fit: string;
+            shape: string;
+            size: string;
+            src: string;
+          };
+          imageEl.src = v.src;
+          imageEl.alt = v.alt || '';
+          imageEl.size = v.size || 'md';
+          imageEl.shape = v.shape || 'square';
+          imageEl.fit = v.fit || 'default';
+          imageEl.cropPosition = v['crop-position'] || 'center';
+          imageEl.customClass = v['custom-class'] || '';
+        },
+      });
+      customElements.define('image-shadow-host', ImageShadowHost);
+    }
+
+    return html`<image-shadow-host .props=${{ ...args }}></image-shadow-host>`;
   },
 };
