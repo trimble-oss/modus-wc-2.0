@@ -59,6 +59,8 @@ const meta: Meta<BreadcrumbArgs> = {
             Properties:
             - label (string): The text to render in the breadcrumb
             - url (string, optional): The URL emitted when the breadcrumb is clicked
+            - color (string, optional): The link color. Defaults to primary.
+            - underline (string, optional): The link underline behavior: always, hover, or none. Defaults to hover.
           `,
         },
       },
@@ -107,7 +109,7 @@ const Template: Story = {
       url: '#',
     },
   ];
-  // Adding this block to show how to set options via JS 
+  // Adding this block to show how to set options via JS
   // const breadcrumbs = document.querySelector('modus-wc-breadcrumbs');
   // breadcrumbs.items = items;
 </script>
@@ -118,16 +120,13 @@ const Template: Story = {
 export const Default: Story = { ...Template };
 
 export const UnderlineLinks: Story = {
+  args: {
+    items: items.map((item) => ({ ...item, underline: 'always' })),
+  },
   render: (args) => {
     // prettier-ignore
     return html`
-<style>
-  .underline-links a {
-    text-decoration: underline;
-  }
-</style>
 <modus-wc-breadcrumbs
-  custom-class="underline-links"
   .items=${args.items}
   size=${ifDefined(args.size)}
 ></modus-wc-breadcrumbs>
@@ -136,17 +135,19 @@ export const UnderlineLinks: Story = {
     {
       label: 'Root',
       url: '#',
+      underline: 'always',
     },
     {
       label: 'Subpage',
       url: '#',
+      underline: 'always',
     },
     {
       label: 'Current Page',
       url: '#',
     },
   ];
-  // Adding this block to show how to set options via JS 
+  // Adding this block to show how to set options via JS
   // const breadcrumbs = document.querySelector('modus-wc-breadcrumbs');
   // breadcrumbs.items = items;
 </script>
@@ -211,7 +212,7 @@ export const Migration: Story = {
 #### Breaking Changes
 
   - The structure of the breadcrumb \`items\` has changed from \`Crumb\` interface to \`IBreadcrumb\` interface.
-  - Underlined links are now applied using a custom class rather than a dedicated prop.
+  - Navigable crumbs now render with \`modus-wc-link\`, which changes their rendered HTML structure.
 
 #### Prop Mapping
 
@@ -219,7 +220,7 @@ export const Migration: Story = {
 |-----------------|---------------|-----------------------------------------------------|
 | aria-label      | aria-label    |                                                     |
 | crumbs          | items         | Interface changed from \`Crumb\` to \`IBreadcrumb\` |
-| underline-links |               | Not carried over, use CSS instead                   |
+| underline-links | items[].underline | Use \`always\` for underlined links               |
 
 #### Event Mapping
 
@@ -242,6 +243,8 @@ interface Crumb {
 interface IBreadcrumb {
   label: string;
   url?: string;
+  color?: 'primary' | 'secondary' | 'tertiary' | 'inherit' | 'success' | 'info' | 'warning' | 'danger';
+  underline?: 'always' | 'hover' | 'none';
 }
 \`\`\`
         `,
