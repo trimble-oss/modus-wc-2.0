@@ -5,8 +5,17 @@
 
 @mixin pagination-cell-size($page-font-size, $icon-size, $page-padding) {
   .modus-wc-pagination-icon {
+    font-size: $icon-size;
     height: $icon-size;
+    line-height: 1;
     width: $icon-size;
+
+    i {
+      font-size: $icon-size;
+      height: $icon-size;
+      line-height: 1;
+      width: $icon-size;
+    }
   }
 
   &.modus-wc-pagination-page-btn {
@@ -67,14 +76,14 @@ modus-wc-pagination
   flex-wrap: nowrap;
   transition-property: color, background-color, opacity, box-shadow, transform;
 
-  // Height and arrow width come from modus-wc-button. Its font sizes differ
-  // per theme and it has no xl icon size, so the Figma sizes are set here:
-  // page numbers 12, 14, 16, 18, 20px, arrows 12, 14, 14, 18, 18px and page
-  // padding 10, 14, 18, 24, 32px.
+  // Height and arrow width come from modus-wc-button. Page padding stays
+  // 10, 14, 18, 24, 32px. The sm arrow icon is 18px in Figma. The other
+  // sizes keep that share of the control (about 56%) on the nearest token:
+  // 14, 18, 24, 30, 32px.
   &.modus-wc-btn-xs {
     @include pagination-cell-size(
       var(--modus-wc-font-size-sm),
-      var(--modus-wc-font-size-sm),
+      var(--modus-wc-font-size-md),
       calc(var(--modus-wc-spacing-sm) + 2px)
     );
   }
@@ -82,7 +91,7 @@ modus-wc-pagination
   &.modus-wc-btn-sm {
     @include pagination-cell-size(
       var(--modus-wc-font-size-md),
-      var(--modus-wc-font-size-md),
+      var(--modus-wc-font-size-xl),
       calc(var(--modus-wc-spacing-md) + 2px)
     );
   }
@@ -90,7 +99,7 @@ modus-wc-pagination
   &.modus-wc-btn-md {
     @include pagination-cell-size(
       var(--modus-wc-font-size-lg),
-      var(--modus-wc-font-size-md),
+      var(--modus-wc-font-size-3xl),
       calc(var(--modus-wc-spacing-lg) + 2px)
     );
   }
@@ -98,7 +107,7 @@ modus-wc-pagination
   &.modus-wc-btn-lg {
     @include pagination-cell-size(
       var(--modus-wc-font-size-xl),
-      var(--modus-wc-font-size-xl),
+      var(--modus-wc-font-size-4xl),
       var(--modus-wc-spacing-xl)
     );
   }
@@ -106,7 +115,7 @@ modus-wc-pagination
   &.modus-wc-btn-xl {
     @include pagination-cell-size(
       var(--modus-wc-font-size-2xl),
-      var(--modus-wc-font-size-xl),
+      var(--modus-wc-size-sm),
       var(--modus-wc-spacing-2xl)
     );
   }
@@ -124,15 +133,41 @@ modus-wc-pagination
     }
   }
 
-  // The cell stays solid and only its content fades.
+  // The cell stays solid. Text fades. The arrow glyph is a mask painted
+  // with currentColor, so it takes the shared disabled ink: 40%, and 30%
+  // on light themes.
   &:disabled,
   &.modus-wc-btn-disabled {
     opacity: 1;
 
-    > * {
+    > :not(.modus-wc-pagination-icon) {
       opacity: 0.4;
     }
+
+    .modus-wc-pagination-icon {
+      opacity: 1;
+
+      i {
+        background-color: currentColor;
+        color: color-mix(in sRGB, currentColor 40%, transparent);
+        opacity: 1;
+      }
+    }
   }
+}
+
+// Light themes, including Connect light, share the 30% ink.
+[data-theme$='-light']
+  modus-wc-pagination
+  .modus-wc-pagination.modus-wc-join
+  modus-wc-button
+  .modus-wc-btn.modus-wc-pagination-btn.modus-wc-pagination-btn.modus-wc-pagination-btn:is(
+    :disabled,
+    .modus-wc-btn-disabled
+  )
+  .modus-wc-pagination-icon
+  i {
+  color: color-mix(in sRGB, currentColor 30%, transparent);
 }
 
 [data-theme^='modus-classic'] modus-wc-pagination .modus-wc-pagination {

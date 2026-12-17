@@ -1,9 +1,10 @@
 import { newSpecPage } from '@stencil/core/testing';
 import { ModusWcPagination } from './modus-wc-pagination';
 import { ModusWcButton } from '../modus-wc-button/modus-wc-button';
+import { ModusWcIcon } from '../modus-wc-icon/modus-wc-icon';
 import { ModusWcTooltip } from '../modus-wc-tooltip/modus-wc-tooltip';
 
-const paginationComponents = [ModusWcPagination, ModusWcButton];
+const paginationComponents = [ModusWcPagination, ModusWcButton, ModusWcIcon];
 
 const getPageButton = (root: HTMLElement, pageNumber: number) =>
   Array.from(root.querySelectorAll('button.modus-wc-pagination-page-btn')).find(

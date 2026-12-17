@@ -3,16 +3,11 @@ import {
   Element,
   Event,
   EventEmitter,
-  FunctionalComponent,
   h,
   Prop,
   State,
   Watch,
 } from '@stencil/core';
-import { ChevronDoubleLeftSolidIcon } from '../../icons/chevron-double-left-solid.icon';
-import { ChevronDoubleRightSolidIcon } from '../../icons/chevron-double-right-solid.icon';
-import { ChevronLeftSolidIcon } from '../../icons/chevron-left-solid.icon';
-import { ChevronRightSolidIcon } from '../../icons/chevron-right-solid.icon';
 import { handleShadowDOMStyles } from '../base-component';
 import { ModusSize } from '../types';
 import { Attributes, inheritAriaAttributes } from '../utils';
@@ -196,7 +191,7 @@ export class ModusWcPagination {
   // First, previous, next and last controls. The target page is read on
   // click so it always follows the current page.
   private renderNavButton(
-    Icon: FunctionalComponent<{ className?: string }>,
+    iconName: string,
     ariaLabel: string,
     disabled: boolean,
     getTargetPage: () => number,
@@ -220,7 +215,11 @@ export class ModusWcPagination {
         {text ? (
           <span>{text}</span>
         ) : (
-          <Icon className="modus-wc-pagination-icon" />
+          <modus-wc-icon
+            class="modus-wc-pagination-icon"
+            name={iconName}
+            version="2.0"
+          />
         )}
       </modus-wc-button>
     );
@@ -245,14 +244,14 @@ export class ModusWcPagination {
       <div class={paginationClasses} {...this.inheritedAttributes}>
         {shouldShowFirstLastButtons &&
           this.renderNavButton(
-            ChevronDoubleLeftSolidIcon,
+            'chevron_double_left',
             ariaLabels.firstPage,
             isFirstPage,
             () => 1
           )}
 
         {this.renderNavButton(
-          ChevronLeftSolidIcon,
+          'chevron_left',
           ariaLabels.previousPage,
           isFirstPage,
           () => this.page - 1,
@@ -267,7 +266,7 @@ export class ModusWcPagination {
         )}
 
         {this.renderNavButton(
-          ChevronRightSolidIcon,
+          'chevron_right',
           ariaLabels.nextPage,
           isLastPage,
           () => this.page + 1,
@@ -276,7 +275,7 @@ export class ModusWcPagination {
 
         {shouldShowFirstLastButtons &&
           this.renderNavButton(
-            ChevronDoubleRightSolidIcon,
+            'chevron_double_right',
             ariaLabels.lastPage,
             isLastPage,
             () => this.count
