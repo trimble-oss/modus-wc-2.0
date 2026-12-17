@@ -1,17 +1,20 @@
+export type LinkColor =
+  | 'primary'
+  | 'secondary'
+  | 'tertiary'
+  | 'inherit'
+  | 'success'
+  | 'info'
+  | 'warning'
+  | 'danger';
+export type LinkUnderline = 'always' | 'hover' | 'none';
+
 export const convertPropsToClasses = ({
   color,
   underline,
 }: {
-  color?:
-    | 'primary'
-    | 'secondary'
-    | 'tertiary'
-    | 'inherit'
-    | 'success'
-    | 'info'
-    | 'warning'
-    | 'danger';
-  underline?: 'always' | 'hover' | 'none';
+  color?: LinkColor;
+  underline?: LinkUnderline;
 }): string => {
   let classes = '';
 

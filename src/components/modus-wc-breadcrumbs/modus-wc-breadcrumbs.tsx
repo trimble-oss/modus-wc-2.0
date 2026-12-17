@@ -9,6 +9,10 @@ import {
 } from '@stencil/core';
 import { convertPropsToClasses } from './modus-wc-breadcrumbs.tailwind';
 import { handleShadowDOMStyles } from '../base-component';
+import {
+  LinkColor,
+  LinkUnderline,
+} from '../modus-wc-link/modus-wc-link.tailwind';
 import { ModusSize } from '../types';
 import { Attributes, inheritAriaAttributes, sanitizeUrl } from '../utils';
 
@@ -17,6 +21,10 @@ export interface IBreadcrumb {
   label: string;
   /** The URL emitted when the breadcrumb is clicked. */
   url?: string;
+  /** The link color. Defaults to primary. */
+  color?: LinkColor;
+  /** The link underline behavior. Defaults to hover. */
+  underline?: LinkUnderline;
 }
 
 /**
@@ -72,8 +80,18 @@ export class ModusWcBreadcrumbs {
     return classList.join(' ');
   }
 
+  private getHref(url?: string): string | undefined {
+    const trimmedUrl = url?.trim();
+
+    if (!trimmedUrl || trimmedUrl === 'undefined' || trimmedUrl === 'null') {
+      return undefined;
+    }
+
+    return sanitizeUrl(trimmedUrl);
+  }
+
   private handleClick(event: MouseEvent, crumb: IBreadcrumb) {
-    if (!sanitizeUrl(crumb.url)) {
+    if (!this.getHref(crumb.url)) {
       event.preventDefault();
     }
     this.breadcrumbClick.emit(crumb);
@@ -86,7 +104,7 @@ export class ModusWcBreadcrumbs {
           <ol>
             {this.items.map((item, index) => {
               const isCurrentPage = index === this.items.length - 1;
-              const sanitizedUrl = sanitizeUrl(item.url);
+              const sanitizedUrl = this.getHref(item.url);
 
               return (
                 <li
@@ -96,12 +114,14 @@ export class ModusWcBreadcrumbs {
                   {isCurrentPage ? (
                     <span>{item.label}</span>
                   ) : sanitizedUrl ? (
-                    <a
+                    <modus-wc-link
+                      color={item.color ?? 'primary'}
                       href={sanitizedUrl}
+                      underline={item.underline ?? 'hover'}
                       onClick={(event) => this.handleClick(event, item)}
                     >
                       {item.label}
-                    </a>
+                    </modus-wc-link>
                   ) : (
                     <button
                       class="modus-wc-breadcrumb-button"
