@@ -24,6 +24,20 @@ export const WITH_TREE_MENU_NAVBAR_VISIBILITY: INavbarVisibility = {
   user: true,
 };
 
+/**
+ * The navbar main-menu slot is empty in these stories. Hide that panel so an
+ * open hamburger state does not cover the page while the rail is the menu.
+ * `aria-controls` on the hamburger still names this panel, not the rail.
+ */
+export const SIDE_NAV_STORY_MAIN_MENU_PANEL_CSS = `
+  /* Empty main-menu slot. Hide the panel so an open hamburger does not cover the page.
+     aria-controls on the hamburger still names this panel, not the rail. */
+  .layout-with-navbar .main-menu {
+    display: none !important;
+    pointer-events: none !important;
+  }
+`;
+
 /** Layout shell for copy-paste Show code (not Connect-theme-scoped). */
 export const withTreeMenuLayoutStyles = `
   .layout-with-navbar {
@@ -53,4 +67,6 @@ export const withTreeMenuLayoutStyles = `
   .navbar {
     z-index: 2;
   }
+
+  ${SIDE_NAV_STORY_MAIN_MENU_PANEL_CSS}
 `;

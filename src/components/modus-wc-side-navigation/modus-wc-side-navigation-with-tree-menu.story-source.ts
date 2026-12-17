@@ -349,6 +349,10 @@ export const getWithTreeMenuSourceCode = (): string => `
     const navbar = document.getElementById('connect-navbar');
     if (!navbar) return;
 
+    // Outside clicks must not clear the hamburger. The rail owns dismiss.
+    // aria-controls still names the navbar main-menu panel, which this
+    // sample hides because that slot is empty.
+    navbar.mainMenuCloseOnClickOutside = false;
     navbar.userCard = WITH_TREE_MENU_NAVBAR_USER_CARD;
     navbar.visibility = WITH_TREE_MENU_NAVBAR_VISIBILITY;
   };
@@ -474,7 +478,9 @@ export const getWithTreeMenuSourceCode = (): string => `
         }
       }
     } else {
-      suppressNextMenuOpen = true;
+      if (document.getElementById('connect-navbar')?.mainMenuCloseOnClickOutside !== false) {
+        suppressNextMenuOpen = true;
+      }
       setDataFlyoutDisabled(false);
 
       treeItems.forEach((treeItem) => {
@@ -507,6 +513,8 @@ export const getWithTreeMenuSourceCode = (): string => `
         if (sideNav && !shouldApplyMainMenuToSideNav(e.detail)) {
           if (!e.detail) {
             suppressNextMenuOpen = false;
+            // Ignored close. Put aria-expanded back without emitting.
+            if (sideNav.expanded) e.target.mainMenuOpen = true;
           }
           return;
         }
@@ -519,6 +527,13 @@ export const getWithTreeMenuSourceCode = (): string => `
       });
 
     sideNav.addEventListener('expandedChange', (e) => {
+      const navbar = document.getElementById('connect-navbar');
+      // Rail is the source of truth for aria-expanded. This write does not
+      // emit mainMenuOpenChange; controlled parents should listen to
+      // expandedChange. Deferred so this click's hamburger toggle is not undone.
+      queueMicrotask(() => {
+        if (navbar) navbar.mainMenuOpen = e.detail;
+      });
       const connectTheme = isConnectSideNavTheme();
 
       if (!expandedChangeReady) {
@@ -529,7 +544,9 @@ export const getWithTreeMenuSourceCode = (): string => `
             handleExpandedChangeConnect(false);
           }
         } else if (!e.detail) {
-          suppressNextMenuOpen = true;
+          if (navbar?.mainMenuCloseOnClickOutside !== false) {
+            suppressNextMenuOpen = true;
+          }
           collapseTreeSubmenus();
         }
         return;
@@ -537,7 +554,9 @@ export const getWithTreeMenuSourceCode = (): string => `
 
       if (!connectTheme) {
         if (!e.detail) {
-          suppressNextMenuOpen = true;
+          if (navbar?.mainMenuCloseOnClickOutside !== false) {
+            suppressNextMenuOpen = true;
+          }
           collapseTreeSubmenus();
         }
         return;

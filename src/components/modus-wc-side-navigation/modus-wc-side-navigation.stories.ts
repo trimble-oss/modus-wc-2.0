@@ -29,14 +29,18 @@ import {
   WITH_TREE_MENU_NAVBAR_VISIBILITY,
 } from './modus-wc-side-navigation-with-tree-menu.story-demo';
 import {
+  findLayoutNavbar,
   handleWithTreeMenuExpandedChangeClassicModern,
   handleWithTreeMenuExpandedChangeConnect,
   handleWithTreeMenuMenuOpenChange,
   hideWithTreeMenuFlyout,
+  keepNavbarOpenWithRail,
   openWithTreeMenuDataFlyout,
   resetWithTreeMenuForNonConnectTheme,
   setWithTreeMenuDataFlyoutDisabled,
   shouldApplyMainMenuToSideNav,
+  SIDE_NAV_STORY_MAIN_MENU_PANEL_CSS,
+  syncNavbarMainMenuOpen,
   type WithTreeMenuFlyoutState,
 } from './modus-wc-side-navigation-with-tree-menu.story-handlers';
 import { getWithTreeMenuSourceCode } from './modus-wc-side-navigation-with-tree-menu.story-source';
@@ -107,12 +111,18 @@ export const Default: Story = {
         (sideNav as HTMLElement & { expanded: boolean }).expanded = Boolean(
           e.detail
         );
+      } else {
+        keepNavbarOpenWithRail(Boolean(e.detail), sideNav, eventSource);
       }
+    };
+
+    const handleExpandedChange = (e: CustomEvent<boolean>) => {
+      syncNavbarMainMenuOpen(findLayoutNavbar(e.target), Boolean(e.detail));
     };
 
     return html`
       <style>
-        .layout-with-navbar {
+        ${SIDE_NAV_STORY_MAIN_MENU_PANEL_CSS} .layout-with-navbar {
           display: flex;
           flex-direction: column;
           height: 100%;
@@ -142,6 +152,7 @@ export const Default: Story = {
         <modus-wc-navbar
           app-title="Modus App"
           class="navbar"
+          .mainMenuCloseOnClickOutside=${false}
           @mainMenuOpenChange=${handleMenuOpenChange}
           .userCard=${{
             avatarAlt: 'User Avatar',
@@ -171,6 +182,7 @@ export const Default: Story = {
             max-width=${args['max-width']}
             mode=${ifDefined(args.mode)}
             target-content=${ifDefined(args['target-content'])}
+            @expandedChange=${handleExpandedChange}
           >
             <modus-wc-menu size="lg">
               <modus-wc-menu-item label="home" selected>
@@ -271,15 +283,17 @@ export const WithSubmenu: Story = {
           sideNav &&
           shouldApplyMainMenuToSideNav(Boolean(e.detail), sideNav, eventSource)
         ) {
-          // Toggle the side nav state (navbar and side nav can be out of sync)
           (sideNav as HTMLElement & { expanded: boolean }).expanded = Boolean(
             e.detail
           );
+        } else {
+          keepNavbarOpenWithRail(Boolean(e.detail), sideNav, eventSource);
         }
       }
     };
 
     const handleExpandedChange = (e: CustomEvent) => {
+      syncNavbarMainMenuOpen(findLayoutNavbar(e.target), Boolean(e.detail));
       // Collapse all menu items when side nav closes
       if (!e.detail) {
         const eventSource = e.target as HTMLElement;
@@ -298,7 +312,7 @@ export const WithSubmenu: Story = {
 
     return html`
       <style>
-        .layout-with-navbar {
+        ${SIDE_NAV_STORY_MAIN_MENU_PANEL_CSS} .layout-with-navbar {
           box-shadow: rgba(36, 35, 45, 0.3) 1px 0 4px;
           display: flex;
           flex-direction: column;
@@ -340,6 +354,7 @@ export const WithSubmenu: Story = {
           app-title="Modus App"
           class="navbar"
           id="main-navbar"
+          .mainMenuCloseOnClickOutside=${false}
           @mainMenuOpenChange=${handleMenuOpenChange}
           .userCard=${{
             avatarAlt: 'User Avatar',
@@ -630,6 +645,7 @@ export const WithTreeMenu: Story = {
 
     const handleExpandedChange = (e: CustomEvent<boolean>) => {
       const eventSource = e.target as HTMLElement;
+      syncNavbarMainMenuOpen(findLayoutNavbar(eventSource), Boolean(e.detail));
 
       if (!withTreeMenuExpandedChangeReady) {
         withTreeMenuExpandedChangeReady = true;
@@ -787,6 +803,7 @@ export const WithTreeMenu: Story = {
     return html`
       <link rel="stylesheet" href=${CONNECT_ICON_FONT_URL} />
       <style>
+        ${SIDE_NAV_STORY_MAIN_MENU_PANEL_CSS}
         .layout-with-navbar {
           display: flex;
           flex-direction: column;
@@ -818,6 +835,7 @@ export const WithTreeMenu: Story = {
         <modus-wc-navbar
           app-title="Modus App"
           class="navbar"
+          .mainMenuCloseOnClickOutside=${false}
           @mainMenuOpenChange=${handleMenuOpenChange}
           .userCard=${WITH_TREE_MENU_NAVBAR_USER_CARD}
           .visibility=${WITH_TREE_MENU_NAVBAR_VISIBILITY}
@@ -1115,17 +1133,25 @@ export const ShadowDomParent: Story = {
                 'height: 500px; align-self: flex-start; position: relative;';
 
               // Navbar
-              const navbar = document.createElement('modus-wc-navbar');
+              const navbar = document.createElement(
+                'modus-wc-navbar'
+              ) as HTMLElement & {
+                mainMenuCloseOnClickOutside?: boolean;
+                mainMenuOpen?: boolean;
+                userCard: object;
+                visibility: object;
+              };
               navbar.setAttribute('style', 'z-index: 2;');
               navbar.className = 'navbar';
-              (navbar as unknown as { userCard: object }).userCard = {
+              navbar.mainMenuCloseOnClickOutside = false;
+              navbar.userCard = {
                 avatarAlt: 'User Avatar',
                 avatarSrc:
                   'https://i1.sndcdn.com/artworks-000405996468-wmh3uv-t500x500.jpg',
                 email: 'user@trimble.com',
                 name: 'Sonic the Hedgehog',
               };
-              (navbar as unknown as { visibility: object }).visibility = {
+              navbar.visibility = {
                 ai: true,
                 apps: true,
                 help: true,
@@ -1162,10 +1188,17 @@ export const ShadowDomParent: Story = {
               navbar.addEventListener('mainMenuOpenChange', (e: Event) => {
                 const custom = e as CustomEvent<boolean>;
                 if (!shouldApplyMainMenuToSideNav(custom.detail, el, navbar)) {
+                  keepNavbarOpenWithRail(custom.detail, el, navbar);
                   return;
                 }
                 (el as unknown as { expanded: boolean }).expanded =
                   custom.detail;
+              });
+              el.addEventListener('expandedChange', (e: Event) => {
+                syncNavbarMainMenuOpen(
+                  navbar,
+                  Boolean((e as CustomEvent<boolean>).detail)
+                );
               });
 
               // Panel content
@@ -1209,6 +1242,7 @@ export const ShadowDomParent: Story = {
                 .navbar {
                   box-shadow: none;
                 }
+                ${SIDE_NAV_STORY_MAIN_MENU_PANEL_CSS}
                 .panel-content {
                   margin-left: 4rem;
                   padding: 10px;

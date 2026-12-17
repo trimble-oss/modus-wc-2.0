@@ -3,7 +3,13 @@ import { Meta, StoryObj } from '@storybook/web-components';
 import { html, render } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createShadowHostClass } from '../../providers/shadow-dom/shadow-host-helper';
-import { shouldApplyMainMenuToSideNav } from '../modus-wc-side-navigation/modus-wc-side-navigation-with-tree-menu.story-handlers';
+import {
+  findLayoutNavbar,
+  keepNavbarOpenWithRail,
+  shouldApplyMainMenuToSideNav,
+  SIDE_NAV_STORY_MAIN_MENU_PANEL_CSS,
+  syncNavbarMainMenuOpen,
+} from '../modus-wc-side-navigation/modus-wc-side-navigation-with-tree-menu.story-handlers';
 import { ModusSize, PopoverPlacement } from '../types';
 
 interface HelpMenuArgs {
@@ -196,6 +202,9 @@ const indent = (markup: string, spaces: number) =>
 // Lit property bindings (.visibility, .userCard) are dropped from the generated
 // source, so the snippet sets them in a script like a consumer would.
 const withSideNavigationSourceCode = `
+<style>
+  ${SIDE_NAV_STORY_MAIN_MENU_PANEL_CSS}
+</style>
 <div class="layout-with-navbar">
   <modus-wc-navbar app-title="Modus App" class="navbar" style="z-index: 2;">
     <modus-wc-dropdown-menu
@@ -256,6 +265,7 @@ ${indent(helpMenuItems().strings.join(''), 8)}
     searchInput: false,
     user: true,
   };
+  navbar.mainMenuCloseOnClickOutside = false;
   navbar.userCard = {
     avatarAlt: 'User Avatar',
     avatarSrc: 'https://i1.sndcdn.com/artworks-000405996468-wmh3uv-t500x500.jpg',
@@ -295,14 +305,31 @@ ${indent(helpMenuItems().strings.join(''), 8)}
     );
 
   // The navbar hamburger drives the side navigation rail.
+  // Outside clicks do not close the hamburger; the rail owns that behavior.
+  // Writes below update aria-expanded and do not emit mainMenuOpenChange.
+  // Controlled parents should listen to expandedChange. aria-controls still
+  // names the navbar main-menu panel, which this sample hides because that
+  // slot is empty.
   navbar.addEventListener('mainMenuOpenChange', (e) => {
-    if (!e.detail && navbarClickPath.includes(sideNav)) return;
+    if (!e.detail && navbarClickPath.includes(sideNav)) {
+      navbar.mainMenuOpen = true;
+      return;
+    }
     const collapseOutside = sideNav.collapseOnClickOutside !== false;
     const explicitToggle =
       navbarClickPath.length === 0 ||
       pathIncludesNode(navbar.querySelector('[aria-label="Main menu"]'));
-    if (!e.detail && !collapseOutside && !explicitToggle) return;
+    if (!e.detail && !collapseOutside && !explicitToggle) {
+      if (sideNav.expanded) navbar.mainMenuOpen = true;
+      return;
+    }
     sideNav.expanded = e.detail;
+  });
+  sideNav.addEventListener('expandedChange', (e) => {
+    // After the click, so the hamburger toggle is not undone by click-outside.
+    queueMicrotask(() => {
+      navbar.mainMenuOpen = e.detail;
+    });
   });
 </script>
 `;
@@ -335,14 +362,20 @@ export const WithSideNavigationAndNavbar: Story = {
         shouldApplyMainMenuToSideNav(e.detail, sideNav, eventSource)
       ) {
         sideNav.expanded = e.detail;
+      } else {
+        keepNavbarOpenWithRail(e.detail, sideNav, eventSource);
       }
+    };
+
+    const handleExpandedChange = (e: CustomEvent<boolean>) => {
+      syncNavbarMainMenuOpen(findLayoutNavbar(e.target), Boolean(e.detail));
     };
 
     const menu = dropdownMenuProps(args);
 
     return html`
       <style>
-        .layout-with-navbar {
+        ${SIDE_NAV_STORY_MAIN_MENU_PANEL_CSS} .layout-with-navbar {
           display: flex;
           flex-direction: column;
           height: 100%;
@@ -375,6 +408,7 @@ export const WithSideNavigationAndNavbar: Story = {
         <modus-wc-navbar
           app-title="Modus App"
           class="navbar"
+          .mainMenuCloseOnClickOutside=${false}
           @mainMenuOpenChange=${handleMenuOpenChange}
           .userCard=${{
             avatarAlt: 'User Avatar',
@@ -430,6 +464,7 @@ export const WithSideNavigationAndNavbar: Story = {
             max-width="256px"
             mode="push"
             target-content=".panel-content"
+            @expandedChange=${handleExpandedChange}
           >
             <modus-wc-menu size="lg">
               <modus-wc-menu-item label="home" selected>

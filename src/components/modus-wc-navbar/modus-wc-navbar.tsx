@@ -115,6 +115,13 @@ export class ModusWcNavbar {
   /** The open state of the main menu. */
   @Prop({ mutable: true }) mainMenuOpen?: boolean = false;
 
+  /**
+   * Whether a click outside the main menu panel closes it.
+   * Set this to false when the hamburger toggles external content, such as
+   * side navigation, so `aria-expanded` stays aligned with that content.
+   */
+  @Prop() mainMenuCloseOnClickOutside?: boolean = true;
+
   /** The open state of the notifications menu. */
   @Prop({ mutable: true }) notificationsMenuOpen?: boolean = false;
 
@@ -256,7 +263,7 @@ export class ModusWcNavbar {
       }
     }
 
-    if (this.mainMenuOpen) {
+    if (this.mainMenuOpen && this.mainMenuCloseOnClickOutside) {
       const menuButton = this.el.querySelector(
         'modus-wc-button:has(svg[class*="menu"])'
       );

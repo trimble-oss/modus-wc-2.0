@@ -165,6 +165,49 @@ describe('modus-wc-navbar', () => {
     expect(button?.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('should keep the main menu open when an outside click happens and mainMenuCloseOnClickOutside is false', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcNavbar, ModusWcToolbar, ModusWcButton],
+      html: '<modus-wc-navbar></modus-wc-navbar>',
+    });
+
+    page.rootInstance.visibility = {
+      ...page.rootInstance.visibility,
+      mainMenu: true,
+    };
+    (
+      page.root as HTMLElement & { mainMenuCloseOnClickOutside: boolean }
+    ).mainMenuCloseOnClickOutside = false;
+    await page.waitForChanges();
+
+    page.rootInstance.mainMenuOpen = true;
+    await page.waitForChanges();
+
+    const emitted: boolean[] = [];
+    page.root?.addEventListener('mainMenuOpenChange', ((
+      event: CustomEvent<boolean>
+    ) => {
+      emitted.push(event.detail);
+    }) as EventListener);
+
+    const outside = document.createElement('div');
+    const click = new MouseEvent('click');
+    Object.defineProperty(click, 'composedPath', {
+      value: () => [outside],
+    });
+
+    page.rootInstance.handleClickOutside(click);
+    await page.waitForChanges();
+
+    const button = page.root?.querySelector(
+      'modus-wc-button[aria-label="Main menu"] button'
+    );
+
+    expect(page.rootInstance.mainMenuOpen).toBe(true);
+    expect(emitted).toEqual([]);
+    expect(button?.getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('should not close the main menu when the click is on its panel or button', async () => {
     const page = await newSpecPage({
       components: [ModusWcNavbar, ModusWcToolbar, ModusWcButton],

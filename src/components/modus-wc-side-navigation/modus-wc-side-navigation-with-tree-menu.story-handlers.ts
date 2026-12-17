@@ -7,6 +7,7 @@
  * | Stale `mainMenuOpenChange` after click-outside collapse (`suppressNextMenuOpen`) | Shared | Shared |
  * | Navbar click-outside while the pointer is inside the rail | Keep rail expanded | Keep rail expanded |
  * | Page click while `collapseOnClickOutside` is false | Keep rail expanded | Keep rail expanded |
+ * | Navbar `mainMenuCloseOnClickOutside` is false | Hamburger only | Hamburger only |
  * | `expandedChange` submenu cleanup | Flyout + `blockExpand` | `collapseSubmenu()` only |
  * | Data row start slot | Flyout dropdown | `master_data` icon |
  * | `hideFlyout` / flyout timers | Yes | No |
@@ -19,8 +20,68 @@ import {
   SIDE_NAV_DATA_FLYOUT_MENU_GAP,
 } from './modus-wc-side-navigation-tree-item-end-action.story-styles';
 
+export { SIDE_NAV_STORY_MAIN_MENU_PANEL_CSS } from './modus-wc-side-navigation-with-tree-menu.story-demo';
+
 /** Side-nav width transition (modus-wc-side-navigation.scss). */
 export const WITH_TREE_MENU_SIDE_NAV_COLLAPSE_MS = 220;
+
+type StoryNavbar = HTMLElement & {
+  mainMenuOpen?: boolean;
+  mainMenuCloseOnClickOutside?: boolean;
+};
+
+/** Navbar in the same story shell as a side navigation or navbar event. */
+export const findLayoutNavbar = (
+  node: EventTarget | null
+): StoryNavbar | null => {
+  if (!(node instanceof HTMLElement)) return null;
+  return (
+    (node
+      .closest('.layout-with-navbar')
+      ?.querySelector('modus-wc-navbar') as StoryNavbar | null) ?? null
+  );
+};
+
+const writeMainMenuOpen = (navbar: Element | null, expanded: boolean) => {
+  if (!navbar || !('mainMenuOpen' in navbar)) return;
+  if (navbar.mainMenuOpen === expanded) return;
+  navbar.mainMenuOpen = expanded;
+};
+
+/**
+ * Keep hamburger `aria-expanded` equal to the rail.
+ * Writes `mainMenuOpen` and does not emit `mainMenuOpenChange`. Controlled
+ * parents should listen to the rail's `expandedChange` instead of treating
+ * this write as a navbar event.
+ * Runs after the current click so a collapse-on-click-outside from the
+ * hamburger does not clear `mainMenuOpen` before that button toggles it.
+ */
+export const syncNavbarMainMenuOpen = (
+  navbar: Element | null,
+  expanded: boolean
+) => {
+  queueMicrotask(() => writeMainMenuOpen(navbar, expanded));
+};
+
+/**
+ * A navbar close that the rail ignores. Put `mainMenuOpen` back so
+ * `aria-expanded` and the next hamburger click follow the open rail.
+ * Does not emit `mainMenuOpenChange`.
+ */
+export const keepNavbarOpenWithRail = (
+  detail: boolean,
+  sideNav: Element | null,
+  navbar: Element | null
+) => {
+  if (!detail && sideNav && 'expanded' in sideNav && sideNav.expanded) {
+    writeMainMenuOpen(navbar, true);
+  }
+};
+
+/** True when the navbar still dismisses its own main menu on an outside click. */
+export const navbarDismissesMainMenuOnClickOutside = (
+  navbar: { mainMenuCloseOnClickOutside?: boolean } | null
+) => navbar?.mainMenuCloseOnClickOutside !== false;
 
 export type WithTreeMenuFlyoutState = {
   dataIconDropdown: HTMLElement | null;
@@ -271,7 +332,11 @@ export const handleWithTreeMenuExpandedChangeClassicModern = (
   menuOpenSuppress: WithTreeMenuMenuOpenSuppress
 ) => {
   if (!e.detail) {
-    menuOpenSuppress.set(true);
+    const navbar = findLayoutNavbar(eventSource);
+    syncNavbarMainMenuOpen(navbar, false);
+    if (navbarDismissesMainMenuOnClickOutside(navbar)) {
+      menuOpenSuppress.set(true);
+    }
     collapseTreeSubmenus(eventSource);
   }
 };
@@ -308,7 +373,11 @@ export const handleWithTreeMenuExpandedChangeConnect = (
       }
     }
   } else {
-    menuOpenSuppress.set(true);
+    const navbar = findLayoutNavbar(eventSource);
+    syncNavbarMainMenuOpen(navbar, false);
+    if (navbarDismissesMainMenuOnClickOutside(navbar)) {
+      menuOpenSuppress.set(true);
+    }
     setWithTreeMenuDataFlyoutDisabled(flyoutState, false);
 
     treeItems.forEach((treeItem) => {
@@ -352,9 +421,10 @@ export const handleWithTreeMenuMenuOpenChange = (
     !shouldApplyMainMenuToSideNav(e.detail, sideNav, eventSource)
   ) {
     // This close does not change the rail. Clear the one-shot so the
-    // next hamburger open can expand it.
+    // next hamburger open can expand it, and keep aria-expanded open.
     if (!e.detail) {
       menuOpenSuppress.set(false);
+      keepNavbarOpenWithRail(e.detail, sideNav, eventSource);
     }
     return;
   }
