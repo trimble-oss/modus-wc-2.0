@@ -3,6 +3,11 @@
 * Only add styles here that should not be applied by Tailwind, Daisy, or the theme.
 */
 
+modus-wc-stepper {
+  /* Active ring: primary pale #c5e1f5 at 60% opacity. */
+  --modus-wc-stepper-active-ring: color-mix(in srgb, #c5e1f5 60%, transparent);
+}
+
 modus-wc-stepper .modus-wc-steps {
   overflow: visible;
 }
@@ -109,20 +114,7 @@ modus-wc-stepper .modus-wc-steps .modus-wc-stepper-step-sublabel {
   line-height: var(--modus-wc-line-height-md);
 }
 
-/* The connector is this step's ::before, so its color comes from this step. */
-modus-wc-stepper
-  .modus-wc-steps
-  > .modus-wc-step.modus-wc-step-completed::before,
-modus-wc-stepper .modus-wc-steps > .modus-wc-step.modus-wc-step-active::before {
-  background-color: var(--modus-wc-color-primary);
-}
-
-modus-wc-stepper
-  .modus-wc-steps
-  > .modus-wc-step.modus-wc-step-pending::before {
-  background-color: var(--modus-wc-color-base-200);
-}
-
+/* Color-only steps. These are not the default state styling. */
 modus-wc-stepper
   .modus-wc-steps
   > .modus-wc-step.modus-wc-step-primary::before {
@@ -165,6 +157,21 @@ modus-wc-stepper
   background-color: var(--modus-wc-color-neutral);
 }
 
+/* State owns the connector, including when a color class is also present.
+   The line after the active step is base 200, same as pending. */
+modus-wc-stepper
+  .modus-wc-steps
+  > .modus-wc-step.modus-wc-step-completed::before {
+  background-color: var(--modus-wc-color-primary);
+}
+
+modus-wc-stepper .modus-wc-steps > .modus-wc-step.modus-wc-step-active::before,
+modus-wc-stepper
+  .modus-wc-steps
+  > .modus-wc-step.modus-wc-step-pending::before {
+  background-color: var(--modus-wc-color-base-200);
+}
+
 /* ::before is the connector. ::after is the step indicator. */
 
 modus-wc-stepper .modus-wc-steps .modus-wc-step-completed::after,
@@ -173,9 +180,14 @@ modus-wc-stepper .modus-wc-steps .modus-wc-step-active::after {
   color: var(--modus-wc-color-primary-content);
 }
 
+modus-wc-stepper .modus-wc-steps .modus-wc-step-pending::after {
+  background-color: var(--modus-wc-color-base-200);
+  color: var(--modus-wc-color-base-content);
+}
+
 modus-wc-stepper .modus-wc-steps .modus-wc-step-active::after {
   box-shadow: 0 0 0 calc(var(--modus-wc-border-width-md) * 2)
-    var(--modus-wc-color-primary-pale);
+    var(--modus-wc-stepper-active-ring);
 }
 
 modus-wc-stepper

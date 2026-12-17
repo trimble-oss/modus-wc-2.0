@@ -320,4 +320,29 @@ describe('modus-wc-stepper', () => {
     expect(step).not.toHaveClass('modus-wc-step-pending');
     expect(step?.hasAttribute('aria-label')).toBe(false);
   });
+
+  it('should let state control the step when color is also set', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcStepper],
+      html: '<modus-wc-stepper></modus-wc-stepper>',
+    });
+
+    const component = page.rootInstance as ModusWcStepper;
+    component.steps = [
+      { label: 'Scale', state: 'completed', color: 'warning' },
+      { label: 'Belong', state: 'active', color: 'success' },
+      { label: 'Grow', state: 'pending', color: 'primary' },
+    ];
+
+    await page.waitForChanges();
+
+    const steps = page.root!.querySelectorAll('li.modus-wc-step');
+
+    expect(steps[0]).toHaveClass('modus-wc-step-completed');
+    expect(steps[0]).not.toHaveClass('modus-wc-step-warning');
+    expect(steps[1]).toHaveClass('modus-wc-step-active');
+    expect(steps[1]).not.toHaveClass('modus-wc-step-success');
+    expect(steps[2]).toHaveClass('modus-wc-step-pending');
+    expect(steps[2]).not.toHaveClass('modus-wc-step-primary');
+  });
 });

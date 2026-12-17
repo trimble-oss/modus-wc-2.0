@@ -19,7 +19,11 @@ export interface IStepperItem {
   content?: string;
   /** Custom CSS class to apply to the step */
   customClass?: string;
-  /** Color theme of the step indicator. Kept for existing color names. */
+  /**
+   * Color theme of the step indicator.
+   * Used only when `state` is not set, so existing color names still work.
+   * Not part of the default completed, active, and pending styling.
+   */
   color?:
     | 'primary'
     | 'secondary'
@@ -31,7 +35,11 @@ export interface IStepperItem {
     | 'neutral';
   /** Text label for the step */
   label?: string;
-  /** Step progress. Defaults to pending. */
+  /**
+   * Step progress. When set, controls the indicator and the connector after it.
+   * Completed and active use primary. Pending uses gray.
+   * The connector after an active step uses base 200.
+   */
   state?: 'completed' | 'active' | 'pending';
   /** Secondary text rendered beneath the step label */
   subLabel?: string;
@@ -104,9 +112,13 @@ export class ModusWcStepper {
   private getClassesForStep(step: IStepperItem): string {
     const classList = ['modus-wc-step'];
 
-    // The order CSS classes are added matters to CSS specificity
-    if (step.color) classList.push(`modus-wc-step-${step.color}`);
-    if (step.state) classList.push(`modus-wc-step-${step.state}`);
+    // State owns the indicator and the connector. Color is the override
+    // only when state is omitted, so the two cannot paint different colors.
+    if (step.state) {
+      classList.push(`modus-wc-step-${step.state}`);
+    } else if (step.color) {
+      classList.push(`modus-wc-step-${step.color}`);
+    }
     if (step.connector === false) classList.push('modus-wc-step-no-connector');
     if (step.customClass) classList.push(step.customClass);
 

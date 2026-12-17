@@ -36,9 +36,9 @@ const meta: Meta<StepperArgs> = {
   args: {
     interactive: false,
     steps: [
-      { label: 'Scale', color: 'primary', state: 'completed' },
-      { label: 'Belong', color: 'primary', state: 'active' },
-      { label: 'Grow', color: 'warning', state: 'pending' },
+      { label: 'Scale', state: 'completed' },
+      { label: 'Belong', state: 'active' },
+      { label: 'Grow', state: 'pending' },
       { label: 'Innovate', content: '🚀' },
     ],
   },
@@ -61,9 +61,9 @@ const meta: Meta<StepperArgs> = {
           detail: `
             Interface: IStepperItem
             Properties:
-            - color ('primary' | 'secondary' | 'accent' | 'info' | 'success' | 'warning' | 'error' | 'neutral', optional): Color theme of the step
+            - color ('primary' | 'secondary' | 'accent' | 'info' | 'success' | 'warning' | 'error' | 'neutral', optional): Color theme when state is not set. Not part of the default state styling.
             - connector (boolean, optional): Draws the line after this step. Defaults to true.
-            - state ('completed' | 'active' | 'pending', optional): Step progress. Included in the accessible name when set.
+            - state ('completed' | 'active' | 'pending', optional): Step progress. When set, controls the indicator and the connector. Included in the accessible name.
             - content (string, optional): Custom content to display in the step indicator
             - customClass (string, optional): Custom CSS class to apply to the step
             - label (string, optional): Text label for the step
@@ -98,9 +98,9 @@ const Template: Story = {
 <script>
 // Adding this block to show how to set stepper steps via JS.    
 // const steps = [
-//   { label: 'Scale', color: 'primary', state: 'completed' },
-//   { label: 'Belong', color: 'primary', state: 'active' },
-//   { label: 'Grow', color: 'warning', state: 'pending' },
+//   { label: 'Scale', state: 'completed' },
+//   { label: 'Belong', state: 'active' },
+//   { label: 'Grow', state: 'pending' },
 //   { label: 'Innovate', content: '🚀' }
 //   ];      
 // const stepper = document.querySelector('modus-wc-stepper');  
@@ -119,19 +119,16 @@ export const WithSubLabels: Story = {
       {
         label: 'Scale',
         subLabel: 'Team details',
-        color: 'primary',
         state: 'completed',
       },
       {
         label: 'Belong',
         subLabel: 'Invite team members',
-        color: 'primary',
         state: 'active',
       },
       {
         label: 'Grow',
         subLabel: 'Review progress',
-        color: 'warning',
         state: 'pending',
       },
       { label: 'Innovate', subLabel: 'Share results', content: '🚀' },
@@ -170,7 +167,6 @@ export const Interactive: Story = {
   const getSteps = (selectedIndex) =>
     steps.map((step, index) => ({
       ...step,
-      color: index <= selectedIndex ? 'primary' : undefined,
       state: getState(index, selectedIndex),
     }));
 
@@ -207,7 +203,6 @@ export const Interactive: Story = {
     const getInteractiveSteps = (activeIndex: number): IStepperItem[] =>
       interactiveSteps.map((step, index) => ({
         ...step,
-        color: index <= activeIndex ? 'primary' : undefined,
         state: getState(index, activeIndex),
       }));
 
@@ -230,48 +225,6 @@ export const Interactive: Story = {
       ></modus-wc-stepper>
     `;
   },
-};
-
-export const StateAndColor: Story = {
-  render: () => html`
-    <div style="display: flex; flex-direction: column; gap: 2rem;">
-      <div>
-        <p>State only. Completed and active use primary. Pending uses gray.</p>
-        <modus-wc-stepper
-          .steps=${[
-            { label: 'Scale', state: 'completed' },
-            { label: 'Belong', state: 'active' },
-            { label: 'Grow', state: 'pending' },
-            { label: 'Innovate', state: 'pending' },
-          ]}
-        ></modus-wc-stepper>
-      </div>
-      <div>
-        <p>Color only. Existing theme colors, including warning and success.</p>
-        <modus-wc-stepper
-          .steps=${[
-            { label: 'Scale', color: 'primary' },
-            { label: 'Belong', color: 'success' },
-            { label: 'Grow', color: 'warning' },
-            { label: 'Innovate', color: 'error' },
-          ]}
-        ></modus-wc-stepper>
-      </div>
-      <div>
-        <p>
-          Both set. Completed plus warning, and active plus success, so the two
-          properties can disagree.
-        </p>
-        <modus-wc-stepper
-          .steps=${[
-            { label: 'Scale', state: 'completed', color: 'warning' },
-            { label: 'Belong', state: 'active', color: 'success' },
-            { label: 'Grow', state: 'pending', color: 'primary' },
-          ]}
-        ></modus-wc-stepper>
-      </div>
-    </div>
-  `,
 };
 
 export const ShadowDomParent: Story = {
