@@ -2274,6 +2274,11 @@
             Custom CSS class to apply to the host element.
             </summary>
         </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcNavbar.MainMenuCloseOnClickOutside">
+            <summary>
+            Whether a click outside the main menu panel closes it. Set this to false when the hamburger toggles external content, such as side navigation, so aria-expanded stays aligned with that content.
+            </summary>
+        </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcNavbar.MainMenuOpen">
             <summary>
             The open state of the main menu.
