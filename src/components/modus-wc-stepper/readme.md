@@ -26,6 +26,19 @@ Used to show a list of steps in a process.
 | `stepClick` | Emitted with the 0-based step index when a step is activated and `interactive` is true. | `CustomEvent<{ index: number; }>` |
 
 
+## Dependencies
+
+### Depends on
+
+- [modus-wc-icon](../modus-wc-icon)
+
+### Graph
+```mermaid
+graph TD;
+  modus-wc-stepper --> modus-wc-icon
+  style modus-wc-stepper fill:#f9f,stroke:#333,stroke-width:4px
+```
+
 ----------------------------------------------
 
 *Built with [StencilJS](https://stenciljs.com/)*
