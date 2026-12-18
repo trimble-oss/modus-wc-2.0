@@ -51,6 +51,7 @@ The component supports a `<slot>` for injecting content within the button, simil
  - [modus-wc-handle](../modus-wc-handle)
  - [modus-wc-modal](../modus-wc-modal)
  - [modus-wc-navbar](../modus-wc-navbar)
+ - [modus-wc-pagination](../modus-wc-pagination)
  - [modus-wc-text-input](../modus-wc-text-input)
 
 ### Graph
@@ -68,6 +69,7 @@ graph TD;
   modus-wc-handle --> modus-wc-button
   modus-wc-modal --> modus-wc-button
   modus-wc-navbar --> modus-wc-button
+  modus-wc-pagination --> modus-wc-button
   modus-wc-text-input --> modus-wc-button
   style modus-wc-button fill:#f9f,stroke:#333,stroke-width:4px
 ```
