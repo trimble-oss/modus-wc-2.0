@@ -241,3 +241,175 @@ describe('modus-wc-time-input', () => {
     expect(datalist).toBeNull();
   });
 });
+
+describe('explicit time formats', () => {
+  it('switches between 24-hour, 12-hour, and native display', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcTimeInput],
+      html: '<form><modus-wc-time-input ampm="false" value="17:30" step="30"></modus-wc-time-input></form>',
+    });
+    const component: ModusWcTimeInput = page.rootInstance;
+    const input = () =>
+      page.root!.querySelector<HTMLInputElement>('input:not([hidden])')!;
+    expect(input().type).toBe('text');
+    expect(input().value).toBe('17:30:00');
+
+    component.ampm = true;
+    await page.waitForChanges();
+    expect(input().value).toBe('05:30:00 PM');
+    expect(component.value).toBe('17:30');
+
+    const form = page.root!.closest('form')!;
+    form.dispatchEvent(new Event('reset'));
+    component.ampm = undefined;
+    await page.waitForChanges();
+    expect(input().type).toBe('time');
+    expect(input().getAttribute('step')).toBe('30');
+    expect(input().value).toBe('17:30');
+
+    component.step = undefined;
+    component.showSeconds = true;
+    await page.waitForChanges();
+    expect(input().getAttribute('step')).toBe('1');
+
+    page.root!.remove();
+    await page.waitForChanges();
+  });
+
+  it.each([
+    ['12:00 AM', '00:00'],
+    ['12:00 PM', '12:00'],
+    ['1:15 pm', '13:15'],
+    ['13:15 PM', ''],
+  ])(
+    'emits a canonical time for %s in 12-hour mode',
+    async (display, value) => {
+      const page = await newSpecPage({
+        components: [ModusWcTimeInput],
+        html: '<modus-wc-time-input ampm></modus-wc-time-input>',
+      });
+      const input =
+        page.root!.querySelector<HTMLInputElement>('input[type="text"]')!;
+      const values: string[] = [];
+      page.root!.addEventListener('inputChange', (event) => {
+        const target = (event as CustomEvent<Event>).detail
+          .target as HTMLInputElement;
+        values.push(target.value);
+      });
+      input.value = display;
+      input.dispatchEvent(new Event('input'));
+      expect(values).toEqual([value]);
+      expect(input.value).toBe(display);
+    }
+  );
+
+  it('formats time suggestions and typed separators using the selected clock', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcTimeInput],
+      html: '<modus-wc-time-input ampm auto-format label="Start" min="08:30:01" max="22:00"></modus-wc-time-input>',
+    });
+    const component: ModusWcTimeInput = page.rootInstance;
+    component.datalistOptions = ['00:00', '18:30'];
+    await page.waitForChanges();
+    expect(
+      Array.from(page.root!.querySelectorAll('option'), (option) =>
+        option.getAttribute('value')
+      )
+    ).toEqual(['12:00:00 AM', '06:30:00 PM']);
+
+    const input =
+      page.root!.querySelector<HTMLInputElement>('input[type="text"]')!;
+    input.value = '08';
+    input.selectionEnd = 2;
+    input.dispatchEvent(
+      Object.assign(new Event('input'), { inputType: 'insertText' })
+    );
+    expect(input.value).toBe('08:');
+
+    input.value = '08';
+    input.selectionEnd = 1;
+    input.dispatchEvent(
+      Object.assign(new Event('input'), { inputType: 'insertText' })
+    );
+    input.dispatchEvent(
+      Object.assign(new Event('input'), { inputType: 'deleteContentBackward' })
+    );
+    input.dispatchEvent(new Event('input'));
+    expect(input.value).toBe('08');
+  });
+
+  it('filters typed keys without blocking editing shortcuts', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcTimeInput],
+      html: '<modus-wc-time-input ampm="false"></modus-wc-time-input>',
+    });
+    const input = page.root!.querySelector('input[type="text"]')!;
+    const press = (key: string, modifiers: KeyboardEventInit = {}) => {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        cancelable: true,
+        ...modifiers,
+      });
+      input.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(press('3')).toBe(false);
+    expect(press('p')).toBe(true);
+    expect(press('ArrowLeft')).toBe(false);
+    expect(press('a', { ctrlKey: true })).toBe(false);
+    expect(press('a', { metaKey: true })).toBe(false);
+    expect(press('a', { altKey: true })).toBe(false);
+    expect(press('a', { isComposing: true })).toBe(false);
+
+    const component: ModusWcTimeInput = page.rootInstance;
+    component.ampm = true;
+    await page.waitForChanges();
+    expect(press('p')).toBe(false);
+    component.allowedCharsRegex = /\d/;
+    await page.waitForChanges();
+    expect(press('p')).toBe(true);
+  });
+
+  it('revalidates the display after a form reset and skips validation when disabled', async () => {
+    const page = await newSpecPage({
+      components: [ModusWcTimeInput],
+      html: '<form><modus-wc-time-input ampm="false" required value="17:30" name="time"></modus-wc-time-input></form>',
+    });
+    const root = page.root!;
+    const form = root.closest('form')!;
+    const input = root.querySelector<HTMLInputElement>('input[type="text"]')!;
+    // Stencil's mock DOM does not implement native constraint validation or reset.
+    const validity = jest.fn();
+    input.setCustomValidity = validity;
+    const focus = jest.spyOn(input, 'focus');
+    const component: ModusWcTimeInput = page.rootInstance;
+    await component.focusInput();
+    expect(focus).toHaveBeenCalled();
+
+    input.value = 'invalid';
+    input.dispatchEvent(new Event('input'));
+    expect(validity).toHaveBeenLastCalledWith('Enter a valid time.');
+    component.disableValidation = true;
+    await page.waitForChanges();
+    expect(input.hasAttribute('required')).toBe(false);
+    expect(validity).toHaveBeenLastCalledWith('');
+
+    input.value = '17:30';
+    form.dispatchEvent(new Event('reset'));
+    await Promise.resolve();
+    expect(
+      root.querySelector<HTMLInputElement>('input[name="time"]')!.value
+    ).toBe('17:30');
+
+    root.remove();
+    await page.waitForChanges();
+    form.append(root);
+    await page.waitForChanges();
+    input.value = '18:45';
+    form.dispatchEvent(new Event('reset'));
+    await Promise.resolve();
+    expect(
+      root.querySelector<HTMLInputElement>('input[name="time"]')!.value
+    ).toBe('18:45');
+  });
+});

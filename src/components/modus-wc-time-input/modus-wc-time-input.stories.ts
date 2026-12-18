@@ -8,6 +8,7 @@ import { IInputFeedbackProp, ModusSize } from '../types';
 // const timeOptions = ['08:00', '12:00', '17:00'];
 
 interface TimeInputArgs {
+  ampm?: boolean;
   'auto-complete'?: 'on' | 'off';
   bordered?: boolean;
   'custom-class'?: string;
@@ -75,6 +76,7 @@ type Story = StoryObj<TimeInputArgs>;
 const Template: Story = {
   render: (args) => html`
     <modus-wc-time-input
+      .ampm=${args.ampm}
       auto-complete=${ifDefined(args['auto-complete'])}
       bordered=${ifDefined(args.bordered)}
       custom-class=${ifDefined(args['custom-class'])}
@@ -99,6 +101,16 @@ const Template: Story = {
 };
 
 export const Default: Story = { ...Template };
+
+export const With24HourDisplay: Story = {
+  ...Template,
+  args: { ampm: false, value: '17:30' },
+};
+
+export const With12HourDisplay: Story = {
+  ...Template,
+  args: { ampm: true, value: '17:30' },
+};
 
 export const WithSeconds: Story = {
   ...Template,
@@ -245,19 +257,19 @@ export const Migration: Story = {
 
 | 1.0 Prop                | 2.0 Prop            | Notes                                   |
 |-------------------------|---------------------|-----------------------------------------|
-| allowed-chars-regex     |                     | Not carried over                        |
-| ampm                    |                     | Not carried over                        |
+| allowed-chars-regex     | allowed-chars-regex | Applies when \`ampm\` is set             |
+| ampm                    | ampm                | \`false\` forces 24-hour display; \`true\` forces 12-hour display. Omit for browser locale. |
 | aria-label              | aria-label          |                                         |
-| auto-focus-input        | autofocus           |                                         |
-| auto-format             |                     | Not carried over                        |
-| disable-validation      |                     | Not carried over                        |
+| auto-focus-input        | auto-focus-input    |                                         |
+| auto-format             | auto-format         | Applies when \`ampm\` is set             |
+| disable-validation      | disable-validation  | Applies when \`ampm\` is set             |
 | disabled                | disabled            |                                         |
 | error-text              | feedback.message    | Use \`feedback\` level                  |
-| helper-text             |                     | Not carried over                        |
+| helper-text             | feedback.message    | Use \`feedback\` level \`info\`          |
 | label                   | label               |                                         |
 | max                     | max                 |                                         |
 | min                     | min                 |                                         |
-| placeholder             |                     | Not carried over                        |
+| placeholder             | placeholder         | Applies when \`ampm\` is set             |
 | read-only               | read-only           |                                         |
 | required                | required            |                                         |
 | size                    | size                | \`medium\` → \`md\`, \`large\` → \`lg\` |
