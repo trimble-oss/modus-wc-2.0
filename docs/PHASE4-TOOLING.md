@@ -31,6 +31,17 @@ npm run check:shadow-injection-dedup
 npm run check:list-cascade
 ```
 
+Connect theme + migrated surfaces (after `build:ci`, static server on `dist/`):
+
+```bash
+npx serve dist -p 6010
+MODUS_DIST_URL=http://localhost:6010 npm run check:connect-theme
+```
+
+Uses `scripts/connect-smoke-runner.html` (copied into `dist/`). Request
+`/connect-smoke-runner?fixture=…` (extensionless path) so `serve` does not strip
+the query string on its `.html` → clean-URL redirect.
+
 Scripts:
 
 - `check:consumer-styles` — packaged CSS contains `moduswc` utilities (`.moduswc\\:…` in minified CSS) and matches `output.css`
@@ -39,6 +50,8 @@ Scripts:
 - `check:list-cascade` — scoped checklist rows beat unlayered Daisy `ul`/`li` (consumer override pattern)
 
 Unit coverage: `src/providers/theme/inject-daisyui.spec.ts` (no duplicate injection per shadow root).
+
+Phase 5 prep: [MIGRATION-2.0.md](./MIGRATION-2.0.md), [CHANGELOG.md](../CHANGELOG.md), `migrate:utilities:self-test`.
 
 ## Framework test apps (manual / CI)
 

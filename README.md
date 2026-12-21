@@ -44,6 +44,7 @@ import '@trimble-oss/moduswebcomponents';
 
 ## Documentation
 
+- [Migrating to 2.0](./docs/MIGRATION-2.0.md) (Tailwind 4 + DaisyUI 5)
 - [Build Scripts](./docs/build-scripts.md)
 - [Component Documentation](https://modus-web-components-v2.trimble.com)
 - [Considerations](./docs/considerations.md)
