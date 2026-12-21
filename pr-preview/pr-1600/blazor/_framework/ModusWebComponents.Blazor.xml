@@ -197,6 +197,11 @@
             Whether the menu should remain open after an item is selected.
             </summary>
         </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcAutocomplete.ListboxLabel">
+            <summary>
+            Accessible name of the suggestion listbox. Host aria-label names the combobox, not this popup.
+            </summary>
+        </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcAutocomplete.MaxChips">
             <summary>
             Maximum number of chips to display. When exceeded, shows expand/collapse button. Set to -1 to disable limit.
@@ -418,6 +423,12 @@
             Custom CSS class to apply to the span element.
             </summary>
         </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcBadge.Shape">
+            <summary>
+            The shape of the badge. When unset, the variant's default geometry is used (counter: ellipse, others: rounded rectangle). Ignored for the text variant.
+            Allowed values: "ellipse", "rectangle"
+            </summary>
+        </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcBadge.Size">
             <summary>
             The size of the badge.
@@ -532,6 +543,16 @@
         <member name="T:ModusWebComponents.Blazor.ModusWcButton">
             <summary>
             A customizable button component used to create buttons with different sizes, variants, and types.  The component supports a slot for injecting content within the button, similar to a native HTML button.
+            </summary>
+        </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcButton.ButtonAriaControls">
+            <summary>
+            Maps to the inner button's aria-controls attribute.
+            </summary>
+        </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcButton.ButtonAriaExpanded">
+            <summary>
+            Maps to the inner button's aria-expanded attribute.
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcButton.ButtonAriaLabel">
@@ -703,7 +724,7 @@
         </member>
         <member name="T:ModusWebComponents.Blazor.ModusWcCheckbox">
             <summary>
-            A customizable checkbox component
+            A customizable checkbox component.  Group related checkboxes in a fieldset with a legend so the set has an accessible name.
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcCheckbox.CustomClass">
@@ -1124,6 +1145,11 @@
             Name of the form control. In range mode, the end input name is {name}-end. There is no separate prop for the end input name.
             </summary>
         </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcDate.Position">
+            <summary>
+            Preferred placement of the calendar popup. When unset, the end calendar aligns to the end of its input; other calendars align to the start.
+            </summary>
+        </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcDate.ReadOnly">
             <summary>
             Whether the value is editable.
@@ -1158,6 +1184,11 @@
         <member name="P:ModusWebComponents.Blazor.ModusWcDate.WeekStartDay">
             <summary>
             The first day of the week for the calendar display
+            </summary>
+        </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcDate.DisabledDays">
+            <summary>
+            Dates that cannot be selected, as ISO date strings (YYYY-MM-DD). In range mode, applies to both endpoints.
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcDate.Feedback">
@@ -1451,7 +1482,7 @@
         </member>
         <member name="T:ModusWebComponents.Blazor.ModusWcFileDropzone">
             <summary>
-            File dropzone component that allows users to drag and drop files for upload.  The component supports a slot called 'dropzone' for adding custom content such as progress indicators or additional instructions within the dropzone area.
+            File dropzone component that allows users to drag and drop files for upload.  The component supports a slot called 'dropzone' for adding custom content such as progress indicators or additional instructions within the dropzone area.  The dropzone is a focusable control. Give it an accessible name with instructions, visible dropzone slot text, or aria-label. If none of those are set, the control is unnamed.
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcFileDropzone.AcceptFileTypes">
@@ -1467,6 +1498,11 @@
         <member name="P:ModusWebComponents.Blazor.ModusWcFileDropzone.Disabled">
             <summary>
             Disable the file input
+            </summary>
+        </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcFileDropzone.EmitInvalidFiles">
+            <summary>
+            Emit the fileSelect event even when selected or dropped files fail validation
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcFileDropzone.FileDraggedOverInstructions">
@@ -1789,6 +1825,11 @@
             Custom CSS class to apply to the outer div element.
             </summary>
         </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcInputFeedback.DisableIcon">
+            <summary>
+            Whether to disable the icon
+            </summary>
+        </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcInputFeedback.Icon">
             <summary>
             The Modus icon to use instead of the pre-defined icons.
@@ -1802,6 +1843,11 @@
         <member name="P:ModusWebComponents.Blazor.ModusWcInputFeedback.Message">
             <summary>
             The message.
+            </summary>
+        </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcInputFeedback.MessageId">
+            <summary>
+            Id of the message element, referenced by aria-describedby on the related field.
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcInputFeedback.Size">
@@ -1871,7 +1917,7 @@
         </member>
         <member name="T:ModusWebComponents.Blazor.ModusWcLink">
             <summary>
-            A customizable link component used to navigate to URLs.
+            A customizable link component used to navigate to URLs.  This component supports a 'start-icon' slot for a start icon, an 'end-icon' slot for an end icon, and a default slot for the link text. Either icon, both, or neither may be provided.
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcLink.Color">
@@ -1902,7 +1948,6 @@
         <member name="P:ModusWebComponents.Blazor.ModusWcLink.Underline">
             <summary>
             The underline behavior of the link.
-            Allowed values: "always", "hover", "none"
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcLink.ChildContent">
@@ -1957,12 +2002,17 @@
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcLogo.Alt">
             <summary>
-            The alt text for accessibility. If not provided, defaults to the logo name.
+            The alt text for accessibility. If not provided, defaults to the logo name followed by &quot;logo&quot;.
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcLogo.CustomClass">
             <summary>
             Custom CSS class to apply to the logo container.
+            </summary>
+        </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcLogo.Decorative">
+            <summary>
+            Indicates that the logo is decorative. When true, sets aria-hidden to hide the logo from screen readers.
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcLogo.Emblem">
@@ -2005,9 +2055,25 @@
             Indicates that this menu is a submenu (dropdown).
             </summary>
         </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcMenu.ListboxId">
+            <summary>
+            Id applied to the list element when popupRole is listbox.
+            </summary>
+        </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcMenu.Multiselectable">
+            <summary>
+            Sets aria-multiselectable when popupRole is listbox.
+            </summary>
+        </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcMenu.Orientation">
             <summary>
             The orientation of the menu.
+            </summary>
+        </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcMenu.PopupRole">
+            <summary>
+            menu keeps menubar/menu semantics. listbox is the autocomplete popup. Host role is inherited, but this prop also skips menu arrow-key focus moves and aria-orientation, which a host role alone does not.
+            Allowed values: "menu", "listbox"
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcMenu.SelectionMode">
@@ -2075,6 +2141,11 @@
             The text rendered in the menu item.
             </summary>
         </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcMenuItem.OptionId">
+            <summary>
+            Id of the option element when this item is inside a listbox popup.
+            </summary>
+        </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcMenuItem.Selected">
             <summary>
             The selected state of the menu item.
@@ -2128,7 +2199,7 @@
         </member>
         <member name="T:ModusWebComponents.Blazor.ModusWcModal">
             <summary>
-            A customizable modal component used to display content in a dialog.  This component supports 'header', 'content', and 'footer' slot elements for inserting custom HTML.
+            A customizable modal component used to display content in a dialog.  This component supports 'header', 'content', and 'footer' slot elements for inserting custom HTML.  Open the inner dialog with showModal() on the element identified by modal-id. The browser traps focus inside the dialog and restores the element focused before showModal() when the dialog closes, including Escape (WCAG 2.4.3). This component leaves that behavior to the browser. If your app needs a specific return target, or the previously focused element is hidden or removed, use a close listener on the inner dialog to focus a logical control, for example: dialog.addEventListener('close', () =&gt; returnTarget.focus()). If the dialog itself is removed, restore focus as part of that removal.  When aria-label and aria-labelledby are omitted, the dialog name is the header slot (WCAG 4.1.2). That reference stays on the header, so a title that appears later is included without rendering the modal again. An aria-label or aria-labelledby set on the modal is kept. Put the title in that slot. When the slot also contains an icon or extra buttons, set aria-label or aria-labelledby so the dialog name stays the title.
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcModal.Backdrop">
@@ -2643,7 +2714,7 @@
         </member>
         <member name="T:ModusWebComponents.Blazor.ModusWcRadio">
             <summary>
-            A customizable radio button component.
+            A customizable radio button component.  Group related radios in a fieldset with a legend so the set has an accessible name.
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcRadio.CustomClass">
@@ -2894,7 +2965,7 @@
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcSideNavigation.TargetContent">
             <summary>
-            (optional) Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode.
+            Specify the selector for the page's content for which paddings and margins will be set by side navigation based on the mode.
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcSideNavigation.ChildContent">
@@ -3058,10 +3129,15 @@
             Whether the dot displays a pulsing halo animation.
             </summary>
         </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcStatus.Size">
+            <summary>
+            Dot size. Default xs (8px).
+            </summary>
+        </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcStatus.Variant">
             <summary>
             The semantic status variant.
-            Allowed values: "active", "warning", "danger"
+            Allowed values: "active", "warning", "danger", "info", "inactive"
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcStatus.ChildContent">
@@ -3503,6 +3579,16 @@
             A customizable input component used to create text inputs with types.  The component supports a slot for injecting additional custom content inside the input, such as icons or formatted text.
             </summary>
         </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcTextInput.AriaActiveDescendant">
+            <summary>
+            Sets aria-activedescendant on the native input when provided. This, ariaControls, and comboboxExpanded change while the popup is open. inheritAriaAttributes copies host ARIA once in componentWillLoad and removes it, so these stay props. Static combobox ARIA is inherited instead.
+            </summary>
+        </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcTextInput.AriaControls">
+            <summary>
+            Sets aria-controls on the native input when provided.
+            </summary>
+        </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcTextInput.AutoCapitalize">
             <summary>
             Controls automatic capitalization in inputted text.
@@ -3524,9 +3610,19 @@
             Aria label for the clear icon button.
             </summary>
         </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcTextInput.ComboboxExpanded">
+            <summary>
+            Sets aria-expanded on the native input when provided (&quot;true&quot; or &quot;false&quot;). Leave unset so non-combobox inputs do not expose the attribute. Named comboboxExpanded so the host does not shadow HTMLElement.ariaExpanded.
+            </summary>
+        </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcTextInput.CustomClass">
             <summary>
             Custom CSS class to apply to the input.
+            </summary>
+        </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcTextInput.DescribedBy">
+            <summary>
+            Ids appended to the input's aria-describedby. Use when feedback is rendered outside this component.
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcTextInput.Disabled">
@@ -3547,6 +3643,11 @@
         <member name="P:ModusWebComponents.Blazor.ModusWcTextInput.IncludeSearch">
             <summary>
             Show the search icon within the input field.
+            </summary>
+        </member>
+        <member name="P:ModusWebComponents.Blazor.ModusWcTextInput.InputAriaInvalid">
+            <summary>
+            Sets aria-invalid on the input. Error feedback overrides this with &quot;true&quot;.
             </summary>
         </member>
         <member name="P:ModusWebComponents.Blazor.ModusWcTextInput.InputId">
