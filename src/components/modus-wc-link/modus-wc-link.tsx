@@ -1,5 +1,9 @@
 import { Component, Element, h, Host, Prop } from '@stencil/core';
-import { convertPropsToClasses } from './modus-wc-link.tailwind';
+import {
+  convertPropsToClasses,
+  LinkColor,
+  LinkUnderline,
+} from './modus-wc-link.tailwind';
 import { handleShadowDOMStyles } from '../base-component';
 import {
   Attributes,
@@ -27,15 +31,7 @@ export class ModusWcLink {
   @Element() el!: HTMLElement;
 
   /** The color of the link. */
-  @Prop() color:
-    | 'primary'
-    | 'secondary'
-    | 'tertiary'
-    | 'inherit'
-    | 'success'
-    | 'info'
-    | 'warning'
-    | 'danger' = 'primary';
+  @Prop() color: LinkColor = 'primary';
 
   /** Custom CSS class to apply to the link element. */
   @Prop() customClass?: string = '';
@@ -50,7 +46,7 @@ export class ModusWcLink {
   @Prop() target?: string;
 
   /** The underline behavior of the link. */
-  @Prop() underline: 'always' | 'hover' | 'none' = 'always';
+  @Prop() underline: LinkUnderline = 'always';
 
   componentWillLoad() {
     handleShadowDOMStyles(this.el);

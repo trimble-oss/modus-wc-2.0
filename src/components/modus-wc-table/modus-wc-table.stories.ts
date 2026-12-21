@@ -60,6 +60,7 @@ const meta: Meta<TableStoryArgs> = {
             Interface: ITableColumn
             Properties:
             - accessor (string): Key to access data from row object
+            - align? ('left' | 'center' | 'right'): Horizontal alignment of the column's header and cells. Defaults to 'left'. In advanced mode, use meta: { align } on the column definition
             - cellRenderer? (function): Custom cell renderer (value, row) => string | HTMLElement
             - className? (string): Class names for the column
             - header (string | HTMLElement): Header content
@@ -221,6 +222,34 @@ const createSortableColumns = (): ITableColumn[] => {
   return columns.map((col) => ({ ...col, sortable: true }));
 };
 
+// Default story columns: ID right, Role center, Name and Email use the left default.
+const createDefaultColumns = (): ITableColumn[] => [
+  {
+    id: 'id',
+    header: 'ID',
+    accessor: 'id',
+    width: '120px',
+    align: 'right',
+  },
+  {
+    id: 'name',
+    header: 'Name',
+    accessor: 'name',
+    width: '200px',
+  },
+  {
+    id: 'email',
+    header: 'Email',
+    accessor: 'email',
+  },
+  {
+    id: 'role',
+    header: 'Role',
+    accessor: 'role',
+    align: 'center',
+  },
+];
+
 const createDemoData = (count = 5): Record<string, any>[] => {
   const data: Record<string, any>[] = [];
   for (let i = 1; i <= count; i++) {
@@ -306,7 +335,7 @@ const createStatusSelectionData = (): Record<string, unknown>[] => [
 
 export const Default: Story = {
   render: (args) => {
-    const columns = args.columns || createDemoColumns();
+    const columns = args.columns || createDefaultColumns();
     const data = args.data || createDemoData();
     return html`
       <modus-wc-table
@@ -334,18 +363,21 @@ export const Default: Story = {
       ></modus-wc-table>
       <script>
         // This script provides sample data and configuration for the modus-wc-table demonstration.
-        // const createDemoColumns = () => [
+        // Set align on a column to align its header and cells. Columns without align are left-aligned.
+        // In advanced mode, set meta: { align } on a column definition instead.
+        // const createDefaultColumns = () => [
         //   {
         //     id: 'id',
         //     header: 'ID',
         //     accessor: 'id',
-        //     width: '60px',
+        //     width: '120px',
+        //     align: 'right',
         //   },
         //   {
         //     id: 'name',
         //     header: 'Name',
         //     accessor: 'name',
-        //     width: '100px',
+        //     width: '200px',
         //   },
         //   {
         //     id: 'email',
@@ -356,6 +388,7 @@ export const Default: Story = {
         //     id: 'role',
         //     header: 'Role',
         //     accessor: 'role',
+        //     align: 'center',
         //   },
         // ];
 
@@ -373,7 +406,7 @@ export const Default: Story = {
         // };
 
         // const table = document.querySelector('modus-wc-table');
-        // table.columns = createDemoColumns();
+        // table.columns = createDefaultColumns();
         // table.data = createDemoData();
         // table.hover = 'false';
       </script>

@@ -49,44 +49,44 @@ exports[`modus-wc-table should render with custom props 1`] = `
       <table class="modus-wc-table modus-wc-table-density-compact modus-wc-table-hover modus-wc-table-zebra test-class">
         <thead>
           <tr>
-            <th scope="col" style="width: 200px;">
+            <th class="column-align-left" scope="col" style="width: 200px;">
               Name
             </th>
-            <th scope="col">
+            <th class="column-align-left" scope="col">
               Email
             </th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td data-col="name">
+            <td class="column-align-left" data-col="name">
               John Smith
             </td>
-            <td data-col="email">
+            <td class="column-align-left" data-col="email">
               john.smith@example.com
             </td>
           </tr>
           <tr>
-            <td data-col="name">
+            <td class="column-align-left" data-col="name">
               Jane Doe
             </td>
-            <td data-col="email">
+            <td class="column-align-left" data-col="email">
               jane.doe@example.com
             </td>
           </tr>
           <tr>
-            <td data-col="name">
+            <td class="column-align-left" data-col="name">
               Bob Johnson
             </td>
-            <td data-col="email">
+            <td class="column-align-left" data-col="email">
               bob.johnson@example.com
             </td>
           </tr>
           <tr>
-            <td data-col="name">
+            <td class="column-align-left" data-col="name">
               Carole Baskin
             </td>
-            <td data-col="email"></td>
+            <td class="column-align-left" data-col="email"></td>
           </tr>
         </tbody>
       </table>

@@ -37,6 +37,8 @@ import {
 export interface ITableColumn {
   /** Key to access data from row object */
   accessor: string;
+  /** Horizontal alignment of the column's header and cells. Defaults to 'left'. */
+  align?: 'left' | 'center' | 'right';
   /** Custom cell renderer */
   cellRenderer?: (value: unknown, row: unknown) => string | HTMLElement;
   /** Class names for the column */
@@ -500,6 +502,22 @@ export class ModusWcTable {
   ): string | undefined {
     const meta = columnDef?.meta as { className?: string } | undefined;
     return meta?.className;
+  }
+
+  /** Alignment class for a column. Omitted align uses the 'left' default. */
+  private getColumnAlignClass(
+    align: NonNullable<ITableColumn['align']> = 'left'
+  ): string {
+    return `column-align-${align}`;
+  }
+
+  private getColumnDefAlignClass(
+    columnDef: { meta?: unknown } | undefined
+  ): string {
+    const meta = columnDef?.meta as
+      | { align?: ITableColumn['align'] }
+      | undefined;
+    return this.getColumnAlignClass(meta?.align);
   }
 
   private hasColumnConfig(): boolean {
@@ -1199,6 +1217,9 @@ export class ModusWcTable {
           const columnClassName = this.getColumnClassName(
             header.column.columnDef
           );
+          const isSelectionColumn = this.isAdvancedSelectionColumn(
+            header.column.id
+          );
 
           return (
             <th
@@ -1209,9 +1230,9 @@ export class ModusWcTable {
               aria-sort={sortProps['aria-sort']}
               class={{
                 ...sortProps.classFlags,
-                'selection-column': this.isAdvancedSelectionColumn(
-                  header.column.id
-                ),
+                'selection-column': isSelectionColumn,
+                [this.getColumnDefAlignClass(header.column.columnDef)]:
+                  !isSelectionColumn,
                 [columnClassName || '']: !!columnClassName,
               }}
               style={{
@@ -1260,14 +1281,17 @@ export class ModusWcTable {
           const columnClassName = this.getColumnClassName(
             cell.column.columnDef
           );
+          const isSelectionColumn = this.isAdvancedSelectionColumn(
+            cell.column.id
+          );
 
           return (
             <td
               key={cell.id}
               class={{
-                'selection-column': this.isAdvancedSelectionColumn(
-                  cell.column.id
-                ),
+                'selection-column': isSelectionColumn,
+                [this.getColumnDefAlignClass(cell.column.columnDef)]:
+                  !isSelectionColumn,
                 [columnClassName || '']: !!columnClassName,
               }}
               ref={(el) => {
@@ -1365,11 +1389,13 @@ export class ModusWcTable {
               const sortProps = this.getSortHeaderProps(canSort, sortStatus);
               const columnClassName =
                 this.getColumnClassName(tanCol?.columnDef) ?? column.className;
+              const columnAlignClass = this.getColumnAlignClass(column.align);
 
               return (
                 <th
                   class={{
                     [columnClassName || '']: !!columnClassName,
+                    [columnAlignClass]: true,
                     ...sortProps.classFlags,
                   }}
                   style={{ width: column.width }}
@@ -1463,11 +1489,15 @@ export class ModusWcTable {
                       this.getColumnClassName(
                         this.table?.getColumn(column.id)?.columnDef
                       ) ?? column.className;
+                    const columnAlignClass = this.getColumnAlignClass(
+                      column.align
+                    );
 
                     return (
                       <td
                         class={{
                           [columnClassName || '']: !!columnClassName,
+                          [columnAlignClass]: true,
                           editing,
                           'editable-cell':
                             !!column.editor && this.isRowEditable(row),

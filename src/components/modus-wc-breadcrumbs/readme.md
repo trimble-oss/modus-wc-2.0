@@ -1,5 +1,7 @@
 # modus-wc-breadcrumbs
 
+Breadcrumb links default to `primary`. Links with `color: 'inherit'` inherit
+their surrounding color.
 
 
 <!-- Auto Generated Below -->
@@ -24,6 +26,19 @@ A customizable breadcrumbs component used to help users navigate through a websi
 | ----------------- | ------------------------------------------- | -------------------------- |
 | `breadcrumbClick` | Event emitted when a breadcrumb is clicked. | `CustomEvent<IBreadcrumb>` |
 
+
+## Dependencies
+
+### Depends on
+
+- [modus-wc-link](../modus-wc-link)
+
+### Graph
+```mermaid
+graph TD;
+  modus-wc-breadcrumbs --> modus-wc-link
+  style modus-wc-breadcrumbs fill:#f9f,stroke:#333,stroke-width:4px
+```
 
 ----------------------------------------------
 
