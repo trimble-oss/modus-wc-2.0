@@ -18,8 +18,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Generated six-theme DaisyUI 5 CSS (`scripts/generate-daisyui-themes.mjs`).
 - Tailwind v4 Wireit pipeline, shadow DOM theme injection checks, consumer CSS smoke scripts ([PHASE4-TOOLING.md](./docs/PHASE4-TOOLING.md)).
-- `npm run check:connect-theme` Connect theme smoke harness.
-- `npm run migrate:utilities` consumer class migration CLI (dry-run by default).
+- `npm run check:connect-theme` Connect theme smoke harness; `npm run check:release-gates` aggregates CSS + migration self-test (CI: merge gate).
+- `migrate-modus-utilities.mjs` consumer class migration CLI (dry-run by default; `migrate:utilities:self-test`).
+- [PHASE5-RELEASE.md](./docs/PHASE5-RELEASE.md) release checklist.
 
 ### Changed
 

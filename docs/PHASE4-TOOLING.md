@@ -51,7 +51,7 @@ Scripts:
 
 Unit coverage: `src/providers/theme/inject-daisyui.spec.ts` (no duplicate injection per shadow root).
 
-Phase 5 prep: [MIGRATION-2.0.md](./MIGRATION-2.0.md), [CHANGELOG.md](../CHANGELOG.md), `migrate:utilities:self-test`.
+Phase 5: [PHASE5-RELEASE.md](./PHASE5-RELEASE.md), [MIGRATION-2.0.md](./MIGRATION-2.0.md), [CHANGELOG.md](../CHANGELOG.md). After `build:ci`: `npm run check:release-gates`.
 
 ## Framework test apps (manual / CI)
 

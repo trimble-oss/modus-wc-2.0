@@ -1,4 +1,5 @@
 /* eslint-env node */
+/* global document, window, getComputedStyle */
 /**
  * Phase 4 follow-up: Connect themes + DaisyUI 5 on upgraded components.
  * Prereq: `npm run build:ci` and static server on repo `dist/` (e.g. `npx serve dist -p 6010`).

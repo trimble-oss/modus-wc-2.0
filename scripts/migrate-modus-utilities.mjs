@@ -108,7 +108,9 @@ function runSelfTest() {
     console.error('--- got ---\n', got);
     process.exit(1);
   }
-  console.log('PASS: migrate-modus-utilities self-test (tags and modus-wc-btn hooks preserved).');
+  console.log(
+    'PASS: migrate-modus-utilities self-test (tags and modus-wc-btn hooks preserved).'
+  );
 }
 
 const opts = parseArgs(process.argv);
@@ -126,7 +128,10 @@ if (opts.paths.length === 0) {
 runSelfTest();
 
 const files = opts.paths.flatMap((pattern) =>
-  globSync(pattern, { nodir: true, ignore: ['**/node_modules/**', '**/dist/**'] })
+  globSync(pattern, {
+    nodir: true,
+    ignore: ['**/node_modules/**', '**/dist/**'],
+  })
 );
 
 let changed = 0;
