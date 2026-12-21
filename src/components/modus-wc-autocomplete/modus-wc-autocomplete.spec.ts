@@ -11,7 +11,9 @@ import { expectLabelLinkedToControl } from '../utils';
 import { ModusWcAutocomplete } from './modus-wc-autocomplete';
 import * as autocompleteCore from './modus-wc-autocomplete-core';
 import {
+  getAutocompleteOptionId,
   renderExpandCollapseButton,
+  renderMenuItems,
   renderNoResults,
   syncFilteredItems,
   syncMenuItemSelection,
@@ -7393,5 +7395,193 @@ describe('feedback prop', () => {
     expect(label?.getAttribute('customClass')).toContain(
       'modus-wc-input-label--error'
     );
+  });
+
+  describe('slotted menu-items helpers', () => {
+    it('should treat hidden slotted menu-items as not visible', async () => {
+      const page = await newSpecPage({
+        components: [
+          ModusWcAutocomplete,
+          ModusWcTextInput,
+          ModusWcMenu,
+          ModusWcMenuItem,
+        ],
+        html: `
+          <modus-wc-autocomplete input-id="slotted-status" aria-label="Slotted status">
+            <modus-wc-menu-item slot="menu-items" value="one">One</modus-wc-menu-item>
+            <modus-wc-menu-item slot="menu-items" value="two">Two</modus-wc-menu-item>
+          </modus-wc-autocomplete>
+        `,
+      });
+
+      const autocomplete = page.rootInstance as ModusWcAutocomplete;
+      const slotted = autocomplete['getSlottedMenuItems']();
+      slotted[1].setAttribute('style', 'display: none');
+
+      expect(autocomplete['isSlottedMenuItemVisible'](slotted[0])).toBe(true);
+      expect(autocomplete['isSlottedMenuItemVisible'](slotted[1])).toBe(false);
+
+      slotted[1].removeAttribute('style');
+      slotted[1].classList.add('hidden');
+      expect(autocomplete['isSlottedMenuItemVisible'](slotted[1])).toBe(false);
+
+      slotted[1].classList.remove('hidden');
+      slotted[1].hidden = true;
+      expect(autocomplete['isSlottedMenuItemVisible'](slotted[1])).toBe(false);
+
+      autocomplete.items = [];
+      autocomplete['menuVisible'] = true;
+      await page.waitForChanges();
+
+      const status = page.root!.querySelector('.modus-wc-autocomplete-status');
+      expect(status?.textContent).toBe('1 result available.');
+    });
+
+    it('should sync optionId onto slotted menu-items after render', async () => {
+      const page = await newSpecPage({
+        components: [
+          ModusWcAutocomplete,
+          ModusWcTextInput,
+          ModusWcMenu,
+          ModusWcMenuItem,
+        ],
+        html: `
+          <modus-wc-autocomplete input-id="slotted-ids" aria-label="Slotted option ids">
+            <modus-wc-menu-item slot="menu-items" value="alpha">Alpha</modus-wc-menu-item>
+          </modus-wc-autocomplete>
+        `,
+      });
+
+      await page.waitForChanges();
+
+      const slotted = page.root!.querySelector(
+        'modus-wc-menu-item[slot="menu-items"]'
+      ) as HTMLElement & { optionId?: string };
+      expect(slotted.optionId).toBe(
+        'slotted-ids-listbox-option-61-6c-70-68-61'
+      );
+    });
+
+    it('should resolve active option id from focused slotted menu-item', async () => {
+      const page = await newSpecPage({
+        components: [
+          ModusWcAutocomplete,
+          ModusWcTextInput,
+          ModusWcMenu,
+          ModusWcMenuItem,
+        ],
+        html: `
+          <modus-wc-autocomplete input-id="slotted-active" aria-label="Slotted active option">
+            <modus-wc-menu-item slot="menu-items" value="beta" focused="true">Beta</modus-wc-menu-item>
+          </modus-wc-autocomplete>
+        `,
+      });
+
+      const autocomplete = page.rootInstance as ModusWcAutocomplete;
+      autocomplete.items = [];
+      await page.waitForChanges();
+
+      const activeId = autocomplete['getActiveOptionId'](
+        'slotted-active-listbox'
+      );
+      expect(activeId).toBe('slotted-active-listbox-option-62-65-74-61');
+    });
+
+    it('should resolve active option id when slotted menu-item has no value attribute', async () => {
+      const page = await newSpecPage({
+        components: [
+          ModusWcAutocomplete,
+          ModusWcTextInput,
+          ModusWcMenu,
+          ModusWcMenuItem,
+        ],
+        html: `
+          <modus-wc-autocomplete input-id="slotted-no-value" aria-label="Slotted without value">
+            <modus-wc-menu-item slot="menu-items" focused="true">No value</modus-wc-menu-item>
+          </modus-wc-autocomplete>
+        `,
+      });
+
+      const autocomplete = page.rootInstance as ModusWcAutocomplete;
+      autocomplete.items = [];
+      await page.waitForChanges();
+
+      expect(
+        autocomplete['getActiveOptionId']('slotted-no-value-listbox')
+      ).toBe('slotted-no-value-listbox-option-');
+    });
+
+    it('should not rewrite slotted optionId when it already matches', async () => {
+      const page = await newSpecPage({
+        components: [
+          ModusWcAutocomplete,
+          ModusWcTextInput,
+          ModusWcMenu,
+          ModusWcMenuItem,
+        ],
+        html: `
+          <modus-wc-autocomplete input-id="slotted-skip" aria-label="Slotted skip rewrite">
+            <modus-wc-menu-item slot="menu-items" value="same">Same</modus-wc-menu-item>
+          </modus-wc-autocomplete>
+        `,
+      });
+
+      await page.waitForChanges();
+
+      const autocomplete = page.rootInstance as ModusWcAutocomplete;
+      autocomplete['syncSlottedOptionIds']('slotted-skip-listbox');
+      const slotted = page.root!.querySelector(
+        'modus-wc-menu-item[slot="menu-items"]'
+      ) as HTMLElement & { optionId?: string };
+      const expectedId = getAutocompleteOptionId(
+        'slotted-skip-listbox',
+        'same'
+      );
+      expect(slotted.optionId).toBe(expectedId);
+      autocomplete['syncSlottedOptionIds']('slotted-skip-listbox');
+      expect(slotted.optionId).toBe(expectedId);
+    });
+
+    it('should leave menu-item optionId unset when listboxId is omitted', () => {
+      const findMenuItemNode = (
+        node: unknown
+      ): Record<string, unknown> | null => {
+        if (!node || typeof node !== 'object') return null;
+        const current = node as {
+          $tag$?: string;
+          $children$?: unknown[];
+          $attrs$?: Record<string, unknown>;
+        };
+        if (current.$tag$ === 'modus-wc-menu-item') return current;
+        for (const child of current.$children$ ?? []) {
+          const found = findMenuItemNode(child);
+          if (found) return found;
+        }
+        return null;
+      };
+
+      const menuTree = renderMenuItems({
+        filteredItems: [{ label: 'Option', value: 'opt', visibleInMenu: true }],
+        hasSlottedContent: false,
+        onItemSelect: () => undefined,
+      });
+
+      const menuItemNode = findMenuItemNode(menuTree);
+      expect(menuItemNode?.$attrs$?.optionId).toBeUndefined();
+    });
+
+    it('should build option ids for empty autocomplete values', () => {
+      expect(getAutocompleteOptionId('listbox', '')).toBe('listbox-option-');
+    });
+
+    it('should build option ids when a character has no code point', () => {
+      const codePointAt = jest
+        .spyOn(String.prototype, 'codePointAt')
+        .mockReturnValueOnce(undefined);
+
+      expect(getAutocompleteOptionId('listbox', 'x')).toBe('listbox-option-');
+
+      codePointAt.mockRestore();
+    });
   });
 });

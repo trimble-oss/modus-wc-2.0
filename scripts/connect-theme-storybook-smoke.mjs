@@ -9,7 +9,7 @@
 import { copyFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import puppeteer from 'puppeteer';
+import { launchBrowser } from './puppeteer-launch.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
@@ -163,7 +163,7 @@ const cases = [
   },
 ];
 
-const browser = await puppeteer.launch({ headless: true });
+const browser = await launchBrowser();
 let failed = 0;
 
 for (const c of cases) {

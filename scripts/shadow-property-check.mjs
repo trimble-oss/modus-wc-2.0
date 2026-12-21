@@ -8,7 +8,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import puppeteer from 'puppeteer';
+import { launchBrowser } from './puppeteer-launch.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
@@ -41,7 +41,7 @@ const html = `<!DOCTYPE html>
 </body>
 </html>`;
 
-const browser = await puppeteer.launch({ headless: true });
+const browser = await launchBrowser();
 const page = await browser.newPage();
 await page.setContent(html, { waitUntil: 'networkidle0' });
 

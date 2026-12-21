@@ -10,12 +10,12 @@ Ship **2.0.0** after Phases 1–4 are merged on the release branch and all gates
 
 ## Tooling
 
-| Command | When |
-| ------- | ---- |
-| `npm run migrate:utilities:self-test` | Any time; CI |
+| Command                                                | When                                             |
+| ------------------------------------------------------ | ------------------------------------------------ |
+| `npm run migrate:utilities:self-test`                  | Any time; CI                                     |
 | `node scripts/migrate-modus-utilities.mjs --paths '…'` | Consumer repos (dry-run; add `--write` to apply) |
-| `npm run check:release-gates` | After `npm run build:ci` |
-| `npm run measure:css-bundle` | After CSS/theme changes |
+| `npm run check:release-gates`                          | After `npm run build:ci`                         |
+| `npm run measure:css-bundle`                           | After CSS/theme changes                          |
 
 ## Release candidate checklist
 

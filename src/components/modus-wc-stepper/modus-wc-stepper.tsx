@@ -115,9 +115,15 @@ export class ModusWcStepper {
     // State owns the indicator and the connector. Color is the override
     // only when state is omitted, so the two cannot paint different colors.
     if (step.state) {
-      classList.push(`modus-wc-step-${step.state}`, `moduswc:step-${step.state}`);
+      classList.push(
+        `modus-wc-step-${step.state}`,
+        `moduswc:step-${step.state}`
+      );
     } else if (step.color) {
-      classList.push(`modus-wc-step-${step.color}`, `moduswc:step-${step.color}`);
+      classList.push(
+        `modus-wc-step-${step.color}`,
+        `moduswc:step-${step.color}`
+      );
     }
     if (step.connector === false) classList.push('modus-wc-step-no-connector');
     if (step.customClass) classList.push(step.customClass);
