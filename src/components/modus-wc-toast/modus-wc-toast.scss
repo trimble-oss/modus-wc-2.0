@@ -2,3 +2,41 @@
 * This component uses Tailwind CSS and DaisyUI.
 * Only add styles here that should not be applied by Tailwind, Daisy, or the theme.
 */
+
+/* Connect light and connect dark toasts share these colors. */
+[data-theme='connect-light'] modus-wc-toast .modus-wc-toast,
+[data-theme='connect-dark'] modus-wc-toast .modus-wc-toast {
+  modus-wc-alert .modus-wc-alert.modus-wc-alert-success,
+  modus-wc-alert .modus-wc-alert.modus-wc-alert-error,
+  modus-wc-alert .modus-wc-alert.modus-wc-alert-warning,
+  modus-wc-alert .modus-wc-alert.modus-wc-alert-info {
+    color: var(--modus-wc-color-white);
+    font-weight: 500;
+
+    .title,
+    .description {
+      color: var(--modus-wc-color-white);
+      font-weight: 500;
+    }
+  }
+
+  modus-wc-alert .modus-wc-alert.modus-wc-alert-success {
+    background-color: #5e9331;
+    border-color: #5e9331;
+  }
+
+  modus-wc-alert .modus-wc-alert.modus-wc-alert-error {
+    background-color: #c81922;
+    border-color: #c81922;
+  }
+
+  modus-wc-alert .modus-wc-alert.modus-wc-alert-warning {
+    background-color: #ffbe00;
+    border-color: #ffbe00;
+  }
+
+  modus-wc-alert .modus-wc-alert.modus-wc-alert-info {
+    background-color: #363545;
+    border-color: #363545;
+  }
+}

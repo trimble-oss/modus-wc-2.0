@@ -74,6 +74,7 @@ graph TD;
   modus-wc-select --> modus-wc-input-label
   modus-wc-select --> modus-wc-input-feedback
   modus-wc-input-feedback --> modus-wc-icon
+  modus-wc-pagination --> modus-wc-button
   modus-wc-pagination --> modus-wc-tooltip
   modus-wc-checkbox --> modus-wc-input-label
   style modus-wc-table fill:#f9f,stroke:#333,stroke-width:4px

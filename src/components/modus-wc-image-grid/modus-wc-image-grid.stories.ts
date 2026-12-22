@@ -4,6 +4,7 @@ import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { IImageGridImage } from './modus-wc-image-grid';
 import { ImageGridShape } from './modus-wc-image-grid.tailwind';
+import { createShadowHostClass } from '../../providers/shadow-dom/shadow-host-helper';
 
 const SAMPLE_IMAGES: IImageGridImage[] = [
   {
@@ -332,5 +333,34 @@ export const AllVariants: Story = {
         story: 'All layout variants from the Figma ImageGrid design.',
       },
     },
+  },
+};
+
+export const ShadowDomParent: Story = {
+  render: (args) => {
+    if (!customElements.get('image-grid-shadow-host')) {
+      const ImageGridShadowHost = createShadowHostClass<ImageGridArgs>({
+        componentTag: 'modus-wc-image-grid',
+        propsMapper: (v: ImageGridArgs, el: HTMLElement) => {
+          const gridEl = el as unknown as {
+            ariaLabel: string;
+            customClass: string;
+            imageShape: string;
+            images: IImageGridImage[];
+            imagesPerView: number;
+          };
+          gridEl.ariaLabel = v['aria-label'] || '';
+          gridEl.images = resolveImages(v.images);
+          gridEl.imageShape = v['image-shape'] || 'rectangle';
+          gridEl.imagesPerView = v['images-per-view'] ?? 4;
+          gridEl.customClass = v['custom-class'] || '';
+        },
+      });
+      customElements.define('image-grid-shadow-host', ImageGridShadowHost);
+    }
+
+    return html`<image-grid-shadow-host
+      .props=${{ ...args }}
+    ></image-grid-shadow-host>`;
   },
 };

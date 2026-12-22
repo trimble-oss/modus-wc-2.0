@@ -146,10 +146,10 @@ const COMPONENT_OVERRIDES = {
   ModusWcStepper: {
     codeBlock: `
     private object[] _steps = [
-        new { label = "Step 1", color = "primary" },
-        new { label = "Step 2", color = "primary" },
-        new { label = "Step 3", color = "warning" },
-        new { label = "Step 4", color = "secondary" },
+        new { label = "Step 1", state = "completed" },
+        new { label = "Step 2", state = "active" },
+        new { label = "Step 3", state = "pending" },
+        new { label = "Step 4", state = "pending" },
     ];`,
     defaultTemplate: `<ModusWcStepper Steps="@_steps" Orientation="horizontal" />`,
   },
