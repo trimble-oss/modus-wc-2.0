@@ -81,6 +81,12 @@ There is also:
 - `npm run test:update-snapshot` - Update the snapshot tests if you've changed a component.
 - `npm run test:watch` - Watches for changes and re-runs unit tests.
 
+### Dependency updates
+
+Dependabot opens dependency update PRs for the root package, the Angular, React, and Vue integrations, and MCP. The weekly **npm lockfile audit** workflow reports findings for tracked npm lockfiles without changing them. The Blazor tool lockfile is reported separately because it requires private registry access.
+
+Prefer updates that preserve supported Node and framework versions. Verify clean installs and affected builds before merging, and leave alerts open when no compatible fix is available.
+
 ### Release
 
 On PR creation and merge to `main` the "Publish Storybook" action will automatically run. Once complete, a comment will be added to the PR with a link to a hosted Storybook page.

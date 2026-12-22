@@ -60,3 +60,7 @@ jobs:
       - name: Build angular integration
         run: npm run build
         working-directory: integrations/angular/ng${{ matrix.angular-version }}
+
+      - name: Build Angular test application
+        run: npm ci && npm run build
+        working-directory: integrations/angular/test-ng${{ matrix.angular-version }}
