@@ -1,6 +1,6 @@
 {
   "name": "@trimble-oss/moduswebcomponents",
-  "version": "1.25.0",
+  "version": "2.0.0",
   "description": "Modus Web Components is a modern, accessible UI library built with Stencil JS that provides reusable web components following Trimble's Modus design system. This updated version focuses on improved flexibility, enhanced theming options, comprehensive customization capabilities, and WCAG 2.2 compliance. The library offers a collection of enterprise-ready components that can be used in any web framework or vanilla JavaScript application. Separate SPA framework integrations are published for Angular and React.",
   "keywords": [
     "trimble",
@@ -102,6 +102,7 @@
     "format": "wireit",
     "prettier": "prettier --write \"src/**/*.{ts,tsx,js,jsx,css,scss,json,md,mdx,html}\"",
     "start": "wireit",
+    "storybook": "wireit",
     "test": "stencil test --spec",
     "test:coverage": "stencil test --spec --coverage",
     "test:update-snapshot": "stencil test --spec --update-snapshot",
@@ -110,6 +111,18 @@
     "setup:auth": "bash scripts/setup-npm-auth.sh",
     "install:blazor-tools": "npm ci --prefix integrations/blazor/razor-output",
     "generate:blazor-stories": "node scripts/generate-blazor-stories.js",
+    "generate:daisyui-themes": "wireit",
+    "measure:css-bundle": "node scripts/measure-css-bundle.mjs",
+    "measure:css-bundle:v3": "node scripts/measure-css-bundle.mjs --v3-baseline",
+    "check:shadow-property": "node scripts/shadow-property-check.mjs",
+    "check:shadow-injection-dedup": "node scripts/shadow-injection-dedup.mjs",
+    "check:list-cascade": "node scripts/list-cascade-check.mjs",
+    "check:consumer-styles": "node scripts/consumer-styles-smoke.mjs",
+    "check:connect-theme": "node scripts/connect-theme-storybook-smoke.mjs",
+    "migrate:utilities:self-test": "node scripts/migrate-modus-utilities.mjs --self-test",
+    "check:css-gates": "npm run check:consumer-styles && npm run check:shadow-injection-dedup && npm run check:list-cascade && npm run check:shadow-property",
+    "check:connect-theme:ci": "node scripts/run-connect-theme-smoke-ci.mjs",
+    "check:release-gates": "node scripts/run-release-gates.mjs",
     "generate:icon-data": "wireit",
     "generate:svg-assets": "wireit",
     "stencil:build:blazor": "wireit",
@@ -144,13 +157,15 @@
     "@storybook/test": "^8.6.15",
     "@storybook/web-components": "^8.6.12",
     "@storybook/web-components-vite": "^8.6.12",
+    "@tailwindcss/cli": "^4.3.3",
+    "@tailwindcss/postcss": "^4.3.3",
     "@tailwindcss/typography": "^0.5.20",
     "@trimble-oss/modus-icons": "^1.21.0",
     "@types/jest": "^29.5.13",
     "@typescript-eslint/eslint-plugin": "^8.61.1",
     "@typescript-eslint/parser": "^8.61.1",
     "concurrently": "^9.2.1",
-    "daisyui": "^4.12.13",
+    "daisyui": "^5.7.37",
     "eslint": "^9.31.0",
     "eslint-config-prettier": "^9.1.0",
     "eslint-import-resolver-typescript": "^4.4.5",
@@ -164,13 +179,13 @@
     "marked": "^15.0.11",
     "prettier": "3.8.4",
     "puppeteer": "^25.8.0",
-    "stencil-tailwind-plugin": "^1.8.0",
+    "stencil-tailwind-plugin": "^2.0.6",
     "stylelint": "16.26.1",
     "stylelint-config-standard-scss": "16.0.0",
     "stylelint-order": "8.1.1",
-    "tailwindcss": "^3.4.14",
+    "tailwindcss": "^4.3.3",
     "ts-loader": "^9.6.1",
-    "typescript": "^5.6.2",
+    "typescript": "^5.9.3",
     "vite": "^7.1.7",
     "wireit": "^0.14.12"
   },
@@ -199,6 +214,9 @@
     "sharp": "0.35.5",
     "esbuild": "^0.28.1",
     "uuid": "11.1.1",
+    "stencil-tailwind-plugin": {
+      "cssnano": "^5.1.12"
+    },
     "minimatch@>=7.0.0 <11.0.8": "^11.0.8"
   },
   "optionalDependencies": {
@@ -291,6 +309,11 @@
         "lint"
       ]
     },
+    "storybook": {
+      "dependencies": [
+        "storybook:start"
+      ]
+    },
     "stencil:build": {
       "command": "stencil build --docs --prod",
       "dependencies": [
@@ -355,12 +378,16 @@
       "dependencies": [
         "build:cem-json",
         "tailwind:watch",
+        "embed:watch",
         "generate:svg-assets",
         "generate:icon-data"
       ],
       "files": [
         "src/**/*.{css,scss,ts,tsx}",
         "src/custom-elements.json",
+        "src/providers/theme/css-content.ts",
+        "src/providers/theme/component-css-content.ts",
+        "src/styles/output.css",
         "!src/components.d.ts",
         "stencil.config.ts",
         "tsconfig.json",
@@ -378,6 +405,8 @@
         "src/",
         ".storybook",
         "dist/",
+        "dist/modus-wc-styles.css",
+        "src/styles/output.css",
         "stencil.config.ts"
       ],
       "output": [
@@ -390,16 +419,37 @@
         "stencil:watch"
       ]
     },
+    "generate:daisyui-themes": {
+      "command": "node scripts/generate-daisyui-themes.mjs",
+      "files": [
+        "scripts/generate-daisyui-themes.mjs",
+        "src/styles/themes/common.ts",
+        "src/styles/themes/modus-modern.ts",
+        "src/styles/themes/modus-classic.ts",
+        "src/styles/themes/connect.ts"
+      ],
+      "output": [
+        "src/styles/generated/daisyui-themes.css"
+      ]
+    },
     "tailwind:build": {
-      "command": "tailwindcss -i src/styles/tailwind.css -o src/styles/output.css --minify",
+      "command": "tailwindcss -i src/styles/tailwind-v4.css -o src/styles/output.css --minify",
+      "dependencies": [
+        "generate:daisyui-themes"
+      ],
       "files": [
         "src/**/*.scss",
         "src/styles/fonts.css",
         "src/styles/global.css",
-        "src/styles/tailwind.css",
+        "src/styles/tailwind-v4.css",
+        "src/styles/tailwind-v4-core.css",
+        "src/styles/tailwind-v4-button-overrides.css",
+        "src/styles/tailwind-v4-themeable.ts",
+        "src/styles/tailwind-themeable.ts",
+        "src/components/**/*.{ts,tsx}",
+        "src/styles/generated/daisyui-themes.css",
         "src/styles/variables.css",
-        "src/styles/assets/fonts/**",
-        "tailwind.config.js"
+        "src/styles/assets/fonts/**"
       ],
       "output": [
         "src/styles/output.css"
@@ -470,16 +520,50 @@
       ]
     },
     "tailwind:watch": {
-      "command": "tailwindcss -i src/styles/tailwind.css -o src/styles/output.css --minify --watch",
+      "command": "tailwindcss -i src/styles/tailwind-v4.css -o src/styles/output.css --minify --watch",
       "service": true,
+      "dependencies": [
+        "generate:daisyui-themes"
+      ],
       "files": [
         "src/**/*.scss",
         "src/styles/fonts.css",
         "src/styles/global.css",
-        "src/styles/tailwind.css",
+        "src/styles/tailwind-v4.css",
+        "src/styles/tailwind-v4-core.css",
+        "src/styles/tailwind-v4-button-overrides.css",
+        "src/styles/tailwind-v4-themeable.ts",
+        "src/styles/tailwind-themeable.ts",
+        "src/components/**/*.{ts,tsx}",
+        "src/styles/generated/daisyui-themes.css",
         "src/styles/variables.css",
-        "src/styles/assets/fonts/**",
-        "tailwind.config.js"
+        "src/styles/assets/fonts/**"
+      ]
+    },
+    "embed:watch": {
+      "command": "node scripts/embed-watch.mjs",
+      "service": {
+        "readyWhen": {
+          "lineMatches": "CSS content embedded successfully!"
+        }
+      },
+      "dependencies": [
+        "tailwind:build",
+        "tailwind:watch",
+        "generate:icon-data"
+      ],
+      "files": [
+        "src/styles/output.css",
+        "src/styles/global.css",
+        "src/styles/variables.css",
+        "src/styles/fonts.css",
+        "src/styles/modus-icons-2-base.css",
+        "src/components/**/*.scss",
+        "src/styles/mixins.scss",
+        "scripts/embed-watch.mjs",
+        "scripts/embed-css.js",
+        "scripts/embed-component-css.js",
+        "scripts/generate-variables-css.js"
       ]
     }
   },

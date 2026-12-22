@@ -337,20 +337,13 @@
     padding: 0 var(--modus-wc-spacing-sm);
   }
 
-  &:not(
-    .modus-wc-input--error,
-    .modus-wc-input--info,
-    .modus-wc-input--success,
-    .modus-wc-input--warning,
-    .modus-wc-select--error,
-    .modus-wc-select--info,
-    .modus-wc-select--success,
-    .modus-wc-select--warning
-  ) {
-    &:focus,
-    &:focus-within {
-      border-bottom-color: var(--modus-wc-color-primary);
-      outline: none;
-    }
+  &:focus {
+    border-bottom-color: var(--modus-wc-color-primary);
+    outline: none;
+  }
+
+  &:focus-within {
+    border-bottom-color: var(--modus-wc-color-primary);
+    outline: none;
   }
 }

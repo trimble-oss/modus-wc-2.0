@@ -1,0 +1,48 @@
+<!doctype html>
+<html data-theme="connect-light" class="light">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="./modus-wc-styles.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      import { defineCustomElements } from './esm/loader.js';
+      import { setAssetPath } from './components/index.js';
+
+      setAssetPath(`${location.origin}/`);
+
+      const params = new URLSearchParams(location.search);
+      const fixture = params.get('fixture') ?? 'button-filled';
+      const root = document.getElementById('root');
+
+      const fixtures = {
+        'button-filled':
+          '<modus-wc-button color="secondary" variant="filled">Secondary</modus-wc-button>',
+        'button-outlined':
+          '<modus-wc-button color="secondary" variant="outlined">Secondary</modus-wc-button>',
+        toast:
+          '<modus-wc-toast position="top-end"><modus-wc-alert alert-title="OK" variant="success"></modus-wc-alert></modus-wc-toast>',
+        radio:
+          '<modus-wc-radio name="r1" value="true" label="Option"></modus-wc-radio>',
+        date: '<modus-wc-date format="dd/mm/yyyy" value="01/01/2025" label="Date"></modus-wc-date>',
+      };
+
+      root.innerHTML = fixtures[fixture] ?? fixtures['button-filled'];
+      await defineCustomElements();
+
+      const hosts = [...root.querySelectorAll(':not(:defined)')];
+      await Promise.all(
+        hosts.map((el) => customElements.whenDefined(el.localName))
+      );
+      await Promise.all(
+        [...root.children].map((el) =>
+          typeof el.componentOnReady === 'function'
+            ? el.componentOnReady()
+            : Promise.resolve()
+        )
+      );
+      window.__modusReady = true;
+    </script>
+  </body>
+</html>

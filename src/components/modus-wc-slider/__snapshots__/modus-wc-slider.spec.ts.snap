@@ -2,13 +2,13 @@
 
 exports[`modus-wc-slider renders with default props 1`] = `
 <modus-wc-slider value="0">
-  <input class="modus-wc-range modus-wc-range-md" id="mwc_id_0" type="range" value="0">
+  <input class="modus-wc-range modus-wc-range-md moduswc:range moduswc:range-md" id="mwc_id_0" type="range" value="0">
 </modus-wc-slider>
 `;
 
 exports[`modus-wc-slider should render with custom props 1`] = `
 <modus-wc-slider custom-class="test-class" disabled="true" input-id="custom-id" input-tab-index="1" label="Test label" max="100" min="50" name="test-name" required="true" size="lg" step="50" value="NaN">
   <modus-wc-input-label forid="custom-id" labeltext="Test label" required="" size="lg"></modus-wc-input-label>
-  <input aria-describedby="active" aria-disabled="" aria-label="Test slider" aria-labelledby="slider-label" class="modus-wc-range modus-wc-range-lg test-class" disabled="" id="custom-id" max="100" min="50" name="test-name" required="" step="50" tabindex="1" type="range" value="NaN">
+  <input aria-describedby="active" aria-disabled="" aria-label="Test slider" aria-labelledby="slider-label" class="modus-wc-range modus-wc-range-lg moduswc:range moduswc:range-lg test-class" disabled="" id="custom-id" max="100" min="50" name="test-name" required="" step="50" tabindex="1" type="range" value="NaN">
 </modus-wc-slider>
 `;

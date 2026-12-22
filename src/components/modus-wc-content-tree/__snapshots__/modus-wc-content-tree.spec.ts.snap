@@ -4,7 +4,7 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
 <modus-wc-content-tree class="my-tree">
   <modus-wc-tree-menu selection-mode="single">
     <!---->
-    <ul aria-label="Content tree" aria-orientation="vertical" class="modus-wc-menu modus-wc-menu--bordered modus-wc-menu-lg modus-wc-w-full" role="menu">
+    <ul aria-label="Content tree" aria-orientation="vertical" class="modus-wc-menu modus-wc-menu--bordered modus-wc-menu-lg modus-wc-w-full moduswc:menu moduswc:menu-lg moduswc:w-full" role="menu">
       <modus-wc-tree-item>
         <!---->
         <li aria-selected="false" class="modus-wc-content-tree-family-active modus-wc-content-tree-parent modus-wc-menu-item modus-wc-menu-item-lg" role="menuitemradio" tabindex="0">
@@ -13,15 +13,15 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
               <div class="modus-wc-content-tree-node-start" slot="start">
                 <modus-wc-button aria-expanded="true" aria-label="Collapse Project Files" class="modus-wc-content-tree-chevron modus-wc-content-tree-row-control">
                   <!---->
-                  <button aria-expanded="true" aria-label="Collapse Project Files" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" tabindex="0" type="button">
-                    <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+                  <button aria-expanded="true" aria-label="Collapse Project Files" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" tabindex="0" type="button">
+                    <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
                       <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                         expand_more
                       </i>
                     </modus-wc-icon>
                   </button>
                 </modus-wc-button>
-                <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+                <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
                   <i aria-hidden="true" class="modus-icons-solid modus-wc-icon modus-wc-icon--md" tabindex="-1">
                     folder_closed
                   </i>
@@ -35,8 +35,8 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
               <div class="modus-wc-content-tree-actions" slot="end">
                 <modus-wc-button aria-label="Disable Project Files" class="modus-wc-content-tree-row-control modus-wc-content-tree-visibility">
                   <!---->
-                  <button aria-label="Disable Project Files" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" tabindex="0" type="button">
-                    <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+                  <button aria-label="Disable Project Files" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" tabindex="0" type="button">
+                    <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
                       <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                         visibility_on
                       </i>
@@ -47,8 +47,8 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                   <!---->
                   <modus-wc-button aria-expanded="false" aria-label="Actions for Project Files">
                     <!---->
-                    <button aria-expanded="false" aria-haspopup="true" aria-label="Actions for Project Files" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" tabindex="0" type="button">
-                      <modus-wc-icon class="modus-wc-flex modus-wc-items-center" slot="button">
+                    <button aria-expanded="false" aria-haspopup="true" aria-label="Actions for Project Files" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" tabindex="0" type="button">
+                      <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center" slot="button">
                         <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                           more_vertical
                         </i>
@@ -58,7 +58,7 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                   <div aria-hidden="" class="menu-wrapper" style="position: absolute; top: 0px; left: 0px; z-index: 1000; visibility: hidden; opacity: 0; pointer-events: none;">
                     <modus-wc-menu selection-mode="single">
                       <!---->
-                      <ul aria-orientation="vertical" class="modus-wc-menu modus-wc-menu--bordered modus-wc-menu-lg modus-wc-w-full" role="menu">
+                      <ul aria-orientation="vertical" class="modus-wc-menu modus-wc-menu--bordered modus-wc-menu-lg moduswc:menu moduswc:menu-lg moduswc:w-full" role="menu">
                         <div slot="menu">
                           <modus-wc-menu-item>
                             <!---->
@@ -154,7 +154,7 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
           </div>
           <modus-wc-tree-menu class="modus-wc-menu-submenu" selection-mode="single">
             <!---->
-            <ul aria-orientation="vertical" class="modus-wc-menu-dropdown modus-wc-menu-dropdown-show" role="menu">
+            <ul aria-orientation="vertical" class="modus-wc-menu-dropdown modus-wc-menu-dropdown-show moduswc:menu-dropdown moduswc:menu-dropdown-show" role="menu">
               <modus-wc-tree-item>
                 <!---->
                 <li aria-selected="false" class="modus-wc-menu-item modus-wc-menu-item-lg" role="menuitemradio" tabindex="0">
@@ -163,15 +163,15 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                       <div class="modus-wc-content-tree-node-start" slot="start">
                         <modus-wc-button class="modus-wc-content-tree-row-control modus-wc-content-tree-toggle-spacer">
                           <!---->
-                          <button aria-hidden="true" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-disabled modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" disabled="" tabindex="-1" type="button">
-                            <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+                          <button aria-hidden="true" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-disabled modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-disabled moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" disabled="" tabindex="-1" type="button">
+                            <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
                               <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                                 chevron_right
                               </i>
                             </modus-wc-icon>
                           </button>
                         </modus-wc-button>
-                        <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+                        <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
                           <i aria-hidden="true" class="modus-icons-solid modus-wc-icon modus-wc-icon--md" tabindex="-1">
                             info
                           </i>
@@ -185,8 +185,8 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                       <div class="modus-wc-content-tree-actions" slot="end">
                         <modus-wc-button aria-label="Disable Overview" class="modus-wc-content-tree-row-control modus-wc-content-tree-visibility">
                           <!---->
-                          <button aria-label="Disable Overview" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" tabindex="0" type="button">
-                            <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+                          <button aria-label="Disable Overview" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" tabindex="0" type="button">
+                            <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
                               <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                                 visibility_on
                               </i>
@@ -197,8 +197,8 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                           <!---->
                           <modus-wc-button aria-expanded="false" aria-label="Actions for Overview">
                             <!---->
-                            <button aria-expanded="false" aria-haspopup="true" aria-label="Actions for Overview" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" tabindex="0" type="button">
-                              <modus-wc-icon class="modus-wc-flex modus-wc-items-center" slot="button">
+                            <button aria-expanded="false" aria-haspopup="true" aria-label="Actions for Overview" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" tabindex="0" type="button">
+                              <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center" slot="button">
                                 <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                                   more_vertical
                                 </i>
@@ -208,7 +208,7 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                           <div aria-hidden="" class="menu-wrapper" style="position: absolute; top: 0px; left: 0px; z-index: 1000; visibility: hidden; opacity: 0; pointer-events: none;">
                             <modus-wc-menu selection-mode="single">
                               <!---->
-                              <ul aria-orientation="vertical" class="modus-wc-menu modus-wc-menu--bordered modus-wc-menu-lg modus-wc-w-full" role="menu">
+                              <ul aria-orientation="vertical" class="modus-wc-menu modus-wc-menu--bordered modus-wc-menu-lg moduswc:menu moduswc:menu-lg moduswc:w-full" role="menu">
                                 <div slot="menu">
                                   <modus-wc-menu-item>
                                     <!---->
@@ -306,14 +306,14 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
               </modus-wc-tree-item>
               <modus-wc-tree-item>
                 <!---->
-                <li aria-disabled="" aria-selected="false" class="modus-wc-menu-item modus-wc-menu-item-disabled modus-wc-menu-item-lg" role="menuitemradio" tabindex="-1">
+                <li aria-disabled="" aria-selected="false" class="modus-wc-menu-item modus-wc-menu-item-disabled modus-wc-menu-item-lg moduswc:menu-disabled" role="menuitemradio" tabindex="-1">
                   <div class="modus-wc-menu-item-interactive" role="presentation" tabindex="-1">
                     <div class="modus-wc-menu-item-content">
                       <div class="modus-wc-content-tree-node-start" slot="start">
                         <modus-wc-button class="modus-wc-content-tree-row-control modus-wc-content-tree-toggle-spacer">
                           <!---->
-                          <button aria-hidden="true" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-disabled modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" disabled="" tabindex="-1" type="button">
-                            <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+                          <button aria-hidden="true" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-disabled modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-disabled moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" disabled="" tabindex="-1" type="button">
+                            <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
                               <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                                 chevron_right
                               </i>
@@ -329,8 +329,8 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                       <div class="modus-wc-content-tree-actions modus-wc-content-tree-lock-owner" slot="end">
                         <modus-wc-button aria-label="Enable Disabled Leaf" class="modus-wc-content-tree-row-control modus-wc-content-tree-visibility">
                           <!---->
-                          <button aria-label="Enable Disabled Leaf" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" tabindex="0" type="button">
-                            <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+                          <button aria-label="Enable Disabled Leaf" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" tabindex="0" type="button">
+                            <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
                               <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                                 visibility_off
                               </i>
@@ -339,8 +339,8 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                         </modus-wc-button>
                         <modus-wc-button class="modus-wc-content-tree-actions-spacer modus-wc-content-tree-row-control">
                           <!---->
-                          <button aria-hidden="true" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-disabled modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" disabled="" tabindex="-1" type="button">
-                            <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+                          <button aria-hidden="true" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-disabled modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-disabled moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" disabled="" tabindex="-1" type="button">
+                            <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
                               <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                                 more_vertical
                               </i>
@@ -360,8 +360,8 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                       <div class="modus-wc-content-tree-node-start" slot="start">
                         <modus-wc-button aria-expanded="true" aria-label="Collapse Resources" class="modus-wc-content-tree-chevron modus-wc-content-tree-row-control">
                           <!---->
-                          <button aria-expanded="true" aria-label="Collapse Resources" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" tabindex="0" type="button">
-                            <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+                          <button aria-expanded="true" aria-label="Collapse Resources" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" tabindex="0" type="button">
+                            <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
                               <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                                 expand_more
                               </i>
@@ -377,8 +377,8 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                       <div class="modus-wc-content-tree-actions" slot="end">
                         <modus-wc-button aria-label="Disable Resources" class="modus-wc-content-tree-row-control modus-wc-content-tree-visibility">
                           <!---->
-                          <button aria-label="Disable Resources" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" tabindex="0" type="button">
-                            <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+                          <button aria-label="Disable Resources" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" tabindex="0" type="button">
+                            <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
                               <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                                 visibility_on
                               </i>
@@ -389,8 +389,8 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                           <!---->
                           <modus-wc-button aria-expanded="false" aria-label="Actions for Resources">
                             <!---->
-                            <button aria-expanded="false" aria-haspopup="true" aria-label="Actions for Resources" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" tabindex="0" type="button">
-                              <modus-wc-icon class="modus-wc-flex modus-wc-items-center" slot="button">
+                            <button aria-expanded="false" aria-haspopup="true" aria-label="Actions for Resources" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" tabindex="0" type="button">
+                              <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center" slot="button">
                                 <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                                   more_vertical
                                 </i>
@@ -400,7 +400,7 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                           <div aria-hidden="" class="menu-wrapper" style="position: absolute; top: 0px; left: 0px; z-index: 1000; visibility: hidden; opacity: 0; pointer-events: none;">
                             <modus-wc-menu selection-mode="single">
                               <!---->
-                              <ul aria-orientation="vertical" class="modus-wc-menu modus-wc-menu--bordered modus-wc-menu-lg modus-wc-w-full" role="menu">
+                              <ul aria-orientation="vertical" class="modus-wc-menu modus-wc-menu--bordered modus-wc-menu-lg moduswc:menu moduswc:menu-lg moduswc:w-full" role="menu">
                                 <div slot="menu">
                                   <modus-wc-menu-item>
                                     <!---->
@@ -496,7 +496,7 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                   </div>
                   <modus-wc-tree-menu class="modus-wc-menu-submenu" selection-mode="single">
                     <!---->
-                    <ul aria-orientation="vertical" class="modus-wc-menu-dropdown modus-wc-menu-dropdown-show" role="menu">
+                    <ul aria-orientation="vertical" class="modus-wc-menu-dropdown modus-wc-menu-dropdown-show moduswc:menu-dropdown moduswc:menu-dropdown-show" role="menu">
                       <modus-wc-tree-item>
                         <!---->
                         <li aria-selected="false" class="modus-wc-menu-item modus-wc-menu-item-lg" role="menuitemradio" tabindex="0">
@@ -505,8 +505,8 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                               <div class="modus-wc-content-tree-node-start" slot="start">
                                 <modus-wc-button class="modus-wc-content-tree-row-control modus-wc-content-tree-toggle-spacer">
                                   <!---->
-                                  <button aria-hidden="true" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-disabled modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" disabled="" tabindex="-1" type="button">
-                                    <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+                                  <button aria-hidden="true" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-disabled modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-disabled moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" disabled="" tabindex="-1" type="button">
+                                    <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
                                       <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                                         chevron_right
                                       </i>
@@ -522,8 +522,8 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                               <div class="modus-wc-content-tree-actions" slot="end">
                                 <modus-wc-button aria-label="Disable Specifications" class="modus-wc-content-tree-row-control modus-wc-content-tree-visibility">
                                   <!---->
-                                  <button aria-label="Disable Specifications" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" tabindex="0" type="button">
-                                    <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+                                  <button aria-label="Disable Specifications" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" tabindex="0" type="button">
+                                    <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
                                       <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                                         visibility_on
                                       </i>
@@ -534,8 +534,8 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                                   <!---->
                                   <modus-wc-button aria-expanded="false" aria-label="Actions for Specifications">
                                     <!---->
-                                    <button aria-expanded="false" aria-haspopup="true" aria-label="Actions for Specifications" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" tabindex="0" type="button">
-                                      <modus-wc-icon class="modus-wc-flex modus-wc-items-center" slot="button">
+                                    <button aria-expanded="false" aria-haspopup="true" aria-label="Actions for Specifications" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" tabindex="0" type="button">
+                                      <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center" slot="button">
                                         <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                                           more_vertical
                                         </i>
@@ -545,7 +545,7 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                                   <div aria-hidden="" class="menu-wrapper" style="position: absolute; top: 0px; left: 0px; z-index: 1000; visibility: hidden; opacity: 0; pointer-events: none;">
                                     <modus-wc-menu selection-mode="single">
                                       <!---->
-                                      <ul aria-orientation="vertical" class="modus-wc-menu modus-wc-menu--bordered modus-wc-menu-lg modus-wc-w-full" role="menu">
+                                      <ul aria-orientation="vertical" class="modus-wc-menu modus-wc-menu--bordered modus-wc-menu-lg moduswc:menu moduswc:menu-lg moduswc:w-full" role="menu">
                                         <div slot="menu">
                                           <modus-wc-menu-item>
                                             <!---->
@@ -643,14 +643,14 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                       </modus-wc-tree-item>
                       <modus-wc-tree-item>
                         <!---->
-                        <li aria-selected="true" class="modus-wc-menu-item modus-wc-menu-item-active modus-wc-menu-item-lg" role="menuitemradio" tabindex="0">
+                        <li aria-selected="true" class="modus-wc-menu-item modus-wc-menu-item-active modus-wc-menu-item-lg moduswc:menu-active" role="menuitemradio" tabindex="0">
                           <div class="modus-wc-menu-item-interactive" role="presentation" tabindex="-1">
                             <div class="modus-wc-menu-item-content">
                               <div class="modus-wc-content-tree-node-start" slot="start">
                                 <modus-wc-button class="modus-wc-content-tree-row-control modus-wc-content-tree-toggle-spacer">
                                   <!---->
-                                  <button aria-hidden="true" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-disabled modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" disabled="" tabindex="-1" type="button">
-                                    <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+                                  <button aria-hidden="true" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-disabled modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-disabled moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" disabled="" tabindex="-1" type="button">
+                                    <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
                                       <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                                         chevron_right
                                       </i>
@@ -666,8 +666,8 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                               <div class="modus-wc-content-tree-actions" slot="end">
                                 <modus-wc-button aria-label="Disable Search Index" class="modus-wc-content-tree-row-control modus-wc-content-tree-visibility">
                                   <!---->
-                                  <button aria-label="Disable Search Index" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" tabindex="0" type="button">
-                                    <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+                                  <button aria-label="Disable Search Index" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" tabindex="0" type="button">
+                                    <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
                                       <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                                         visibility_on
                                       </i>
@@ -678,8 +678,8 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                                   <!---->
                                   <modus-wc-button aria-expanded="false" aria-label="Actions for Search Index">
                                     <!---->
-                                    <button aria-expanded="false" aria-haspopup="true" aria-label="Actions for Search Index" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" tabindex="0" type="button">
-                                      <modus-wc-icon class="modus-wc-flex modus-wc-items-center" slot="button">
+                                    <button aria-expanded="false" aria-haspopup="true" aria-label="Actions for Search Index" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" tabindex="0" type="button">
+                                      <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center" slot="button">
                                         <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                                           more_vertical
                                         </i>
@@ -689,7 +689,7 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                                   <div aria-hidden="" class="menu-wrapper" style="position: absolute; top: 0px; left: 0px; z-index: 1000; visibility: hidden; opacity: 0; pointer-events: none;">
                                     <modus-wc-menu selection-mode="single">
                                       <!---->
-                                      <ul aria-orientation="vertical" class="modus-wc-menu modus-wc-menu--bordered modus-wc-menu-lg modus-wc-w-full" role="menu">
+                                      <ul aria-orientation="vertical" class="modus-wc-menu modus-wc-menu--bordered modus-wc-menu-lg moduswc:menu moduswc:menu-lg moduswc:w-full" role="menu">
                                         <div slot="menu">
                                           <modus-wc-menu-item>
                                             <!---->
@@ -801,8 +801,8 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
               <div class="modus-wc-content-tree-node-start" slot="start">
                 <modus-wc-button class="modus-wc-content-tree-row-control modus-wc-content-tree-toggle-spacer">
                   <!---->
-                  <button aria-hidden="true" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-disabled modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" disabled="" tabindex="-1" type="button">
-                    <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+                  <button aria-hidden="true" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-disabled modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-disabled moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" disabled="" tabindex="-1" type="button">
+                    <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
                       <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                         chevron_right
                       </i>
@@ -818,8 +818,8 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
               <div class="modus-wc-content-tree-actions" slot="end">
                 <modus-wc-button aria-label="Disable Settings" class="modus-wc-content-tree-row-control modus-wc-content-tree-visibility">
                   <!---->
-                  <button aria-label="Disable Settings" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" tabindex="0" type="button">
-                    <modus-wc-icon class="modus-wc-flex modus-wc-items-center">
+                  <button aria-label="Disable Settings" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" tabindex="0" type="button">
+                    <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center">
                       <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                         visibility_on
                       </i>
@@ -830,8 +830,8 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                   <!---->
                   <modus-wc-button aria-expanded="false" aria-label="Actions for Settings">
                     <!---->
-                    <button aria-expanded="false" aria-haspopup="true" aria-label="Actions for Settings" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square" tabindex="0" type="button">
-                      <modus-wc-icon class="modus-wc-flex modus-wc-items-center" slot="button">
+                    <button aria-expanded="false" aria-haspopup="true" aria-label="Actions for Settings" class="modus-wc-btn modus-wc-btn-borderless modus-wc-btn-neutral modus-wc-btn-sm modus-wc-btn-square moduswc:btn moduswc:btn-neutral moduswc:btn-sm moduswc:btn-square" tabindex="0" type="button">
+                      <modus-wc-icon class="modus-wc-flex modus-wc-items-center moduswc:flex moduswc:items-center" slot="button">
                         <i aria-hidden="true" class="modus-icons modus-wc-icon modus-wc-icon--md" tabindex="-1">
                           more_vertical
                         </i>
@@ -841,7 +841,7 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
                   <div aria-hidden="" class="menu-wrapper" style="position: absolute; top: 0px; left: 0px; z-index: 1000; visibility: hidden; opacity: 0; pointer-events: none;">
                     <modus-wc-menu selection-mode="single">
                       <!---->
-                      <ul aria-orientation="vertical" class="modus-wc-menu modus-wc-menu--bordered modus-wc-menu-lg modus-wc-w-full" role="menu">
+                      <ul aria-orientation="vertical" class="modus-wc-menu modus-wc-menu--bordered modus-wc-menu-lg moduswc:menu moduswc:menu-lg moduswc:w-full" role="menu">
                         <div slot="menu">
                           <modus-wc-menu-item>
                             <!---->
@@ -941,18 +941,18 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
   </modus-wc-tree-menu>
   <modus-wc-modal data-modus-title-id="modus-wc-modal-title-1">
     <!---->
-    <dialog aria-label="Confirm deletion" class="modus-wc-content-tree-modal modus-wc-modal" id="content-tree-delete-2">
-      <div class="modus-wc-modal-box">
+    <dialog aria-label="Confirm deletion" class="modus-wc-content-tree-modal modus-wc-modal moduswc:modal" id="content-tree-delete-2">
+      <div class="modus-wc-modal-box moduswc:modal-box">
         <div class="modus-wc-font-bold modus-wc-modal-header modus-wc-text-lg">
           <div class="modus-wc-modal-header-title" id="modus-wc-modal-title-1"></div>
           <div class="modus-wc-modal-top-icon-buttons"></div>
         </div>
-        <div class="modus-wc-modal-content modus-wc-py-4">
+        <div class="modus-wc-modal-content modus-wc-py-4 moduswc:py-4">
           <div class="modus-wc-content-tree-modal-body" slot="content">
             <div class="modus-wc-content-tree-modal-message">
               <modus-wc-typography>
                 <!---->
-                <p class="modus-wc-text-md modus-wc-typography modus-wc-typography-weight-semibold">
+                <p class="modus-wc-text-md modus-wc-typography modus-wc-typography-weight-semibold moduswc:text-md">
                   <slot-fb>
                     Confirm Deletion
                   </slot-fb>
@@ -960,7 +960,7 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
               </modus-wc-typography>
               <modus-wc-typography>
                 <!---->
-                <p class="modus-wc-text-sm modus-wc-typography modus-wc-typography-weight-normal">
+                <p class="modus-wc-text-sm modus-wc-typography modus-wc-typography-weight-normal moduswc:text-sm">
                   <slot-fb>
                     Are you sure you want to delete this item?
                   </slot-fb>
@@ -969,17 +969,17 @@ exports[`modus-wc-content-tree should render with custom props and sample nodes 
             </div>
           </div>
         </div>
-        <div class="modus-wc-modal-action">
+        <div class="modus-wc-modal-action moduswc:modal-action">
           <div class="modus-wc-content-tree-modal-footer" slot="footer">
             <modus-wc-button>
               <!---->
-              <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-neutral modus-wc-btn-sm" tabindex="0" type="button">
+              <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-neutral modus-wc-btn-sm moduswc:btn moduswc:btn-neutral moduswc:btn-sm" tabindex="0" type="button">
                 Cancel
               </button>
             </modus-wc-button>
             <modus-wc-button>
               <!---->
-              <button class="modus-wc-btn modus-wc-btn-error modus-wc-btn-filled modus-wc-btn-sm" tabindex="0" type="button">
+              <button class="modus-wc-btn modus-wc-btn-error modus-wc-btn-filled modus-wc-btn-sm moduswc:btn moduswc:btn-error moduswc:btn-sm" tabindex="0" type="button">
                 Delete
               </button>
             </modus-wc-button>
@@ -995,22 +995,22 @@ exports[`modus-wc-content-tree should render with default props 1`] = `
 <modus-wc-content-tree>
   <modus-wc-tree-menu selection-mode="single">
     <!---->
-    <ul aria-label="Content tree" aria-orientation="vertical" class="modus-wc-menu modus-wc-menu-md modus-wc-w-full" role="menu"></ul>
+    <ul aria-label="Content tree" aria-orientation="vertical" class="modus-wc-menu modus-wc-menu-md modus-wc-w-full moduswc:menu moduswc:menu-md moduswc:w-full" role="menu"></ul>
   </modus-wc-tree-menu>
   <modus-wc-modal data-modus-title-id="modus-wc-modal-title-1">
     <!---->
-    <dialog aria-label="Confirm deletion" class="modus-wc-content-tree-modal modus-wc-modal" id="content-tree-delete-0">
-      <div class="modus-wc-modal-box">
+    <dialog aria-label="Confirm deletion" class="modus-wc-content-tree-modal modus-wc-modal moduswc:modal" id="content-tree-delete-0">
+      <div class="modus-wc-modal-box moduswc:modal-box">
         <div class="modus-wc-font-bold modus-wc-modal-header modus-wc-text-lg">
           <div class="modus-wc-modal-header-title" id="modus-wc-modal-title-1"></div>
           <div class="modus-wc-modal-top-icon-buttons"></div>
         </div>
-        <div class="modus-wc-modal-content modus-wc-py-4">
+        <div class="modus-wc-modal-content modus-wc-py-4 moduswc:py-4">
           <div class="modus-wc-content-tree-modal-body" slot="content">
             <div class="modus-wc-content-tree-modal-message">
               <modus-wc-typography>
                 <!---->
-                <p class="modus-wc-text-md modus-wc-typography modus-wc-typography-weight-semibold">
+                <p class="modus-wc-text-md modus-wc-typography modus-wc-typography-weight-semibold moduswc:text-md">
                   <slot-fb>
                     Confirm Deletion
                   </slot-fb>
@@ -1018,7 +1018,7 @@ exports[`modus-wc-content-tree should render with default props 1`] = `
               </modus-wc-typography>
               <modus-wc-typography>
                 <!---->
-                <p class="modus-wc-text-sm modus-wc-typography modus-wc-typography-weight-normal">
+                <p class="modus-wc-text-sm modus-wc-typography modus-wc-typography-weight-normal moduswc:text-sm">
                   <slot-fb>
                     Are you sure you want to delete this item?
                   </slot-fb>
@@ -1027,17 +1027,17 @@ exports[`modus-wc-content-tree should render with default props 1`] = `
             </div>
           </div>
         </div>
-        <div class="modus-wc-modal-action">
+        <div class="modus-wc-modal-action moduswc:modal-action">
           <div class="modus-wc-content-tree-modal-footer" slot="footer">
             <modus-wc-button>
               <!---->
-              <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-neutral modus-wc-btn-sm" tabindex="0" type="button">
+              <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-neutral modus-wc-btn-sm moduswc:btn moduswc:btn-neutral moduswc:btn-sm" tabindex="0" type="button">
                 Cancel
               </button>
             </modus-wc-button>
             <modus-wc-button>
               <!---->
-              <button class="modus-wc-btn modus-wc-btn-error modus-wc-btn-filled modus-wc-btn-sm" tabindex="0" type="button">
+              <button class="modus-wc-btn modus-wc-btn-error modus-wc-btn-filled modus-wc-btn-sm moduswc:btn moduswc:btn-error moduswc:btn-sm" tabindex="0" type="button">
                 Delete
               </button>
             </modus-wc-button>

@@ -2,26 +2,26 @@
 
 exports[`modus-wc-pagination should disable both first and previous page buttons when on the first page and count greater than 5 1`] = `
 <modus-wc-pagination count="15" page="1">
-  <div aria-label="pagination test" class="modus-wc-join modus-wc-pagination">
-    <modus-wc-button aria-label="First page" class="modus-wc-join-item">
+  <div aria-label="pagination test" class="modus-wc-join modus-wc-pagination moduswc:join">
+    <modus-wc-button aria-label="First page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="First page" class="modus-wc-btn modus-wc-btn-disabled modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" disabled="" tabindex="-1" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="First page" class="modus-wc-btn modus-wc-btn-disabled modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-disabled moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" disabled="" tabindex="-1" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-double-left modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-double-left); webkit-mask-image: var(--modus-icon-caret-double-left);"></i>
         </modus-wc-icon>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-label="Previous page" class="modus-wc-join-item">
+    <modus-wc-button aria-label="Previous page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Previous page" class="modus-wc-btn modus-wc-btn-disabled modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" disabled="" tabindex="-1" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Previous page" class="modus-wc-btn modus-wc-btn-disabled modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-disabled moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" disabled="" tabindex="-1" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-left modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-left); webkit-mask-image: var(--modus-icon-caret-left);"></i>
         </modus-wc-icon>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-current="page" class="modus-wc-join-item">
+    <modus-wc-button aria-current="page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-current="page" class="modus-wc-btn modus-wc-btn-active modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-active modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button aria-current="page" class="modus-wc-btn modus-wc-btn-active modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-active modus-wc-pagination-page-btn moduswc:btn moduswc:btn-active moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 1
         </span>
@@ -30,9 +30,9 @@ exports[`modus-wc-pagination should disable both first and previous page buttons
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 2
         </span>
@@ -41,9 +41,9 @@ exports[`modus-wc-pagination should disable both first and previous page buttons
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 3
         </span>
@@ -52,9 +52,9 @@ exports[`modus-wc-pagination should disable both first and previous page buttons
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 4
         </span>
@@ -63,9 +63,9 @@ exports[`modus-wc-pagination should disable both first and previous page buttons
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 5
         </span>
@@ -74,18 +74,18 @@ exports[`modus-wc-pagination should disable both first and previous page buttons
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-label="Next page" class="modus-wc-join-item">
+    <modus-wc-button aria-label="Next page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Next page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" tabindex="0" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Next page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" tabindex="0" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-right modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-right); webkit-mask-image: var(--modus-icon-caret-right);"></i>
         </modus-wc-icon>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-label="Last page" class="modus-wc-join-item">
+    <modus-wc-button aria-label="Last page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Last page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" tabindex="0" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Last page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" tabindex="0" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-double-right modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-double-right); webkit-mask-image: var(--modus-icon-caret-double-right);"></i>
         </modus-wc-icon>
       </button>
@@ -96,26 +96,26 @@ exports[`modus-wc-pagination should disable both first and previous page buttons
 
 exports[`modus-wc-pagination should disable both last and next page buttons when on the last page and count greater than 5 1`] = `
 <modus-wc-pagination count="15" page="15">
-  <div aria-label="pagination test" class="modus-wc-join modus-wc-pagination">
-    <modus-wc-button aria-label="First page" class="modus-wc-join-item">
+  <div aria-label="pagination test" class="modus-wc-join modus-wc-pagination moduswc:join">
+    <modus-wc-button aria-label="First page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="First page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" tabindex="0" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="First page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" tabindex="0" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-double-left modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-double-left); webkit-mask-image: var(--modus-icon-caret-double-left);"></i>
         </modus-wc-icon>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-label="Previous page" class="modus-wc-join-item">
+    <modus-wc-button aria-label="Previous page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Previous page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" tabindex="0" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Previous page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" tabindex="0" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-left modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-left); webkit-mask-image: var(--modus-icon-caret-left);"></i>
         </modus-wc-icon>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 11
         </span>
@@ -124,9 +124,9 @@ exports[`modus-wc-pagination should disable both last and next page buttons when
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 12
         </span>
@@ -135,9 +135,9 @@ exports[`modus-wc-pagination should disable both last and next page buttons when
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 13
         </span>
@@ -146,9 +146,9 @@ exports[`modus-wc-pagination should disable both last and next page buttons when
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 14
         </span>
@@ -157,9 +157,9 @@ exports[`modus-wc-pagination should disable both last and next page buttons when
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-current="page" class="modus-wc-join-item">
+    <modus-wc-button aria-current="page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-current="page" class="modus-wc-btn modus-wc-btn-active modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-active modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button aria-current="page" class="modus-wc-btn modus-wc-btn-active modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-active modus-wc-pagination-page-btn moduswc:btn moduswc:btn-active moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 15
         </span>
@@ -168,18 +168,18 @@ exports[`modus-wc-pagination should disable both last and next page buttons when
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-label="Next page" class="modus-wc-join-item">
+    <modus-wc-button aria-label="Next page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Next page" class="modus-wc-btn modus-wc-btn-disabled modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" disabled="" tabindex="-1" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Next page" class="modus-wc-btn modus-wc-btn-disabled modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-disabled moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" disabled="" tabindex="-1" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-right modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-right); webkit-mask-image: var(--modus-icon-caret-right);"></i>
         </modus-wc-icon>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-label="Last page" class="modus-wc-join-item">
+    <modus-wc-button aria-label="Last page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Last page" class="modus-wc-btn modus-wc-btn-disabled modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" disabled="" tabindex="-1" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Last page" class="modus-wc-btn modus-wc-btn-disabled modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-disabled moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" disabled="" tabindex="-1" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-double-right modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-double-right); webkit-mask-image: var(--modus-icon-caret-double-right);"></i>
         </modus-wc-icon>
       </button>
@@ -190,18 +190,18 @@ exports[`modus-wc-pagination should disable both last and next page buttons when
 
 exports[`modus-wc-pagination should disable next page button when on the last page 1`] = `
 <modus-wc-pagination count="5" page="5">
-  <div aria-label="pagination test" class="modus-wc-join modus-wc-pagination">
-    <modus-wc-button aria-label="Previous page" class="modus-wc-join-item">
+  <div aria-label="pagination test" class="modus-wc-join modus-wc-pagination moduswc:join">
+    <modus-wc-button aria-label="Previous page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Previous page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" tabindex="0" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Previous page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" tabindex="0" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-left modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-left); webkit-mask-image: var(--modus-icon-caret-left);"></i>
         </modus-wc-icon>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 1
         </span>
@@ -210,9 +210,9 @@ exports[`modus-wc-pagination should disable next page button when on the last pa
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 2
         </span>
@@ -221,9 +221,9 @@ exports[`modus-wc-pagination should disable next page button when on the last pa
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 3
         </span>
@@ -232,9 +232,9 @@ exports[`modus-wc-pagination should disable next page button when on the last pa
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 4
         </span>
@@ -243,9 +243,9 @@ exports[`modus-wc-pagination should disable next page button when on the last pa
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-current="page" class="modus-wc-join-item">
+    <modus-wc-button aria-current="page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-current="page" class="modus-wc-btn modus-wc-btn-active modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-active modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button aria-current="page" class="modus-wc-btn modus-wc-btn-active modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-active modus-wc-pagination-page-btn moduswc:btn moduswc:btn-active moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 5
         </span>
@@ -254,10 +254,10 @@ exports[`modus-wc-pagination should disable next page button when on the last pa
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-label="Next page" class="modus-wc-join-item">
+    <modus-wc-button aria-label="Next page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Next page" class="modus-wc-btn modus-wc-btn-disabled modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" disabled="" tabindex="-1" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Next page" class="modus-wc-btn modus-wc-btn-disabled modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-disabled moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" disabled="" tabindex="-1" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-right modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-right); webkit-mask-image: var(--modus-icon-caret-right);"></i>
         </modus-wc-icon>
       </button>
@@ -268,18 +268,18 @@ exports[`modus-wc-pagination should disable next page button when on the last pa
 
 exports[`modus-wc-pagination should disable previous page button when on the first page 1`] = `
 <modus-wc-pagination count="5" page="1">
-  <div aria-label="pagination test" class="modus-wc-join modus-wc-pagination">
-    <modus-wc-button aria-label="Previous page" class="modus-wc-join-item">
+  <div aria-label="pagination test" class="modus-wc-join modus-wc-pagination moduswc:join">
+    <modus-wc-button aria-label="Previous page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Previous page" class="modus-wc-btn modus-wc-btn-disabled modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" disabled="" tabindex="-1" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Previous page" class="modus-wc-btn modus-wc-btn-disabled modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-disabled moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" disabled="" tabindex="-1" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-left modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-left); webkit-mask-image: var(--modus-icon-caret-left);"></i>
         </modus-wc-icon>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-current="page" class="modus-wc-join-item">
+    <modus-wc-button aria-current="page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-current="page" class="modus-wc-btn modus-wc-btn-active modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-active modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button aria-current="page" class="modus-wc-btn modus-wc-btn-active modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-active modus-wc-pagination-page-btn moduswc:btn moduswc:btn-active moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 1
         </span>
@@ -288,9 +288,9 @@ exports[`modus-wc-pagination should disable previous page button when on the fir
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 2
         </span>
@@ -299,9 +299,9 @@ exports[`modus-wc-pagination should disable previous page button when on the fir
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 3
         </span>
@@ -310,9 +310,9 @@ exports[`modus-wc-pagination should disable previous page button when on the fir
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 4
         </span>
@@ -321,9 +321,9 @@ exports[`modus-wc-pagination should disable previous page button when on the fir
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 5
         </span>
@@ -332,10 +332,10 @@ exports[`modus-wc-pagination should disable previous page button when on the fir
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-label="Next page" class="modus-wc-join-item">
+    <modus-wc-button aria-label="Next page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Next page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" tabindex="0" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Next page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" tabindex="0" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-right modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-right); webkit-mask-image: var(--modus-icon-caret-right);"></i>
         </modus-wc-icon>
       </button>
@@ -346,18 +346,18 @@ exports[`modus-wc-pagination should disable previous page button when on the fir
 
 exports[`modus-wc-pagination should not render first and last page nav buttons when count is less than 5 1`] = `
 <modus-wc-pagination count="5" page="4">
-  <div aria-label="pagination test" class="modus-wc-join modus-wc-pagination">
-    <modus-wc-button aria-label="Previous page" class="modus-wc-join-item">
+  <div aria-label="pagination test" class="modus-wc-join modus-wc-pagination moduswc:join">
+    <modus-wc-button aria-label="Previous page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Previous page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" tabindex="0" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Previous page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" tabindex="0" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-left modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-left); webkit-mask-image: var(--modus-icon-caret-left);"></i>
         </modus-wc-icon>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 1
         </span>
@@ -366,9 +366,9 @@ exports[`modus-wc-pagination should not render first and last page nav buttons w
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 2
         </span>
@@ -377,9 +377,9 @@ exports[`modus-wc-pagination should not render first and last page nav buttons w
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 3
         </span>
@@ -388,9 +388,9 @@ exports[`modus-wc-pagination should not render first and last page nav buttons w
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-current="page" class="modus-wc-join-item">
+    <modus-wc-button aria-current="page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-current="page" class="modus-wc-btn modus-wc-btn-active modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-active modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button aria-current="page" class="modus-wc-btn modus-wc-btn-active modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-active modus-wc-pagination-page-btn moduswc:btn moduswc:btn-active moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 4
         </span>
@@ -399,9 +399,9 @@ exports[`modus-wc-pagination should not render first and last page nav buttons w
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 5
         </span>
@@ -410,10 +410,10 @@ exports[`modus-wc-pagination should not render first and last page nav buttons w
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-label="Next page" class="modus-wc-join-item">
+    <modus-wc-button aria-label="Next page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Next page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" tabindex="0" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Next page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" tabindex="0" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-right modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-right); webkit-mask-image: var(--modus-icon-caret-right);"></i>
         </modus-wc-icon>
       </button>
@@ -424,26 +424,26 @@ exports[`modus-wc-pagination should not render first and last page nav buttons w
 
 exports[`modus-wc-pagination should render first and last page nav buttons when count is greater than 5 1`] = `
 <modus-wc-pagination count="13" page="7">
-  <div aria-label="pagination test" class="modus-wc-join modus-wc-pagination">
-    <modus-wc-button aria-label="First page" class="modus-wc-join-item">
+  <div aria-label="pagination test" class="modus-wc-join modus-wc-pagination moduswc:join">
+    <modus-wc-button aria-label="First page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="First page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" tabindex="0" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="First page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" tabindex="0" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-double-left modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-double-left); webkit-mask-image: var(--modus-icon-caret-double-left);"></i>
         </modus-wc-icon>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-label="Previous page" class="modus-wc-join-item">
+    <modus-wc-button aria-label="Previous page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Previous page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" tabindex="0" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Previous page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" tabindex="0" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-left modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-left); webkit-mask-image: var(--modus-icon-caret-left);"></i>
         </modus-wc-icon>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 5
         </span>
@@ -452,9 +452,9 @@ exports[`modus-wc-pagination should render first and last page nav buttons when 
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 6
         </span>
@@ -463,9 +463,9 @@ exports[`modus-wc-pagination should render first and last page nav buttons when 
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-current="page" class="modus-wc-join-item">
+    <modus-wc-button aria-current="page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-current="page" class="modus-wc-btn modus-wc-btn-active modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-active modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button aria-current="page" class="modus-wc-btn modus-wc-btn-active modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-active modus-wc-pagination-page-btn moduswc:btn moduswc:btn-active moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 7
         </span>
@@ -474,9 +474,9 @@ exports[`modus-wc-pagination should render first and last page nav buttons when 
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 8
         </span>
@@ -485,9 +485,9 @@ exports[`modus-wc-pagination should render first and last page nav buttons when 
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 9
         </span>
@@ -496,18 +496,18 @@ exports[`modus-wc-pagination should render first and last page nav buttons when 
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-label="Next page" class="modus-wc-join-item">
+    <modus-wc-button aria-label="Next page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Next page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" tabindex="0" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Next page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" tabindex="0" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-right modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-right); webkit-mask-image: var(--modus-icon-caret-right);"></i>
         </modus-wc-icon>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-label="Last page" class="modus-wc-join-item">
+    <modus-wc-button aria-label="Last page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Last page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" tabindex="0" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Last page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" tabindex="0" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-double-right modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-double-right); webkit-mask-image: var(--modus-icon-caret-double-right);"></i>
         </modus-wc-icon>
       </button>
@@ -518,26 +518,26 @@ exports[`modus-wc-pagination should render first and last page nav buttons when 
 
 exports[`modus-wc-pagination should render with custom props 1`] = `
 <modus-wc-pagination count="13" custom-class="test-custom-class" page="3" size="lg">
-  <div aria-label="custom pagination" class="modus-wc-join modus-wc-pagination test-custom-class">
-    <modus-wc-button aria-label="First page" class="modus-wc-join-item">
+  <div aria-label="custom pagination" class="modus-wc-join modus-wc-pagination moduswc:join test-custom-class">
+    <modus-wc-button aria-label="First page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="First page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-lg modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" tabindex="0" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="First page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-lg modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-lg moduswc:btn-neutral moduswc:btn-square" tabindex="0" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-double-left modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-double-left); webkit-mask-image: var(--modus-icon-caret-double-left);"></i>
         </modus-wc-icon>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-label="Previous page" class="modus-wc-join-item">
+    <modus-wc-button aria-label="Previous page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Previous page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-lg modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" tabindex="0" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Previous page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-lg modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-lg moduswc:btn-neutral moduswc:btn-square" tabindex="0" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-left modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-left); webkit-mask-image: var(--modus-icon-caret-left);"></i>
         </modus-wc-icon>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-lg modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-lg modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-lg moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 1
         </span>
@@ -546,9 +546,9 @@ exports[`modus-wc-pagination should render with custom props 1`] = `
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-lg modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-lg modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-lg moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 2
         </span>
@@ -557,9 +557,9 @@ exports[`modus-wc-pagination should render with custom props 1`] = `
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-current="page" class="modus-wc-join-item">
+    <modus-wc-button aria-current="page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-current="page" class="modus-wc-btn modus-wc-btn-active modus-wc-btn-filled modus-wc-btn-lg modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-active modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button aria-current="page" class="modus-wc-btn modus-wc-btn-active modus-wc-btn-filled modus-wc-btn-lg modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-active modus-wc-pagination-page-btn moduswc:btn moduswc:btn-active moduswc:btn-lg moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 3
         </span>
@@ -568,9 +568,9 @@ exports[`modus-wc-pagination should render with custom props 1`] = `
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-lg modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-lg modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-lg moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 4
         </span>
@@ -579,9 +579,9 @@ exports[`modus-wc-pagination should render with custom props 1`] = `
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button class="modus-wc-join-item">
+    <modus-wc-button class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-lg modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-lg modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-btn moduswc:btn moduswc:btn-lg moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 5
         </span>
@@ -590,18 +590,18 @@ exports[`modus-wc-pagination should render with custom props 1`] = `
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-label="Next page" class="modus-wc-join-item">
+    <modus-wc-button aria-label="Next page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Next page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-lg modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" tabindex="0" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Next page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-lg modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-lg moduswc:btn-neutral moduswc:btn-square" tabindex="0" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-right modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-right); webkit-mask-image: var(--modus-icon-caret-right);"></i>
         </modus-wc-icon>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-label="Last page" class="modus-wc-join-item">
+    <modus-wc-button aria-label="Last page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Last page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-lg modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" tabindex="0" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Last page" class="modus-wc-btn modus-wc-btn-filled modus-wc-btn-lg modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-lg moduswc:btn-neutral moduswc:btn-square" tabindex="0" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-double-right modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-double-right); webkit-mask-image: var(--modus-icon-caret-double-right);"></i>
         </modus-wc-icon>
       </button>
@@ -612,18 +612,18 @@ exports[`modus-wc-pagination should render with custom props 1`] = `
 
 exports[`modus-wc-pagination should render with default props 1`] = `
 <modus-wc-pagination>
-  <div aria-label="default pagination" class="modus-wc-join modus-wc-pagination">
-    <modus-wc-button aria-label="Previous page" class="modus-wc-join-item">
+  <div aria-label="default pagination" class="modus-wc-join modus-wc-pagination moduswc:join">
+    <modus-wc-button aria-label="Previous page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Previous page" class="modus-wc-btn modus-wc-btn-disabled modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" disabled="" tabindex="-1" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Previous page" class="modus-wc-btn modus-wc-btn-disabled modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-disabled moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" disabled="" tabindex="-1" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-left modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-left); webkit-mask-image: var(--modus-icon-caret-left);"></i>
         </modus-wc-icon>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-current="page" class="modus-wc-join-item">
+    <modus-wc-button aria-current="page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-current="page" class="modus-wc-btn modus-wc-btn-active modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-active modus-wc-pagination-page-btn" tabindex="0" type="button">
+      <button aria-current="page" class="modus-wc-btn modus-wc-btn-active modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-pagination-btn modus-wc-pagination-page-active modus-wc-pagination-page-btn moduswc:btn moduswc:btn-active moduswc:btn-md moduswc:btn-neutral" tabindex="0" type="button">
         <span class="modus-wc-sr-only">
           Page 1
         </span>
@@ -632,10 +632,10 @@ exports[`modus-wc-pagination should render with default props 1`] = `
         </span>
       </button>
     </modus-wc-button>
-    <modus-wc-button aria-label="Next page" class="modus-wc-join-item">
+    <modus-wc-button aria-label="Next page" class="modus-wc-join-item moduswc:join-item">
       <!---->
-      <button aria-label="Next page" class="modus-wc-btn modus-wc-btn-disabled modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn" disabled="" tabindex="-1" type="button">
-        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon">
+      <button aria-label="Next page" class="modus-wc-btn modus-wc-btn-disabled modus-wc-btn-filled modus-wc-btn-md modus-wc-btn-neutral modus-wc-btn-square modus-wc-pagination-btn moduswc:btn moduswc:btn-disabled moduswc:btn-md moduswc:btn-neutral moduswc:btn-square" disabled="" tabindex="-1" type="button">
+        <modus-wc-icon class="modus-wc-flex modus-wc-items-center modus-wc-pagination-icon moduswc:flex moduswc:items-center">
           <i aria-hidden="true" class="modus-icon-caret-right modus-wc-icon modus-wc-icon--md" tabindex="-1" style="mask-image: var(--modus-icon-caret-right); webkit-mask-image: var(--modus-icon-caret-right);"></i>
         </modus-wc-icon>
       </button>

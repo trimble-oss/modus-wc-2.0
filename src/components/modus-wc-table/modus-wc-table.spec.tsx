@@ -3286,7 +3286,9 @@ describe('modus-wc-table', () => {
     component.pageSizeOptions = [5, 10, 20];
     await page.waitForChanges();
 
-    let select = page.root?.querySelector('modus-wc-select');
+    let select = page.root?.querySelector('modus-wc-select') as
+      | (HTMLElement & { options?: { value: string; label: string }[] })
+      | null;
     expect(select).toBeTruthy();
     if (select) {
       expect(select.options).toEqual([
@@ -3299,7 +3301,7 @@ describe('modus-wc-table', () => {
     // Undefined pageSizeOptions
     component.pageSizeOptions = undefined as unknown as number[];
     await page.waitForChanges();
-    select = page.root?.querySelector('modus-wc-select');
+    select = page.root?.querySelector('modus-wc-select') as typeof select;
     expect(select).toBeTruthy();
     if (select) {
       expect(select.options).toBeUndefined();

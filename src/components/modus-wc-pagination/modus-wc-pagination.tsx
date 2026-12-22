@@ -109,7 +109,11 @@ export class ModusWcPagination {
   }
 
   private getPaginationClasses(): string {
-    const paginationClassList = ['modus-wc-pagination', 'modus-wc-join'];
+    const paginationClassList = [
+      'modus-wc-pagination',
+      'modus-wc-join',
+      'moduswc:join',
+    ];
 
     if (this.customClass) paginationClassList.push(this.customClass);
 
@@ -146,7 +150,11 @@ export class ModusWcPagination {
 
     if (customClass) classNames.push(customClass);
     if (current) {
-      classNames.push('modus-wc-btn-active', 'modus-wc-pagination-page-active');
+      classNames.push(
+        'modus-wc-btn-active',
+        'moduswc:btn-active',
+        'modus-wc-pagination-page-active'
+      );
     }
 
     return classNames.join(' ');
@@ -167,7 +175,7 @@ export class ModusWcPagination {
     return (
       <modus-wc-button
         aria-current={isCurrentPage ? 'page' : undefined}
-        class="modus-wc-join-item"
+        class="modus-wc-join-item moduswc:join-item"
         color="tertiary"
         customClass={this.controlClass(
           'modus-wc-pagination-page-btn',
@@ -200,7 +208,7 @@ export class ModusWcPagination {
     return (
       <modus-wc-button
         aria-label={text ? undefined : ariaLabel}
-        class="modus-wc-join-item"
+        class="modus-wc-join-item moduswc:join-item"
         color="tertiary"
         customClass={this.controlClass(
           text ? 'modus-wc-pagination-button-text' : undefined

@@ -42,6 +42,12 @@ jobs:
         run: npm run build:ci
         continue-on-error: true
 
+      - name: Phase 4/5 CSS and migration gates
+        id: css_gates
+        if: steps.build.outcome == 'success'
+        run: npm run check:release-gates
+        continue-on-error: true
+
       - name: Run unit tests and check code coverage
         id: tests
         run: npm run test:coverage
@@ -52,6 +58,7 @@ jobs:
         run: |
           if [ "${{ steps.lint.outcome }}" == "failure" ] || \
              [ "${{ steps.build.outcome }}" == "failure" ] || \
+             [ "${{ steps.css_gates.outcome }}" == "failure" ] || \
              [ "${{ steps.tests.outcome }}" == "failure" ]; then
             echo "One or more steps have failed. Please review the logs and fix the issues before merging."
             exit 1

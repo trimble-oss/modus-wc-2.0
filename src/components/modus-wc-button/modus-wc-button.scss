@@ -3,10 +3,34 @@
 * Only add styles here that should not be applied by Tailwind, Daisy, or the theme.
 *
 * Disabled colors use --_btn-bg / --_btn-fg on color classes in
-* src/styles/tailwind.css (compiled to output.css); shared variant restore +
-* modern/connect opacity live there too. Classic theme disabled opacity is
-* still defined in this file.
+* src/styles/tailwind-v4-button-overrides.css (compiled to output.css); shared
+* variant restore + modern/connect opacity live there too. Classic theme
+* disabled opacity is still defined in this file.
 */
+
+/* DaisyUI 5 removed --btn-focus-scale. Modern and Classic keep the previous
+   0.98 press. Connect themes set the scale to 1 (no shrink). */
+modus-wc-button
+  .modus-wc-btn:active:not(:disabled):not(.modus-wc-btn-disabled) {
+  scale: 0.98;
+}
+
+[data-theme^='connect'] modus-wc-button .modus-wc-btn:active {
+  scale: 1;
+}
+
+/* DaisyUI 5 removed *-focus colors. Theme generation publishes them as
+   --color-primary-focus and --color-secondary-focus (full colors). */
+[data-theme^='modus-modern'] modus-wc-button .modus-wc-btn:focus-visible,
+[data-theme^='connect'] modus-wc-button .modus-wc-btn:focus-visible {
+  &.modus-wc-btn-primary {
+    outline-color: var(--color-primary-focus, var(--color-primary));
+  }
+
+  &.modus-wc-btn-secondary {
+    outline-color: var(--color-secondary-focus, var(--color-secondary));
+  }
+}
 
 modus-wc-button .modus-wc-btn {
   @include sizing-tokens;
@@ -31,6 +55,13 @@ modus-wc-button .modus-wc-btn {
       .modus-wc-btn-disabled
     ):not(:disabled) {
     border-color: var(--modus-wc-color-base-200);
+    color: var(--modus-wc-color-base-content);
+  }
+
+  &.modus-wc-btn-borderless.modus-wc-btn-neutral:not([aria-pressed='true']):not(
+      .modus-wc-btn-disabled
+    ):not(:disabled) {
+    color: var(--modus-wc-color-base-content);
   }
 }
 
@@ -153,7 +184,7 @@ modus-wc-button .modus-wc-btn.modus-wc-btn-base-inverted {
 [data-theme='modus-classic-dark']
   modus-wc-button
   .modus-wc-btn:not(.modus-wc-btn-success):not(.modus-wc-btn-base-inverted) {
-  --rounded-btn: var(--modus-wc-border-radius-md);
+  --radius-field: var(--modus-wc-border-radius-md);
 
   border: none;
   outline: none;
@@ -639,7 +670,11 @@ modus-wc-button .modus-wc-btn.modus-wc-btn-base-inverted {
   }
 }
 
-// Connect light: filled secondary label stays white (global --modus-wc-color-secondary-content is Modern yellow ink).
+/* Connect: filled secondary stays theme gray (--color-secondary).
+   Text must stay white in every state — do not use --color-secondary-content
+   (Modern yellow secondary content is black).
+   Outlined + borderless secondary use yellow via --color-secondary so DaisyUI
+   outline/borderless color paths and disabled --_btn-* tokens follow yellow. */
 [data-theme='connect-light']
   modus-wc-button
   .modus-wc-btn.modus-wc-btn-filled.modus-wc-btn-secondary {
@@ -657,16 +692,39 @@ modus-wc-button .modus-wc-btn.modus-wc-btn-base-inverted {
   }
 }
 
-// Connect: secondary matches the filled secondary gray instead of the Modern yellow default.
-// Hover backgrounds come first so the pressed rule below wins.
 [data-theme='connect-light']
   modus-wc-button
   .modus-wc-btn.modus-wc-btn-secondary:is(
     .modus-wc-btn-outline,
     .modus-wc-btn-borderless
-  ):hover {
-  background-color: var(--modus-wc-color-gray-light);
-  border-color: var(--modus-wc-color-gray-4);
+  ) {
+  --color-secondary: var(--modus-wc-color-yellow);
+  --color-secondary-content: var(--modus-wc-color-black);
+  --btn-color: var(--modus-wc-color-yellow);
+  /* stylelint-disable custom-property-pattern -- private tokens from tailwind.css */
+  --_btn-bg: var(--modus-wc-color-yellow);
+  --_btn-fg: var(--modus-wc-color-black);
+  --_btn-ink: var(--modus-wc-color-yellow);
+  /* stylelint-enable custom-property-pattern */
+
+  color: var(--modus-wc-color-yellow);
+
+  &.modus-wc-btn-outline {
+    border-color: var(--modus-wc-color-yellow);
+  }
+
+  &:hover {
+    background-color: var(--modus-wc-color-yellow-pale);
+    border-color: var(--modus-wc-color-yellow-light);
+    color: var(--modus-wc-color-yellow);
+  }
+
+  &:active,
+  &[aria-pressed='true']:not(:disabled):not(.modus-wc-btn-disabled) {
+    background-color: var(--modus-wc-color-yellow);
+    border-color: transparent;
+    color: var(--modus-wc-color-black);
+  }
 }
 
 [data-theme='connect-dark']
@@ -674,9 +732,34 @@ modus-wc-button .modus-wc-btn.modus-wc-btn-base-inverted {
   .modus-wc-btn.modus-wc-btn-secondary:is(
     .modus-wc-btn-outline,
     .modus-wc-btn-borderless
-  ):hover {
-  background-color: var(--modus-wc-color-gray-9);
-  border-color: var(--modus-wc-color-gray-1);
+  ) {
+  --color-secondary: var(--modus-wc-color-yellow-light);
+  --color-secondary-content: var(--modus-wc-color-black);
+  --btn-color: var(--modus-wc-color-yellow-light);
+  /* stylelint-disable custom-property-pattern -- private tokens from tailwind.css */
+  --_btn-bg: var(--modus-wc-color-yellow-light);
+  --_btn-fg: var(--modus-wc-color-black);
+  --_btn-ink: var(--modus-wc-color-yellow-light);
+  /* stylelint-enable custom-property-pattern */
+
+  color: var(--modus-wc-color-yellow-light);
+
+  &.modus-wc-btn-outline {
+    border-color: var(--modus-wc-color-yellow-light);
+  }
+
+  &:hover {
+    background-color: var(--modus-wc-color-yellow-pale);
+    border-color: var(--modus-wc-color-yellow);
+    color: var(--modus-wc-color-yellow-light);
+  }
+
+  &:active,
+  &[aria-pressed='true']:not(:disabled):not(.modus-wc-btn-disabled) {
+    background-color: var(--modus-wc-color-yellow-light);
+    border-color: transparent;
+    color: var(--modus-wc-color-black);
+  }
 }
 
 /* stylelint-disable custom-property-pattern -- private tokens from tailwind.css */

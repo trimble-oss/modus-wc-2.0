@@ -1,6 +1,8 @@
 <script>
-  // Determine if we're running locally or deployed
-  // Treat all loopback hosts as local (localhost, 127.0.0.1, [::1]) so the dev CSS path is used
+  // Storybook loads the same CSS consumers get as dist/modus-wc-styles.css
+  // (Stencil copies src/styles/output.css). Local dev reads the source file;
+  // deployed Storybook uses public/output.css (CI copies it after storybook:build).
+  // Treat all loopback hosts as local (localhost, 127.0.0.1, [::1]).
   const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(
     window.location.hostname
   );

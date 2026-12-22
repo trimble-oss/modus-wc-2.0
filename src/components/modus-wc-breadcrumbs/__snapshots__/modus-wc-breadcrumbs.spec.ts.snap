@@ -2,12 +2,12 @@
 
 exports[`modus-wc-breadcrumbs should render with custom props 1`] = `
 <modus-wc-breadcrumbs custom-class="test-class" size="lg">
-  <nav aria-label="Default breadcrumbs" class="modus-wc-breadcrumbs modus-wc-text-lg test-class">
+  <nav aria-label="Default breadcrumbs" class="modus-wc-breadcrumbs modus-wc-text-lg moduswc:breadcrumbs moduswc:text-lg test-class">
     <ol>
       <li>
         <modus-wc-link>
           <!---->
-          <a class="modus-wc-link modus-wc-link-color-primary modus-wc-link-hover" href="#">
+          <a class="modus-wc-link modus-wc-link-color-primary modus-wc-link-hover moduswc:link moduswc:link-hover moduswc:link-primary" href="#">
             <span class="modus-wc-link-label">
               Root
             </span>
@@ -17,7 +17,7 @@ exports[`modus-wc-breadcrumbs should render with custom props 1`] = `
       <li>
         <modus-wc-link>
           <!---->
-          <a class="modus-wc-link modus-wc-link-color-primary modus-wc-link-hover" href="#">
+          <a class="modus-wc-link modus-wc-link-color-primary modus-wc-link-hover moduswc:link moduswc:link-hover moduswc:link-primary" href="#">
             <span class="modus-wc-link-label">
               Subpage
             </span>
@@ -36,12 +36,12 @@ exports[`modus-wc-breadcrumbs should render with custom props 1`] = `
 
 exports[`modus-wc-breadcrumbs should render with default props 1`] = `
 <modus-wc-breadcrumbs>
-  <nav aria-label="Default breadcrumbs" class="modus-wc-breadcrumbs modus-wc-text-md">
+  <nav aria-label="Default breadcrumbs" class="modus-wc-breadcrumbs modus-wc-text-md moduswc:breadcrumbs moduswc:text-md">
     <ol>
       <li>
         <modus-wc-link>
           <!---->
-          <a class="modus-wc-link modus-wc-link-color-primary modus-wc-link-hover" href="#">
+          <a class="modus-wc-link modus-wc-link-color-primary modus-wc-link-hover moduswc:link moduswc:link-hover moduswc:link-primary" href="#">
             <span class="modus-wc-link-label">
               Root
             </span>
@@ -51,7 +51,7 @@ exports[`modus-wc-breadcrumbs should render with default props 1`] = `
       <li>
         <modus-wc-link>
           <!---->
-          <a class="modus-wc-link modus-wc-link-color-primary modus-wc-link-hover" href="#">
+          <a class="modus-wc-link modus-wc-link-color-primary modus-wc-link-hover moduswc:link moduswc:link-hover moduswc:link-primary" href="#">
             <span class="modus-wc-link-label">
               Subpage
             </span>
