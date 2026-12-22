@@ -13,6 +13,45 @@ updates:
       interval: monthly
     versioning-strategy: increase
 
+  - package-ecosystem: npm
+    directories:
+      - '/integrations/angular/*'
+    schedule:
+      interval: monthly
+    groups:
+      angular-minor-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
+
+  - package-ecosystem: npm
+    directories:
+      - '/integrations/react/*'
+    schedule:
+      interval: monthly
+    groups:
+      react-minor-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
+
+  - package-ecosystem: npm
+    directories:
+      - '/integrations/vue/*'
+    schedule:
+      interval: monthly
+    groups:
+      vue-minor-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
+
+  - package-ecosystem: npm
+    directory: '/mcp'
+    schedule:
+      interval: monthly
+    groups:
+      mcp-minor-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
+
   - package-ecosystem: github-actions
     directory: '/'
     schedule:

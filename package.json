@@ -193,7 +193,7 @@
     "ts-morph": {
       ".": "24.0.0",
       "@ts-morph/common": {
-        "minimatch": "9.0.9"
+        "minimatch": "^11.0.8"
       }
     },
     "@stencil/ssr": {
@@ -216,7 +216,8 @@
     "uuid": "11.1.1",
     "stencil-tailwind-plugin": {
       "cssnano": "^5.1.12"
-    }
+    },
+    "minimatch@>=7.0.0 <11.0.8": "^11.0.8"
   },
   "optionalDependencies": {
     "@rollup/rollup-linux-x64-gnu": "4.60.1",

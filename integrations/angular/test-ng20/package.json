@@ -10,12 +10,12 @@
   },
   "private": true,
   "dependencies": {
-    "@angular/common": "^20.3.34",
-    "@angular/compiler": "^20.3.34",
-    "@angular/core": "^20.3.34",
-    "@angular/forms": "^20.3.34",
-    "@angular/platform-browser": "^20.3.34",
-    "@angular/router": "^20.3.34",
+    "@angular/common": "^20.3.36",
+    "@angular/compiler": "^20.3.36",
+    "@angular/core": "^20.3.36",
+    "@angular/forms": "^20.3.36",
+    "@angular/platform-browser": "^20.3.36",
+    "@angular/router": "^20.3.36",
     "@trimble-oss/moduswebcomponents": "file:../../../dist",
     "@trimble-oss/moduswebcomponents-angular": "file:../ng20/dist/trimble-oss/moduswebcomponents-angular",
     "rxjs": "~7.8.0",
@@ -25,7 +25,7 @@
   "devDependencies": {
     "@angular/build": "^20.3.39",
     "@angular/cli": "^20.3.39",
-    "@angular/compiler-cli": "^20.3.34",
+    "@angular/compiler-cli": "^20.3.36",
     "@types/jasmine": "~5.1.0",
     "jasmine-core": "~5.13.0",
     "karma": "~6.4.0",
@@ -39,19 +39,25 @@
   "overrides": {
     "@babel/core": "^7.29.6",
     "esbuild": "^0.28.1",
-    "tar": "^7.5.16",
+    "less": {
+      "probe-image-size": "^7.5.0"
+    },
+    "tar": "^7.5.24",
     "tmp": "^0.2.6",
-    "vite": "^7.3.5",
+    "vite": "^7.3.8",
     "piscina": "^5.3.2",
     "http-cache-semantics": "4.3.0",
-    "hono": "^4.13.14",
-    "@hono/node-server": "^2.1.6",
+    "hono": "^4.13.26",
+    "@hono/node-server": "^2.1.11",
     "brace-expansion@1": "1.1.21",
     "brace-expansion@2": "2.1.7",
     "brace-expansion@5": "5.0.12",
     "fast-uri": "^3.1.9",
     "nanoid": "3.3.18",
-    "qs": "^6.16.1"
+    "qs": "^6.17.2",
+    "css-what": "^8.1.0",
+    "glob@>=13.0.5 <=14.0.5": "^14.0.6",
+    "minimatch@>=7.0.0 <11.0.8": "^11.0.8"
   },
   "engines": {
     "node": ">=20"
