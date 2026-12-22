@@ -23,7 +23,7 @@
     "hono": "^4.13.26"
   },
   "devDependencies": {
-    "@types/node": "^25.5.0",
+    "@types/node": "^26.6.12",
     "tsx": "^4.21.0",
     "typescript": "^5.0.0"
   },
