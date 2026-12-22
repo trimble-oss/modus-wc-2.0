@@ -2611,9 +2611,25 @@ export namespace Components {
      */
     interface ModusWcTimeInput {
         /**
+          * Allowed characters when typing in an explicit `ampm` mode.
+         */
+        "allowedCharsRegex"?: RegExp | string;
+        /**
+          * Force 12-hour (`true`) or 24-hour (`false`) display. When omitted, the browser renders a native time input using its locale.
+         */
+        "ampm"?: boolean;
+        /**
           * Hint for form autofill feature.
          */
         "autoComplete"?: 'on' | 'off';
+        /**
+          * Focus the input when the page loads.
+         */
+        "autoFocusInput"?: boolean;
+        /**
+          * Insert separators while typing in an explicit `ampm` mode.
+         */
+        "autoFormat"?: boolean;
         /**
           * Indicates that the input should have a border.
           * @default true
@@ -2625,7 +2641,7 @@ export namespace Components {
          */
         "customClass"?: string;
         /**
-          * ID of a `<datalist>` element that contains pre-defined time options. The value must be the ID of a `<datalist>` element in the same document.
+          * ID of a `<datalist>` element that contains pre-defined time options. The value must be the ID of a `<datalist>` element in the same document. When `ampm` is set, external options must use the visible time format.
          */
         "datalistId"?: string;
         /**
@@ -2633,6 +2649,10 @@ export namespace Components {
           * @default []
          */
         "datalistOptions": string[];
+        /**
+          * Skip time validation in an explicit `ampm` mode. Unparseable text still has an empty time value.
+         */
+        "disableValidation"?: boolean;
         /**
           * Whether the form control is disabled.
           * @default false
@@ -2642,6 +2662,10 @@ export namespace Components {
           * Feedback to render below the input.
          */
         "feedback"?: IInputFeedbackProp;
+        /**
+          * Focus the time input.
+         */
+        "focusInput": () => Promise<void>;
         /**
           * The ID of the input element.
          */
@@ -2667,6 +2691,10 @@ export namespace Components {
          */
         "name"?: string;
         /**
+          * Placeholder for the text field when `ampm` is explicitly set.
+         */
+        "placeholder"?: string;
+        /**
           * Whether the value is editable.
           * @default false
          */
@@ -2677,7 +2705,7 @@ export namespace Components {
          */
         "required"?: boolean;
         /**
-          * Displays the time input format as `HH:mm:ss` if `true`. Internally sets the `step` to 1 second. If a `step` value is provided, it will override this attribute.
+          * Includes seconds in the time display when `true`. Internally sets the `step` to 1 second. If a `step` value is provided, it will override this attribute.
           * @default false
          */
         "showSeconds"?: boolean;
@@ -2687,7 +2715,7 @@ export namespace Components {
          */
         "size"?: ModusSize;
         /**
-          * Specifies the granularity that the `value` must adhere to. Value of step given in seconds. Default value is 60 seconds. Overrides the `seconds` attribute if both are provided.
+          * Specifies the granularity that the `value` must adhere to. Value of step given in seconds. Default value is 60 seconds. Overrides `showSeconds` if both are provided.
          */
         "step"?: number;
         /**
@@ -7403,9 +7431,25 @@ declare namespace LocalJSX {
      */
     interface ModusWcTimeInput {
         /**
+          * Allowed characters when typing in an explicit `ampm` mode.
+         */
+        "allowedCharsRegex"?: RegExp | string;
+        /**
+          * Force 12-hour (`true`) or 24-hour (`false`) display. When omitted, the browser renders a native time input using its locale.
+         */
+        "ampm"?: boolean;
+        /**
           * Hint for form autofill feature.
          */
         "autoComplete"?: 'on' | 'off';
+        /**
+          * Focus the input when the page loads.
+         */
+        "autoFocusInput"?: boolean;
+        /**
+          * Insert separators while typing in an explicit `ampm` mode.
+         */
+        "autoFormat"?: boolean;
         /**
           * Indicates that the input should have a border.
           * @default true
@@ -7417,7 +7461,7 @@ declare namespace LocalJSX {
          */
         "customClass"?: string;
         /**
-          * ID of a `<datalist>` element that contains pre-defined time options. The value must be the ID of a `<datalist>` element in the same document.
+          * ID of a `<datalist>` element that contains pre-defined time options. The value must be the ID of a `<datalist>` element in the same document. When `ampm` is set, external options must use the visible time format.
          */
         "datalistId"?: string;
         /**
@@ -7425,6 +7469,10 @@ declare namespace LocalJSX {
           * @default []
          */
         "datalistOptions"?: string[];
+        /**
+          * Skip time validation in an explicit `ampm` mode. Unparseable text still has an empty time value.
+         */
+        "disableValidation"?: boolean;
         /**
           * Whether the form control is disabled.
           * @default false
@@ -7471,6 +7519,10 @@ declare namespace LocalJSX {
          */
         "onInputFocus"?: (event: ModusWcTimeInputCustomEvent<FocusEvent>) => void;
         /**
+          * Placeholder for the text field when `ampm` is explicitly set.
+         */
+        "placeholder"?: string;
+        /**
           * Whether the value is editable.
           * @default false
          */
@@ -7481,7 +7533,7 @@ declare namespace LocalJSX {
          */
         "required"?: boolean;
         /**
-          * Displays the time input format as `HH:mm:ss` if `true`. Internally sets the `step` to 1 second. If a `step` value is provided, it will override this attribute.
+          * Includes seconds in the time display when `true`. Internally sets the `step` to 1 second. If a `step` value is provided, it will override this attribute.
           * @default false
          */
         "showSeconds"?: boolean;
@@ -7491,7 +7543,7 @@ declare namespace LocalJSX {
          */
         "size"?: ModusSize;
         /**
-          * Specifies the granularity that the `value` must adhere to. Value of step given in seconds. Default value is 60 seconds. Overrides the `seconds` attribute if both are provided.
+          * Specifies the granularity that the `value` must adhere to. Value of step given in seconds. Default value is 60 seconds. Overrides `showSeconds` if both are provided.
          */
         "step"?: number;
         /**
